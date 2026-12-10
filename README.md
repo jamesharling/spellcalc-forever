@@ -77,7 +77,19 @@ from upstream SpellCalc in more than the TOC:
   action-bar numbers show the last unrestricted state.
   Target identity that comes back secret (inside instances, and in combat) is treated as unknown: no class or
   creature type, and the default level difference instead of the target's level.
-- **No downranking penalty** on coefficients: Forever's spell data carries the full coefficient on every rank.
+- **Low ranks get less from spell power.** Forever's spell data carries the full coefficient on every rank
+  (Classic's cut for spells learned below level 20 is gone; Renew rank 1 has 20% per tick where Classic Era's
+  data had 11%), and the client cuts the bonus of a rank you have outleveled instead. The addon uses Wrath's
+  rule with ten more levels of grace and a floor: a rank keeps (32 + its max level − your level) / 20 of its
+  spell power bonus, never more than all of it and never less than 10%. The max level is the one in the spell
+  data, usually 5 above the level the rank is learned at, so a rank keeps everything for 17 levels and then
+  loses 5% per level. Blizzard has published no numbers; this is fitted to tooltip measurements from the
+  beta at levels 18 to 30 ([foreverchanges.pro](https://foreverchanges.pro/downranking)), which give the same
+  slope keyed to the level a rank is learned at. Keyed to the max level instead, the rule also matches the two
+  ranks that measured 5 points lower (Healing Touch and Holy Light rank 1, whose max level is only 4 above
+  their level). At level 60 a Renew rank 1 that the addon showed as 838 read 133 in the game's tooltip, which
+  is the 10% floor. Only the spell power part is cut, not attack power, and the tooltip's Bonus line gets a
+  "Low rank" line below it with the share. The seals are not cut.
 - **Items that heal, restore mana or deal damage** (potions, healthstones, bandages, drinks, explosives,
   trinkets such as Blessed Prayer Beads) get values too: `data/forever/itemSpells.lua` holds their use spells
   and an item -> spell map, item
@@ -173,7 +185,11 @@ Nothing here has run on a live Forever client (the beta closed before this port 
    config ID). The config comes from `C_SpecializationInfo.GetCombatConfigIDForSpecGroup`, as in StatLogic and
    RatingBuster on Forever, with `C_ClassTalents.GetActiveConfigID` as a fallback.
 3. Weapon skill values from `C_SkillInfo` (`/sc info` shows attack values).
-4. Downranking: compare low-rank tooltips with the addon's numbers.
+4. Low ranks: the addon cuts the spell power bonus of an outleveled rank to (32 + max level − your level) / 20,
+   at least 10% (see *What the Forever port changed*). Compare the game's tooltip with the addon's for a rank
+   in the sloped part (at level 60 a rank learned at 26 to 42, such as Flash Heal rank 4 at 75%) and for one
+   at the floor, with a heal and with a damage spell. The rule is fitted to heal tooltips from levels 18 to 30
+   and one level 60 reading; damage spells and periodic effects are assumed to follow it.
 5. Events: unknown events are skipped with a warning in chat; check for warnings after login.
 6. Action bar support: stock bars use `MainActionBar` paging; Bartender4, Dominos and ElvUI need their Forever builds.
    Check the value stays visible during a cooldown swipe and doesn't sit over the hotkey or stack count.
@@ -338,7 +354,10 @@ npm test
   Restorative Totems, Fire Nova with Trial by Fire, Lightning Overload, Riptide's Chain Heal bonus and the
   Improved Stormstrike buff. For a warlock it checks Health Funnel, Life Tap with Improved Life Tap,
   Incinerate against Immolate, Decimation, Soul Siphon, and that Shadow Vulnerability, Master Demonologist,
-  Shadow and Flame and Soul Harvest follow the talent's rank. For every class it selects the
+  Shadow and Flame and Soul Harvest follow the talent's rank. It checks outleveled ranks: none is cut at level
+  1 and some are at 60; for a druid the share kept at the beta's measured levels (18 to 30) and the 10% floor
+  at 60; for a priest Renew, Flash Heal, Lesser Heal and Smite ranks at level 60, Renew rank 1's tick and its
+  "Low rank" tooltip line. For every class it selects the
   own-damage target auras of the other classes and checks nothing changes. It validates the settings table
   with AceConfig,
   and checks old saved

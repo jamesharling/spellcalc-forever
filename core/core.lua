@@ -105,6 +105,28 @@ local function PctMult(pct)
     return math.max(0, (100 + pct) / 100);
 end
 
+-- A rank the player has outleveled gets less from spell power. Forever's spell data carries the full
+-- coefficient on every rank (Classic's cut for spells learned below level 20 is gone) and the client applies
+-- Wrath's rule with ten more levels of grace and a floor: (32 + the rank's max level - player level) / 20,
+-- never less than 10%. The beta's tooltip measurements (levels 18 to 30) fit it to the point, including the
+-- ranks whose max level is 4 instead of 5 above the level they are learned at; see the README.
+local LOW_RANK_GRACE = 32;
+local LOW_RANK_LEVELS = 20;
+local LOW_RANK_FLOOR = 0.1;
+
+---The share of its spell power bonus a rank keeps at the player's level.
+---@param spellInfo SpellInfo
+---@return number share 0.1 to 1
+local function LowRankShare(spellInfo)
+    local maxLevel = spellInfo.maxLevel;
+    if not maxLevel or maxLevel <= 0 then
+        return 1;
+    end
+    local share = (LOW_RANK_GRACE + maxLevel - UnitLevel("player")) / LOW_RANK_LEVELS;
+    return math.max(LOW_RANK_FLOOR, math.min(1, share));
+end
+_addon.LowRankShare = LowRankShare;
+
 local function SetBaseModifiers(isDmg, isHeal, spellId, calcedSpell, isDuration, si, calcedEffect, effectData, spellName)
     local bonusMod = 1;
     local baseMod = 1;
@@ -782,8 +804,14 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
                     calcedSpell:AddToBuffList(stats.spellModPctSpellScale[spellId].buffs);
                 end
 
-                -- No client-side downranking penalty: Forever's spell data carries the full
-                -- coefficient on every rank. Verify against in-game tooltips (see README).
+                -- Outleveled ranks keep only a share of the bonus (not the dummy auras, whose own level data
+                -- says nothing about the spell that deals the damage).
+                local lowRankShare = 1;
+                if bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.DUMMY_AURA) == 0 then
+                    lowRankShare = LowRankShare(spellInfo);
+                end
+                calcedEffect.lowRankShare = lowRankShare;
+                coef = coef * lowRankShare;
 
                 calcedEffect.effectiveSpCoef = coef * calcedEffect.modBonus;
                 calcedEffect.effectivePower = calcedEffect.spellPower * calcedEffect.effectiveSpCoef;
@@ -791,7 +819,7 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
                 -- TODO: LB idol only uses base coef, if ever used for something else this probably needs to change
                 if i == 1 and stats.spellModEff1FlatSpellpower[spellId] then
                     calcedEffect.spellPower = calcedEffect.spellPower + stats.spellModEff1FlatSpellpower[spellId].val;
-                    calcedEffect.effectivePower = calcedEffect.effectivePower + stats.spellModEff1FlatSpellpower[spellId].val * effectData.coef;
+                    calcedEffect.effectivePower = calcedEffect.effectivePower + stats.spellModEff1FlatSpellpower[spellId].val * effectData.coef * lowRankShare;
                     calcedSpell:AddToBuffList(stats.spellModEff1FlatSpellpower[spellId].buffs);
                 end
             end

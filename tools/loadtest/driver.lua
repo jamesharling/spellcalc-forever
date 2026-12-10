@@ -324,7 +324,9 @@ if __CLASS == "PALADIN" then
     local jofExpected = -1
     if jof then
         local e = jof.effects[1]
-        jofExpected = e.valueBase + e.valueRange / 2 + (math.min(60, jof.maxLevel) - jof.spellLevel) * e.valuePerLevel + e.coef * 400
+        -- rank 1 at level 60 is an outleveled rank: it keeps a share of its spell power bonus
+        local share = math.max(0.1, math.min(1, (32 + jof.maxLevel - 60) / 20))
+        jofExpected = e.valueBase + e.valueRange / 2 + (math.min(60, jof.maxLevel) - jof.spellLevel) * e.valuePerLevel + e.coef * share * 400
     end
     __AURAS.player = {}
     __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
@@ -1239,6 +1241,121 @@ if __CLASS == "WARLOCK" then
         end
     end
     if differ > 0 then emit(("FAIL %d spells differ after the warlock checks: %s"):format(differ, table.concat(examples, ", "))) end
+end
+
+-- Outleveled ranks. Forever's data has the full spell power coefficient on every rank, and the client cuts the
+-- bonus of a rank the player has outleveled: (32 + the rank's max level - player level) / 20, between 10% and
+-- 100%. The druid cases are the beta's tooltip measurements at levels 18 to 30; Healing Touch rank 1 has a max
+-- level 4 above the level it is learned at, not 5, and measured 5 points lower than the other ranks. The priest
+-- cases are level 60, where a Renew rank 1 was reported as 838 in the addon and 133 in the game's tooltip.
+if #spellIds > 0 then
+    local function setLevel(level)
+        __PLAYER_LEVEL = level
+        __FireEvent("PLAYER_LEVEL_UP", level)
+        settle()
+    end
+    local function near(a, b) return type(a) == "number" and type(b) == "number" and math.abs(a - b) < 1e-4 end
+    ---The share of its spell power bonus an effect keeps, taken from the calculated coefficient.
+    local function shareOf(id, n)
+        local status, cs = checkSpell(id)
+        local data = A.spellInfo[id] and A.spellInfo[id].effects[n or 1]
+        if status ~= "ok" or not data or data.coef <= 0 then return nil end
+        local e = cs.effects[n or 1]
+        return e.effectiveSpCoef / (data.coef * e.modBonus), e
+    end
+    local function cutRanks()
+        local cut = 0
+        for _, id in ipairs(spellIds) do
+            local status, cs = checkSpell(id)
+            if status == "ok" then
+                for _, e in ipairs(cs.effects) do
+                    if e.lowRankShare and e.lowRankShare < 1 then cut = cut + 1 break end
+                end
+            end
+        end
+        return cut
+    end
+
+    local at60 = cutRanks()
+    setLevel(1)
+    local at1 = cutRanks()
+    setLevel(60)
+    emit(("low ranks: %d spells get less from spell power at level 60, %d at level 1"):format(at60, at1))
+    if at60 == 0 then emit("FAIL no rank gets less from spell power at level 60") end
+    if at1 ~= 0 then emit("FAIL " .. at1 .. " ranks get less from spell power at level 1") end
+
+    -- { spell, max level in the data, { level, share kept, ... } }
+    local CASES = {
+        DRUID = {
+            { 5185, 5, { 18, 0.95, 20, 0.85, 25, 0.60, 30, 0.35 } }, -- Healing Touch rank 1 (learned at 1)
+            { 774, 9, { 21, 1, 22, 0.95, 26, 0.75, 30, 0.55 } }, -- Rejuvenation rank 1 (learned at 4)
+            { 5186, 13, { 25, 1, 26, 0.95, 30, 0.75 } }, -- Healing Touch rank 2 (learned at 8)
+            { 1058, 15, { 27, 1, 28, 0.95, 30, 0.85 } }, -- Rejuvenation rank 2 (learned at 10)
+            { 8936, 17, { 29, 1, 30, 0.95 } }, -- Regrowth rank 1 (learned at 12)
+            { 5188, 25, { 60, 0.10 } }, -- Healing Touch rank 4 (learned at 20): the floor
+        },
+        PRIEST = {
+            { 139, 13, { 42, 0.15, 43, 0.10, 60, 0.10 } }, -- Renew rank 1
+            { 2050, 3, { 60, 0.10 } }, -- Lesser Heal rank 1
+            { 9473, 37, { 60, 0.45 } }, -- Flash Heal rank 3
+            { 9474, 43, { 60, 0.75 } }, -- Flash Heal rank 4
+            { 10915, 49, { 60, 1 } }, -- Flash Heal rank 5
+            { 25315, 65, { 60, 1 } }, -- Renew rank 10
+            { 585, 6, { 60, 0.10 } }, -- Smite rank 1: damage is cut the same way
+        },
+    }
+    for _, case in ipairs(CASES[__CLASS] or {}) do
+        local id, maxLevel, levels = case[1], case[2], case[3]
+        local info = A.spellInfo[id]
+        if not info or info.maxLevel ~= maxLevel then
+            emit(("FAIL %s [%d] has max level %s in the data, expected %d"):format(name(id), id, tostring(info and info.maxLevel), maxLevel))
+        else
+            local got = {}
+            for i = 1, #levels, 2 do
+                setLevel(levels[i])
+                local share, e = shareOf(id)
+                got[#got + 1] = ("%d: %s"):format(levels[i], share and ("%.0f%%"):format(share * 100) or "none")
+                if not near(share, levels[i + 1]) or not near(e.lowRankShare, levels[i + 1]) then
+                    emit(("FAIL %s keeps %s of its spell power bonus at level %d, expected %.0f%%"):format(name(id),
+                        share and ("%.0f%%"):format(share * 100) or "nothing calculated", levels[i], levels[i + 1] * 100))
+                end
+            end
+            emit(("low ranks: %s keeps %s"):format(name(id), table.concat(got, ", ")))
+        end
+    end
+    setLevel(60)
+
+    if __CLASS == "PRIEST" then
+        -- The numbers: Renew rank 1 ticks for 9 plus a tenth of its 20% of 700 healing power, rank 10 for all of it.
+        local status1, renew1 = checkSpell(139)
+        local low = status1 == "ok" and renew1.effects[1] or {}
+        local lowAvg, lowTicks = low.avg, low.ticks
+        tooltipFor(139)
+        local lowLines = table.concat(GameTooltip.__lines, " / ")
+        local status10, renew10 = checkSpell(25315)
+        local top = status10 == "ok" and renew10.effects[1] or {}
+        tooltipFor(25315)
+        local topLines = table.concat(GameTooltip.__lines, " / ")
+        emit(("low ranks: Renew rank 1 heals %s x %s, rank 10 %s x %s with %s healing power"):format(tostring(lowAvg), tostring(lowTicks),
+            tostring(top.avg), tostring(top.ticks), tostring(A.stats.spellHealing)))
+        if not near(lowAvg, 9 + A.spellInfo[139].effects[1].coef * 0.1 * 700) or lowTicks ~= 5 then
+            emit("FAIL Renew rank 1 doesn't tick for 9 plus 10% of its spell power bonus at level 60")
+        end
+        if not near(top.avg, 166 + A.spellInfo[25315].effects[1].coef * 700) then
+            emit("FAIL Renew rank 10 doesn't tick for 166 plus its whole spell power bonus")
+        end
+        if not lowLines:find("Low rank", 1, true) or not lowLines:find("10% of the spell power bonus", 1, true) then emit("FAIL Renew rank 1's tooltip doesn't say it keeps 10% of the bonus: " .. lowLines) end
+        if topLines:find("Low rank", 1, true) then emit("FAIL Renew rank 10's tooltip has a low rank line") end
+    end
+
+    local differ, examples = 0, {}
+    for id, v in pairs(runAll("low ranks checked")) do
+        if base[id] and math.abs(base[id] - v) > 1e-6 then
+            differ = differ + 1
+            if #examples < 4 then examples[#examples + 1] = ("%s %.2f -> %.2f"):format(name(id), base[id], v) end
+        end
+    end
+    if differ > 0 then emit(("FAIL %d spells differ after the low rank checks: %s"):format(differ, table.concat(examples, ", "))) end
 end
 
 -- The options table must pass AceConfig validation (it is only validated when the panel opens in game)

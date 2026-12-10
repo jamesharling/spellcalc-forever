@@ -74,6 +74,7 @@ local AuraStackData = {
 ---@field attackPower number Attack power this effect scales with.
 ---@field effectiveSpCoef number The effective SP coef after modifiers.
 ---@field effectiveApCoef number The effective AP coef after modifiers.
+---@field lowRankShare number|nil The share of the SP coef an outleveled rank keeps (1 for a current rank), set with the SP coef.
 ---@field effectivePower number The combined power bonus used.
 ---@field flatMod number Flat value bonus for this effect.
 ---@field min number Minimum value. Is also tick value for duration effects.

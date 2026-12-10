@@ -144,6 +144,8 @@ if L == nil then return end
 -- L["Splash Effect"] = "Splash Effect";
 -- L["With Immolate"] = "With Immolate";
 -- L["Bonus"] = "Bonus";
+-- L["Low rank"] = "Low rank";
+-- L["%d%% of the spell power bonus"] = "%d%% of the spell power bonus";
 -- L["DPR"] = "DPR";
 -- L["DPE"] = "DPE";
 -- L["Considered buffs:"] = "Considered buffs:";

@@ -183,6 +183,12 @@ function SCTooltip:AppendCoefData(calcedSpell, calcedEffect, coefMult, tickOverr
                 calcedEffect.attackPower));
         end
     end
+
+    -- An outleveled rank: the coefficient above is already cut to this share.
+    local lowRankShare = calcedEffect.lowRankShare;
+    if coefPct > 0 and lowRankShare and lowRankShare < 1 then
+        self:SingleLine(L["Low rank"], L["%d%% of the spell power bonus"]:format(math.floor(lowRankShare * 100 + 0.5)));
+    end
 end
 
 --- Append efficiency stuff
