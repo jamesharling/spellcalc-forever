@@ -196,8 +196,10 @@ Nothing here has run on a live Forever client (the beta closed before this port 
    Whether `GetWeaponEnchantInfo` and `GetActionInfo` ever are is unknown; both are guarded.
    `/sc secrets` prints the active restrictions and whether spell power, healing, crit, mana, buffs and
    talents can be read: run it in a raid out of combat, in a boss fight, and in combat in the open world.
-   If the stats turn out to be hidden for a whole raid, the last readable state has to be saved across UI
-   reloads (it is not).
+   Seen in a raid: after a UI reload out of combat, spell power, healing and talents are read (Renew rank 9
+   at 1604, the game's number), so a raid does not hide them between pulls. Which restriction the raid
+   reports and what a boss fight hides is still open. The last readable state is not saved across UI
+   reloads, so a reload during a fight shows bare numbers, with the red line, until the fight ends.
 2. Talent reading: tree IDs and ranks from `C_Traits` (`/sc debugtalents` also prints which API returned the
    config ID). The config comes from `C_SpecializationInfo.GetCombatConfigIDForSpecGroup`, as in StatLogic and
    RatingBuster on Forever, with `C_ClassTalents.GetActiveConfigID` as a fallback.
