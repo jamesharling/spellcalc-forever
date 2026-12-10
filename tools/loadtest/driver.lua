@@ -1247,7 +1247,8 @@ end
 -- bonus of a rank the player has outleveled: (32 + the rank's max level - player level) / 20, between 10% and
 -- 100%. The druid cases are the beta's tooltip measurements at levels 18 to 30; Healing Touch rank 1 has a max
 -- level 4 above the level it is learned at, not 5, and measured 5 points lower than the other ranks. The priest
--- cases are level 60, where a Renew rank 1 was reported as 838 in the addon and 133 in the game's tooltip.
+-- cases are level 60, and the readings from the game: Renew rank 1 was 838 in the addon and 133 in the game's
+-- tooltip, on a priest in the high 50s.
 if #spellIds > 0 then
     local function setLevel(level)
         __PLAYER_LEVEL = level
@@ -1346,6 +1347,49 @@ if #spellIds > 0 then
         end
         if not lowLines:find("Low rank", 1, true) or not lowLines:find("10% of the spell power bonus", 1, true) then emit("FAIL Renew rank 1's tooltip doesn't say it keeps 10% of the bonus: " .. lowLines) end
         if topLines:find("Low rank", 1, true) then emit("FAIL Renew rank 10's tooltip has a low rank line") end
+
+        -- The readings from the game: a priest whose highest Renew is rank 9, with 653 healing power, Spiritual
+        -- Healing 3/3 (10%), Improved Renew 1/3 (5%) and Twin Disciplines 5/5 (5%). The game's tooltip says 133
+        -- for rank 1 and 1604 for rank 9 (it rounds down). All three are percentage modifiers of periodic
+        -- effects and multiply: 1.10 * 1.05 * 1.05. Their sum, 20%, gives 132 and 1588.
+        local function talents(ranks)
+            for i = #__TALENT_TREE, 1, -1 do
+                __TALENT_RANKS[__TALENT_TREE[i].spellId] = nil
+                __TALENT_TREE[i] = nil
+            end
+            for spellId, rank in pairs(ranks) do
+                __TALENT_TREE[#__TALENT_TREE + 1] = { spellId = spellId, maxRanks = rank }
+                __TALENT_RANKS[spellId] = rank
+            end
+            __FireEvent("TRAIT_CONFIG_UPDATED", 4001)
+            settle()
+        end
+        local function healingPower(value)
+            __SPELL_HEALING = value
+            __FireEvent("PLAYER_DAMAGE_DONE_MODS", "player")
+            settle()
+        end
+        local function total(id)
+            local status, cs = checkSpell(id)
+            if status ~= "ok" then return nil end
+            return cs.effects[1].avg * cs.effects[1].ticks
+        end
+        setLevel(58)
+        healingPower(653)
+        talents({ [14898] = 3, [14908] = 1, [1225132] = 5 })
+        local read1, read9 = total(139), total(10929)
+        talents({})
+        healingPower(700)
+        setLevel(60)
+        emit(("low ranks: with 653 healing power and 10%% + 5%% + 5%% from talents Renew rank 1 heals %s and rank 9 %s"):format(
+            read1 and ("%.2f"):format(read1) or "nothing", read9 and ("%.2f"):format(read9) or "nothing"))
+        local mult = 1.10 * 1.05 * 1.05
+        if not read1 or math.abs(read1 - (45 + 65.3) * mult) > 1e-3 or math.floor(read1) ~= 133 then
+            emit("FAIL Renew rank 1 isn't the 133 the game shows with 653 healing power and those talents")
+        end
+        if not read9 or math.abs(read9 - (670 + 653) * mult) > 1e-3 or math.floor(read9) ~= 1604 then
+            emit("FAIL Renew rank 9 isn't the 1604 the game shows with 653 healing power and those talents")
+        end
     end
 
     local differ, examples = 0, {}

@@ -29,6 +29,54 @@ local function ApplyOrRemove(apply, value, dest, name)
     end
 end
 
+--- Apply or remove a percentage spell modifier. On Forever these multiply with each other, as in the modern
+--- client: Spiritual Healing 10%, Improved Renew 5% and Twin Disciplines 5% make Renew heal 21.275% more, not
+--- 20% (measured: 1604 on the game's tooltip where the sum gives 1588). dest.val stays a percentage, the one
+--- all parts together come to, so whatever reads it needs no change.
+---@param apply boolean
+---@param value number The effect value, negative to remove buff
+---@param dest UniformStat The destination table
+---@param name string The name of the buff
+local function ApplyOrRemovePct(apply, value, dest, name)
+    ---@type { name:string, value:number }[]
+    local parts = dest.parts;
+    if not parts then
+        parts = {};
+        dest.parts = parts;
+    end
+
+    if apply then
+        parts[#parts + 1] = { name = name, value = value };
+        table.insert(dest.buffs, name);
+    else
+        -- The part this buff added (value is negated on removal); any part of that buff if its value changed.
+        local at;
+        for i = #parts, 1, -1 do
+            if parts[i].name == name then
+                at = at or i;
+                if math.abs(parts[i].value + value) < 1e-6 then
+                    at = i;
+                    break;
+                end
+            end
+        end
+        if at then
+            table.remove(parts, at);
+        end
+        _addon.util.RemoveTableEntry(dest.buffs, name);
+    end
+
+    if #parts == 1 then
+        dest.val = parts[1].value;
+        return;
+    end
+    local mult = 1;
+    for _, part in ipairs(parts) do
+        mult = mult * math.max(0, 1 + part.value / 100); -- -100% or less means nothing is done
+    end
+    dest.val = (mult - 1) * 100;
+end
+
 --- Multiplicatively apply or remove effect for destination
 ---@param apply boolean
 ---@param value integer The effect value, negative to remove buff
@@ -50,6 +98,17 @@ local function ApplyOrRemoveMult(apply, value, dest, name)
     dest.currentMult = m;
 end
 
+---The percentage spell modifiers (SPELL_AURA_ADD_PCT_MODIFIER): several on one spell multiply. The flat ones add.
+---@type table<table, boolean>
+local percentageSpellMods = {
+    [stats.spellModPctEffect] = true,
+    [stats.spellModPctDamageHealing] = true,
+    [stats.spellModPctDoTHoT] = true,
+    [stats.spellModPctCritMult] = true,
+    [stats.spellModPctSpellScale] = true,
+    [stats.spellModChainMult] = true,
+};
+
 --- Apply or remove effect affecting a SpellClassSet
 ---@param apply boolean
 ---@param name string The name of the buff
@@ -57,6 +116,7 @@ end
 ---@param destTable table<integer, UniformStat> The destination table
 ---@param setMasks integer[] The masks of class spell sets to affect
 local function ApplyOrRemoveSpellSet(apply, name, value, destTable, setMasks)
+    local applyOrRemove = percentageSpellMods[destTable] and ApplyOrRemovePct or ApplyOrRemove;
     ---@type table<integer, boolean>
     local spellIdsDone = {};
     for k, setMask in ipairs(setMasks) do
@@ -68,7 +128,7 @@ local function ApplyOrRemoveSpellSet(apply, name, value, destTable, setMasks)
                         if destTable[spellId] == nil then
                             destTable[spellId] = {val=0, buffs={}};
                         end
-                        ApplyOrRemove(apply, value, destTable[spellId], name);
+                        applyOrRemove(apply, value, destTable[spellId], name);
                     end
                 end
             end

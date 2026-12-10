@@ -8,6 +8,7 @@ local function UniformStat()
     ---@class UniformStat
     ---@field val integer
     ---@field buffs string[]
+    ---@field parts { name:string, value:number }[]|nil The single modifiers of a percentage spell modifier, which multiply (system/aura.lua).
     return {
         ---@type number
         val = 0,

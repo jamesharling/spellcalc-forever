@@ -87,9 +87,17 @@ from upstream SpellCalc in more than the TOC:
   beta at levels 18 to 30 ([foreverchanges.pro](https://foreverchanges.pro/downranking)), which give the same
   slope keyed to the level a rank is learned at. Keyed to the max level instead, the rule also matches the two
   ranks that measured 5 points lower (Healing Touch and Holy Light rank 1, whose max level is only 4 above
-  their level). At level 60 a Renew rank 1 that the addon showed as 838 read 133 in the game's tooltip, which
-  is the 10% floor. Only the spell power part is cut, not attack power, and the tooltip's Bonus line gets a
-  "Low rank" line below it with the share. The seals are not cut.
+  their level). On a priest in the high 50s with 653 healing power, a Renew rank 1 that the addon showed as
+  838 read 133 in the game's tooltip, which is the 10% floor. Only the spell power part is cut, not attack
+  power, and the tooltip's Bonus line gets a "Low rank" line below it with the share. The seals are not cut.
+- **Percentage spell modifiers multiply.** Several talents, buffs or set bonuses that raise the same thing on
+  the same spell by a percentage (damage or healing, periodic effects, effect values, critical damage, the
+  spell power coefficient, chain jumps) multiply with each other, as in the modern client; upstream summed
+  them, which is Classic's rule. Measured on that priest: Spiritual Healing 10%, Improved Renew 5% and Twin
+  Disciplines 5% make Renew rank 9 read 1604 in the game, (670 + 653) × 1.10 × 1.05 × 1.05, where the sum
+  (20%) gives 1588. The game's tooltip rounds down; the addon rounds to the nearest number, so it can show 1
+  more. Flat modifiers still add, and so do the bonuses that are not spell modifiers (healing done, damage
+  against a creature type, debuffs on the target).
 - **Items that heal, restore mana or deal damage** (potions, healthstones, bandages, drinks, explosives,
   trinkets such as Blessed Prayer Beads) get values too: `data/forever/itemSpells.lua` holds their use spells
   and an item -> spell map, item
@@ -189,7 +197,9 @@ Nothing here has run on a live Forever client (the beta closed before this port 
    at least 10% (see *What the Forever port changed*). Compare the game's tooltip with the addon's for a rank
    in the sloped part (at level 60 a rank learned at 26 to 42, such as Flash Heal rank 4 at 75%) and for one
    at the floor, with a heal and with a damage spell. The rule is fitted to heal tooltips from levels 18 to 30
-   and one level 60 reading; damage spells and periodic effects are assumed to follow it.
+   and one reading at the floor (Renew rank 1 on a priest in the high 50s); the slope above level 30 and damage
+   spells are assumed to follow it. Percentage modifiers multiplying is measured for three talents on Renew
+   only; check a damage spell with two percentage talents of the same kind, and a critical damage bonus.
 5. Events: unknown events are skipped with a warning in chat; check for warnings after login.
 6. Action bar support: stock bars use `MainActionBar` paging; Bartender4, Dominos and ElvUI need their Forever builds.
    Check the value stays visible during a cooldown swipe and doesn't sit over the hotkey or stack count.
@@ -357,7 +367,8 @@ npm test
   Shadow and Flame and Soul Harvest follow the talent's rank. It checks outleveled ranks: none is cut at level
   1 and some are at 60; for a druid the share kept at the beta's measured levels (18 to 30) and the 10% floor
   at 60; for a priest Renew, Flash Heal, Lesser Heal and Smite ranks at level 60, Renew rank 1's tick and its
-  "Low rank" tooltip line. For every class it selects the
+  "Low rank" tooltip line, and the readings from the game (133 and 1604 for Renew rank 1 and 9 with 653
+  healing power and three talents that multiply). For every class it selects the
   own-damage target auras of the other classes and checks nothing changes. It validates the settings table
   with AceConfig,
   and checks old saved
