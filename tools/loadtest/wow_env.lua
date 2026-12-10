@@ -686,10 +686,14 @@ GetNumShapeshiftForms = function() return 0 end
 -- Addon restrictions, set by the driver: __RESTRICTIONS[Enum.AddOnRestrictionType.X] = true. While one is
 -- active, aura data is secret (the aura API raises an error, as it does for addon code on the client) and
 -- the stat APIs return secret values. __STATS_SECRET makes the stat APIs return secrets on their own, for a
--- restriction state that lags behind the values.
+-- restriction state that lags behind the values. With __RESTRICTION_HIDES = false a restriction is reported
+-- but hides nothing (a raid out of combat). __TALENTS_HIDDEN makes the talent API raise an error.
 __RESTRICTIONS = {}
+__RESTRICTION_HIDES = true
+__TALENTS_HIDDEN = false
 __STATS_SECRET = false
-local function restricted() return next(__RESTRICTIONS) ~= nil end
+__BOOT = __BOOT or false -- set by run.js for the runs that load the UI under a restriction (driver.lua)
+local function restricted() return next(__RESTRICTIONS) ~= nil and __RESTRICTION_HIDES end
 local function statsSecret() return restricted() or __STATS_SECRET end
 C_RestrictedActions = namespace("C_RestrictedActions", {
     IsAddOnRestrictionActive = function(t) return __RESTRICTIONS[t] == true end,
@@ -751,7 +755,10 @@ C_ClassTalents = namespace("C_ClassTalents", {
     GetActiveConfigID = function() return CONFIG_ID end,
 })
 C_Traits = namespace("C_Traits", {
-    GetConfigInfo = function(id) if id == CONFIG_ID then return { ID = id, treeIDs = { TREE_ID }, type = 1 } end end,
+    GetConfigInfo = function(id)
+        if __TALENTS_HIDDEN then error("GetConfigInfo(): talent data is hidden") end
+        if id == CONFIG_ID then return { ID = id, treeIDs = { TREE_ID }, type = 1 } end
+    end,
     GetTreeNodes = function(tree)
         if tree ~= TREE_ID then return {} end
         local ids = {}

@@ -106,6 +106,10 @@ local function UpdateAuratype(filter)
             combat.MarkStale();
             return aurasChanged, true;
         end
+        if IsSecret(aura) then
+            combat.MarkStale();
+            return aurasChanged, true;
+        end
         if not aura then break end
 
         local name, count, source, spellId = aura.name, aura.applications, aura.sourceUnit, aura.spellId;
@@ -171,8 +175,10 @@ function _addon:UpdatePlayerAuras(clearOnly)
         end
         if aborted then
             aurasByNamePersonal = personalBefore;
+            if aurasChanged then self:TriggerUpdate() end
             return;
         end
+        combat.MarkRead("auras");
     end
 
     -- Remove effects from missing auras.

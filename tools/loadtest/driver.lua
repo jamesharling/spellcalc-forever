@@ -19,6 +19,20 @@ if not __UNSUPPORTED then
     SpellCalc_settings = { version = 3, abPosition = 50, firstStart = false }
 end
 
+-- The extra runs of run.js: the UI is loaded where the game reports a restriction, as after a UI reload
+-- inside a raid. __BOOT is "readable" (out of combat: restricted, but nothing is hidden) or "secret" (in a
+-- fight: stats, talents and buffs are hidden). The character is the priest the report came from.
+if __BOOT then
+    __RESTRICTIONS[Enum.AddOnRestrictionType.Map] = true
+    __RESTRICTION_HIDES = __BOOT == "secret"
+    __TALENTS_HIDDEN = __BOOT == "secret"
+    __SPELL_HEALING = 653
+    for spellId, rank in pairs({ [14898] = 3, [14908] = 1, [1225132] = 5 }) do
+        __TALENT_TREE[#__TALENT_TREE + 1] = { spellId = spellId, maxRanks = rank }
+        __TALENT_RANKS[spellId] = rank
+    end
+end
+
 -- Login sequence
 __FireEvent("ADDON_LOADED", ADDON)
 __FireEvent("PLAYER_LOGIN")
@@ -115,6 +129,58 @@ local function name(id)
     local n = __SPELL_NAMES[id] or ("spell " .. id)
     local sub = __SPELL_SUBTEXT[id]
     return (sub and sub ~= "") and (n .. " (" .. sub .. ")") or n
+end
+
+-- The runs with __BOOT (see the login sequence). Reported from a raid after a UI reload: Renew rank 9 showed
+-- 670, its base value, where the game's tooltip says 1604. The addon skipped every read while a restriction
+-- was reported, so it had no spell power and no talents until the player left the raid.
+if __BOOT then
+    local RENEW9 = 10929
+    local full = (670 + 653) * 1.10 * 1.05 * 1.05
+    local function renew()
+        local status, cs = checkSpell(RENEW9)
+        if status ~= "ok" then return nil end
+        return cs.effects[1].avg * cs.effects[1].ticks
+    end
+    local function warned()
+        local lines, err = tooltipFor(RENEW9)
+        if not lines then
+            emit("FAIL tooltip error: " .. tostring(err):gsub("\n.*", ""))
+            return false
+        end
+        return table.concat(GameTooltip.__lines, "\n"):find("hidden by the game", 1, true) ~= nil
+    end
+    local function show(v) return v and ("%.2f"):format(v) or "nothing" end
+
+    local first, firstWarned = renew(), warned()
+    if __BOOT == "readable" then
+        emit(("UI loaded under a restriction that hides nothing: Renew rank 9 heals %s (%.2f with the stats and talents)")
+            :format(show(first), full))
+        if not first or math.abs(first - full) > 1e-3 then
+            emit("FAIL stats and talents were not read under a restriction that hides nothing")
+        end
+        if firstWarned then emit("FAIL the tooltip says something was not read") end
+    else
+        local healing = A.stats.spellHealing
+        emit(("UI loaded with stats, talents and buffs hidden: Renew rank 9 heals %s, the tooltip %s what is missing")
+            :format(show(first), firstWarned and "says" or "does not say"))
+        if issecretvalue(healing) or healing ~= 0 then emit("FAIL healing power is not 0 while it cannot be read") end
+        if not first or math.abs(first - 670) > 1e-3 then emit("FAIL Renew rank 9 is not its base value while nothing can be read") end
+        if not firstWarned then emit("FAIL the tooltip does not say that stats and talents were not counted") end
+
+        -- The fight ends. The map's restriction stays, but nothing is hidden any more.
+        __RESTRICTION_HIDES = false
+        __TALENTS_HIDDEN = false
+        __FireEvent("PLAYER_REGEN_ENABLED")
+        settle()
+        local after, afterWarned = renew(), warned()
+        emit(("  once it can be read, with the restriction still reported: %s"):format(show(after)))
+        if not after or math.abs(after - full) > 1e-3 then
+            emit("FAIL stats and talents were not read after combat while a restriction was still reported")
+        end
+        if afterWarned then emit("FAIL the tooltip still says something was not read") end
+    end
+    return table.concat(out, "\n")
 end
 
 ---Calculate all spells; returns counts and a value snapshot per spell.

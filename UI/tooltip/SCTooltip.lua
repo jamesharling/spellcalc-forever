@@ -8,6 +8,13 @@ local TTC_DEFAULT = "|cFFEEEEEE";
 
 local ADDON_EFFECT_FLAGS = _addon.CONST.ADDON_EFFECT_FLAGS;
 
+---What the tooltip calls the game state the addon could not read yet (combat.Unread).
+local UNREAD_LABELS = {
+    stats = L["spell power and crit"],
+    talents = L["talents"],
+    auras = L["buffs"],
+};
+
 ---@class SCTooltip
 local SCTooltip = {};
 _addon.SCTooltip = SCTooltip;
@@ -286,6 +293,17 @@ local function TooltipHandlerUnsafe(toolTipFrame, spellID)
     if calcedSpell == nil then return end
 
     tt = toolTipFrame;
+
+    -- The UI was loaded where the game hides this (in combat, in some instances) and it could not be read
+    -- since: the numbers below are calculated without it.
+    local unread = _addon.combat.Unread();
+    if unread then
+        for k, what in ipairs(unread) do
+            unread[k] = UNREAD_LABELS[what];
+        end
+        toolTipFrame:AddLine(L["Not counted, hidden by the game since the UI was loaded: %s"]:format(table.concat(unread, ", ")),
+            1, 0.3, 0.3, true);
+    end
 
     for i, calcedEffect in ipairs(calcedSpell.effects) do
         local isTriggerEffect = false;

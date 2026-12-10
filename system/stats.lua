@@ -258,14 +258,36 @@ local stats = {
 -- Helpers
 ---------------------------------------------------------------------------------------------
 
----Skip a read while combat restrictions are active and remember to redo it afterwards.
----@return boolean skipped
-local function SkipIfRestricted()
-    if combat.IsRestricted() then
-        combat.MarkStale();
-        return true;
+---Make a read safe to try while a restriction is active (system/combat.lua). The game hands out secret
+---values then, which every read checks for, or it refuses with an error; either way the old values stay and
+---the read is redone later. Not every restriction hides the stats (a raid out of combat), and one can last
+---for hours, so a restriction alone is no reason to skip. Without one an error is a bug and is raised.
+---@generic F: function
+---@param read F
+---@return F
+local function Guarded(read)
+    return function(...)
+        if not combat.IsRestricted() then
+            return read(...);
+        end
+        local ok, err = pcall(read, ...);
+        if not ok then
+            combat.MarkStale();
+            _addon.util.PrintDebug("Read refused while restricted: " .. tostring(err));
+        end
     end
-    return false;
+end
+
+local statsRead = { power = false, mods = false };
+
+---Spell power, or healing power and crit chance, have been read. Until both were, the addon calculates
+---without them (see combat.Unread).
+---@param part "power"|"mods"
+local function StatsRead(part)
+    statsRead[part] = true;
+    if statsRead.power and statsRead.mods then
+        combat.MarkRead("stats");
+    end
 end
 
 ---True if any of the values is a secret value. The read is then skipped so the old values stay, and it
@@ -307,7 +329,6 @@ end
 
 --- Update spell power stats from API
 local function UpdateSpellPower()
-    if SkipIfRestricted() then return end
     local power = {};
     for i = 1, 7, 1 do
         local v = GetSpellBonusDamage(i);
@@ -319,13 +340,13 @@ local function UpdateSpellPower()
     for i = 1, 7, 1 do
         stats.spellPower[i] = Num(power[i]);
     end
+    StatsRead("power");
 
     _addon:TriggerUpdate();
 end
 
 ---Update attack power.
 local function UpdateAttackPower()
-    if SkipIfRestricted() then return end
     local base, posBuff, negBuff = UnitAttackPower("player");
     if AnySecret(base, posBuff, negBuff) then return end
     stats.attackPower = Num(base) + Num(posBuff) + Num(negBuff);
@@ -334,7 +355,6 @@ end
 
 ---Update ranged attack power.
 local function UpdateRangedAttackPower()
-    if SkipIfRestricted() then return end
     local base, posBuff, negBuff = UnitRangedAttackPower("player");
     if AnySecret(base, posBuff, negBuff) then return end
     stats.attackPowerRanged = Num(base) + Num(posBuff) + Num(negBuff);
@@ -343,7 +363,6 @@ end
 
 --- Update dmg done mods
 local function UpdateDmgDoneMods()
-    if SkipIfRestricted() then return end
     local spellHealing = GetSpellBonusHealing();
     local meleeCrit, rangedCrit = GetCritChance(), GetRangedCritChance();
     if AnySecret(spellHealing, meleeCrit, rangedCrit) then return end
@@ -367,6 +386,7 @@ local function UpdateDmgDoneMods()
 
     stats.attackCrit.mainhand = Num(meleeCrit);
     stats.attackCrit.ranged = Num(rangedCrit);
+    StatsRead("mods");
 
     _addon:TriggerUpdate();
 end
@@ -378,7 +398,6 @@ end
 -- Whatever GetManaRegen reports above the spirit part is treated as mp5 (manaRegAura); see
 -- CostHandler for how it combines with mp5 from the addon's own aura data.
 function _addon:UpdateManaRegen()
-    if SkipIfRestricted() then return end
     local _, spirit = UnitStat("player", 5);
     local apiRegen = GetManaRegen();
     if AnySecret(spirit, apiRegen) then return end
@@ -405,7 +424,6 @@ end
 
 --- Update general stats from API
 local function UpdateStats()
-    if SkipIfRestricted() then return end
     local manaMax = UnitPowerMax("player", 0);
     local healthMax = UnitHealthMax("player");
     local manaSecret, healthSecret = AnySecret(manaMax), AnySecret(healthMax);
@@ -418,7 +436,6 @@ end
 
 --- Update weapon attack speeds
 local function UpdateAttackSpeeds()
-    if SkipIfRestricted() then return end
     local m, o = UnitAttackSpeed("player");
     local r = UnitRangedDamage("player");
     if AnySecret(m, o, r) then return end
@@ -499,7 +516,6 @@ end
 
 --- Update weapon attack skill
 local function UpdateWeaponAttack()
-    if SkipIfRestricted() then return end
     local mh, mhMod = GetWeaponSkill(SLOT_MAINHAND);
     local oh, ohMod = GetWeaponSkill(SLOT_OFFHAND);
     local r, rMod = GetWeaponSkill(SLOT_RANGED);
@@ -517,7 +533,6 @@ end
 
 --- Update melee attack damage
 local function UpdateAttackDmg()
-    if SkipIfRestricted() then return end
     local low, high, offLow, offHigh, _, _, pctMod = UnitDamage("player");
     if AnySecret(low, high, offLow, offHigh, pctMod) then return end
     _addon.util.PrintDebug("Updated melee dmg");
@@ -532,7 +547,6 @@ end
 
 --- Update ranged attack damage
 local function UpdateRangedAttackDmg()
-    if SkipIfRestricted() then return end
     local _, lowDmg, hiDmg, _, _, pctMod = UnitRangedDamage("player");
     if AnySecret(lowDmg, hiDmg, pctMod) then return end
     _addon.util.PrintDebug("Updated ranged dmg");
@@ -550,7 +564,6 @@ local oldApiHitBonusSpell = 0;
 -- Classic rules: hit from gear is tracked through item effect data, the API hit modifiers are
 -- not used (GetHitModifier only updates with a weapon equipped, GetSpellHitModifier is unreliable).
 local function CombatRatingUpdate()
-    if SkipIfRestricted() then return end
     _addon.util.PrintDebug("Combat rating update");
 
     local meleeHitBonus = 0;
@@ -576,9 +589,15 @@ local function CombatRatingUpdate()
     end
 end
 
+-- Every read is tried under a restriction too, with errors caught (see Guarded).
+UpdateSpellPower, UpdateDmgDoneMods, UpdateStats = Guarded(UpdateSpellPower), Guarded(UpdateDmgDoneMods), Guarded(UpdateStats);
+UpdateAttackPower, UpdateRangedAttackPower = Guarded(UpdateAttackPower), Guarded(UpdateRangedAttackPower);
+UpdateAttackSpeeds, UpdateWeaponAttack = Guarded(UpdateAttackSpeeds), Guarded(UpdateWeaponAttack);
+UpdateAttackDmg, UpdateRangedAttackDmg = Guarded(UpdateAttackDmg), Guarded(UpdateRangedAttackDmg);
+_addon.UpdateManaRegen = Guarded(_addon.UpdateManaRegen);
+
 ---Re-read everything.
 local function UpdateAll()
-    if SkipIfRestricted() then return end
     UpdateStats();
     UpdateSpellPower();
     UpdateDmgDoneMods();

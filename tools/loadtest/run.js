@@ -142,10 +142,21 @@ console.log(`SpellCalc_Forever load test: ${files.length} files from the TOC, sp
 let failures = 0;
 const missingGlobals = new Map(), missingMembers = new Map(), unknownMethods = new Map();
 
+// A priest is loaded twice more, as after a UI reload inside a raid: where the game reports a restriction
+// but hides nothing, and where it hides stats, talents and buffs (__BOOT in driver.lua).
+const BOOTS = { PRIEST: ["readable", "secret"] };
+const BOOT_TITLES = { readable: "UI reload in a raid, out of combat", secret: "UI reload in a raid, in a fight" };
+const runs = [];
 for (const cls of classes) {
+    runs.push({ cls });
+    for (const boot of BOOTS[cls] || []) runs.push({ cls, boot });
+}
+
+for (const { cls, boot } of runs) {
     const L = lauxlib.luaL_newstate();
     lualib.luaL_openlibs(L);
 
+    if (boot) { lua.lua_pushstring(L, to_luastring(boot)); lua.lua_setglobal(L, to_luastring("__BOOT")); }
     lua.lua_pushstring(L, to_luastring(cls)); lua.lua_setglobal(L, to_luastring("__CLASS"));
     lua.lua_pushstring(L, to_luastring(ADDON)); lua.lua_setglobal(L, to_luastring("__ADDON_NAME"));
     lua.lua_pushboolean(L, UNSUPPORTED.includes(cls)); lua.lua_setglobal(L, to_luastring("__UNSUPPORTED"));
@@ -184,7 +195,7 @@ for (const cls of classes) {
     const ok = loadErrors.length === 0 && runtimeErrors.length === 0 && errorPrints.length === 0 && bad.length === 0 && !lines.some(l => l.startsWith("DRIVER ERROR"));
     if (!ok) failures++;
 
-    console.log(`\n=== ${cls}: ${ok ? "OK" : "PROBLEMS"}`);
+    console.log(`\n=== ${cls}${boot ? ` (${BOOT_TITLES[boot]})` : ""}: ${ok ? "OK" : "PROBLEMS"}`);
     for (const e of loadErrors) console.log("  LOAD ERROR " + e.split("\n").slice(0, verbose ? 20 : 4).join("\n    "));
     const uniqueRuntime = new Map();
     for (const e of runtimeErrors) { const key = e.split("\n")[0]; uniqueRuntime.set(key, { count: (uniqueRuntime.get(key)?.count || 0) + 1, full: e }); }

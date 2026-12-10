@@ -65,16 +65,21 @@ from upstream SpellCalc in more than the TOC:
   (`spellId` in `data/forever/classes/*_talents.lua`) instead of tree/tier/column.
 - **Weapon skill** is resolved from the equipped weapon's skill line via `C_SkillInfo.GetSkillLineInfoByID`,
   mirroring Forever's own character sheet, because `UnitAttackBothHands` no longer exists.
-- **Combat restrictions.** Aura data and player stats become secret values in combat. The same happens
-  under the other addon restrictions (encounters, Mythic+ runs, PvP matches, restricted maps), even out of
-  combat. The aura API then raises an error rather than returning secrets. `system/combat.lua` makes every
-  read skip while in combat, while a restriction is active (`C_RestrictedActions.IsAddOnRestrictionActive`),
-  or, for auras, while `C_Secrets.ShouldAurasBeSecret()` is true. It keeps the last snapshot meanwhile.
-  A stat, weapon enchant or action that comes back secret anyway (no restriction reported, or not yet) is
-  skipped the same way and keeps its last value instead of turning into 0.
-  It re-reads everything on `PLAYER_REGEN_ENABLED`, or on `ADDON_RESTRICTION_STATE_CHANGED` when a
-  restriction lifts, and retries a skipped read every 5 seconds while nothing is restricted. Tooltips and
-  action-bar numbers show the last unrestricted state.
+- **Combat restrictions.** Aura data and player stats become secret values in combat, and can under the
+  other addon restrictions (encounters, Mythic+ runs, PvP matches, restricted maps), even out of combat. The
+  aura API then raises an error rather than returning secrets. What each restriction hides is not
+  documented, and one can last a whole raid, so a reported restriction
+  (`C_RestrictedActions.IsAddOnRestrictionActive`) is no reason to skip a read: `system/combat.lua` has
+  every read tried when its event fires, with errors caught, and only what comes back secret or is refused
+  keeps its last value instead of turning into 0. Auras are not asked for while
+  `C_Secrets.ShouldAurasBeSecret()` is true. Everything that was skipped is read again on
+  `PLAYER_REGEN_ENABLED`, on `ADDON_RESTRICTION_STATE_CHANGED` when a restriction lifts, and every 5
+  seconds out of combat. Tooltips and action-bar numbers show the last state that could be read.
+  After a UI reload or a login where the game hides stats, talents or buffs there is no such state: the
+  numbers are calculated without them until the read works, and the tooltip says in red what is not counted.
+  (The addon used to skip every read while any restriction was reported. A UI reload inside a raid then left
+  it without spell power and talents until the restriction lifted: Renew rank 9 showed its base value, 670.)
+  `/sc secrets` prints what the game hides at the moment.
   Target identity that comes back secret (inside instances, and in combat) is treated as unknown: no class or
   creature type, and the default level difference instead of the target's level.
 - **Low ranks get less from spell power.** Forever's spell data carries the full coefficient on every rank
@@ -189,6 +194,10 @@ Nothing here has run on a live Forever client (the beta closed before this port 
    `GetAuraDataByIndex` raises an error for addons while auras are secret, which happened at least once
    outside `InCombatLockdown()`. Target identity (`UnitCreatureType`, `UnitLevel`, ...) is secret in combat.
    Whether `GetWeaponEnchantInfo` and `GetActionInfo` ever are is unknown; both are guarded.
+   `/sc secrets` prints the active restrictions and whether spell power, healing, crit, mana, buffs and
+   talents can be read: run it in a raid out of combat, in a boss fight, and in combat in the open world.
+   If the stats turn out to be hidden for a whole raid, the last readable state has to be saved across UI
+   reloads (it is not).
 2. Talent reading: tree IDs and ranks from `C_Traits` (`/sc debugtalents` also prints which API returned the
    config ID). The config comes from `C_SpecializationInfo.GetCombatConfigIDForSpecGroup`, as in StatLogic and
    RatingBuster on Forever, with `C_ClassTalents.GetActiveConfigID` as a fallback.
@@ -381,7 +390,11 @@ npm test
   the aura API raises errors, and the buffs and the oil run out meanwhile. It checks the numbers stay as they
   were, then resync without them once the restriction lifts. Last, the
   stat APIs return secret values while no restriction is reported: the stored stats must keep their values
-  and be re-read once a restriction state clears. Throughout, the addon's lookup tables raise an error when
+  and be re-read once a restriction state clears. A priest is then loaded twice more, as after a UI reload
+  inside a raid. Where a restriction is reported but nothing is hidden, stats and talents must be read
+  (Renew rank 9 at 1604, the game's number). Where stats, talents and buffs are hidden, Renew rank 9 is its
+  base value and the tooltip must say what is not counted; when the fight ends everything must be read,
+  with the restriction still reported. Throughout, the addon's lookup tables raise an error when
   indexed with a secret value, as they do on the client. Lua errors,
   `NaN` or infinite results, min above max, and talents not read back fail the run.
 
@@ -396,6 +409,8 @@ reads that the stubs don't define; most exist in the real client.
 
 - `/sc debug` toggles debug output.
 - `/sc resync` re-reads stats, auras and talents.
+- `/sc secrets` prints the active addon restrictions, whether stats, buffs and talents can be read right now,
+  and what has not been read since the UI was loaded.
 - `/sc debugtalents` prints the tracked talents and their current ranks.
 - `/sc info` toggles the stat overview window.
 - `/sc cs <spellId>` prints the calculated data for a spell.

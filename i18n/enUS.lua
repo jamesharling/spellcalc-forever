@@ -146,6 +146,10 @@ if L == nil then return end
 -- L["Bonus"] = "Bonus";
 -- L["Low rank"] = "Low rank";
 -- L["%d%% of the spell power bonus"] = "%d%% of the spell power bonus";
+-- L["Not counted, hidden by the game since the UI was loaded: %s"] = "Not counted, hidden by the game since the UI was loaded: %s";
+-- L["spell power and crit"] = "spell power and crit";
+-- L["talents"] = "talents";
+-- L["buffs"] = "buffs";
 -- L["DPR"] = "DPR";
 -- L["DPE"] = "DPE";
 -- L["Considered buffs:"] = "Considered buffs:";

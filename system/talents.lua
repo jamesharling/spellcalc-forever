@@ -2,6 +2,7 @@
 local _addon = select(2, ...);
 local combat = _addon.combat;
 local GetSpellName = _addon.api.GetSpellName;
+local IsSecret = _addon.api.IsSecret;
 
 -- Forever's class talent trees are regular trait trees (the Mainline talent system), so
 -- they are read through C_SpecializationInfo / C_Traits. Addon talent data is keyed by the rank-1
@@ -80,6 +81,8 @@ local function ReadTraitRanks()
                         entryID = nodeInfo.entryIDs[1];
                         rank = nodeInfo.activeRank or nodeInfo.ranksPurchased;
                     end
+                    -- Talent data is not known to turn secret. If it does, nothing here can use it.
+                    if IsSecret(rank) or IsSecret(entryID) then return nil end
                     rank = rank or 0;
 
                     if entryID and rank > 0 then
@@ -87,6 +90,7 @@ local function ReadTraitRanks()
                         local defID = entryInfo and entryInfo.definitionID;
                         local defInfo = defID and C_Traits.GetDefinitionInfo(defID);
                         local spellID = defInfo and defInfo.spellID;
+                        if IsSecret(spellID) then return nil end
                         if spellID then
                             ranks[spellID] = rank;
                         end
@@ -135,18 +139,22 @@ end
 
 --- Update player talents.
 local function UpdateTalents()
-    if combat.IsRestricted() then
-        combat.MarkStale();
-        return;
-    end
-
     if not talentDataCreated then
         SetupTalentData();
     end
 
-    local ranks = ReadTraitRanks();
+    -- Read under a restriction as well. Talents can't change in combat, but after a UI reload or a login
+    -- inside a raid or dungeon the addon has none, and the restriction there can last until the player leaves.
+    local ok, ranks = pcall(ReadTraitRanks);
+    if not ok then
+        _addon.util.PrintDebug("Reading talents failed: " .. tostring(ranks));
+        ranks = nil;
+    end
     if not ranks then
-        if retriesLeft > 0 then
+        if combat.IsRestricted() then
+            -- Hidden for now, or not loaded yet: the resync tries again.
+            combat.MarkStale();
+        elseif retriesLeft > 0 then
             retriesLeft = retriesLeft - 1;
             _addon.util.PrintDebug("Talent data not available yet, retrying.");
             C_Timer.After(3, UpdateTalents);
@@ -157,6 +165,7 @@ local function UpdateTalents()
     end
     retriesLeft = 20;
     currentRanks = ranks;
+    combat.MarkRead("talents");
 
     _addon.util.PrintDebug("Updating talents");
 
@@ -183,6 +192,13 @@ end
 ---@return integer
 function _addon:GetTalentRankBySpellId(spellId)
     return currentRanks[spellId] or 0;
+end
+
+---Whether talents can be read right now (/sc secrets).
+---@return boolean
+function _addon.CanReadTalents()
+    local ok, ranks = pcall(ReadTraitRanks);
+    return ok and ranks ~= nil;
 end
 
 _addon.events.Register("PLAYER_ENTERING_WORLD", function() UpdateTalents() end);
