@@ -42,18 +42,21 @@ local function FillBaseValues(calcedSpell, calcedEffect, spellId, spellInfo, spe
 
     local baseLow = effectData.valueBase + flat + LevelBonus(spellInfo, effectData);
 
-    -- Less spell power from the target (Dampen Magic, Wound Poison) can take a value below its base, not below 0.
+    local low, high = baseLow, baseLow + effectData.valueRange;
     if spellInfo.useScalingFormula then
-        local min, max = _addon.ApplyScalingFormula(spellInfo.useScalingFormula, baseLow, baseLow + effectData.valueRange);
-        calcedEffect.min = math.max(0, min * mod + add);
-        calcedEffect.max = math.max(0, max * mod + add);
-    else
-        calcedEffect.min = math.max(0, baseLow * mod + add);
-        calcedEffect.max = math.max(0, (baseLow + effectData.valueRange) * mod + add);
+        low, high = _addon.ApplyScalingFormula(spellInfo.useScalingFormula, low, high);
     end
+    low, high = low * mod + add, high * mod + add;
+
+    -- Less spell power from the target (Dampen Magic, Wound Poison) can take a value below its base, not below 0.
+    calcedEffect.min = math.max(0, low);
+    calcedEffect.max = math.max(0, high);
 
     calcedEffect.avg = (calcedEffect.min + calcedEffect.max) * 0.5;
     calcedEffect.avgCombined = calcedEffect.avg;
+    -- What stopping at 0 added to the average: Swiftmend takes the target's flat healing taken back out of the
+    -- periodic heal it consumes (ConsumedHots), which has to start from the value before the stop.
+    calcedEffect.flooredBy = calcedEffect.avg - (low + high) * 0.5;
 
     _addon.scripting.DoSpell(_addon.CONST.EFFECT_TYPE.SCRIPT_SPELLMOD_EFFECT_BASEVALUES, calcedSpell, calcedEffect, spellId, spellInfo, spellName);
 end
@@ -486,13 +489,21 @@ local function ManaShield(calcedSpell, effNum, spellInfo, spellName, spellId)
     end
     -- Added to the cost before it stops at 0: regeneration beyond the cost itself makes up for part of the drain.
     local cost = calcedSpell.effectiveCostRaw + drain * calcedEffect.avgAfterMitigation;
+    -- Casts and time until out of mana follow the cost with the drain, as CostHandler.Mana sets them for the
+    -- cost without it.
     if cost > 0 then
+        local castsToOom = _addon:GetEffectiveManaPool() / cost;
+        if SpellCalc_settings.useRealToOom then
+            castsToOom = math.floor(castsToOom);
+        end
         calcedSpell.effectiveCost = cost;
-        calcedSpell.castingData.castsToOom = _addon:GetEffectiveManaPool() / cost;
+        calcedSpell.castingData.castsToOom = castsToOom;
+        calcedSpell.castingData.timeToOom = castsToOom * calcedSpell.effCastTime;
     else
         -- Regeneration covers the drain too (-1 keeps the per mana values from dividing by 0).
         calcedSpell.effectiveCost = -1;
         calcedSpell.castingData.castsToOom = -1;
+        calcedSpell.castingData.timeToOom = -1;
     end
 
     calcedEffect.perSec = calcedEffect.avgAfterMitigation / calcedSpell.effCastTime;
@@ -795,8 +806,10 @@ local function ConsumedHots(calcedSpell, rank1Ids)
                     -- The periodic heal without what the target's auras change about the healing it takes
                     -- (Mortal Strike, Amplify Magic): the consuming heal is changed by them once, by the
                     -- percentages through its own modifiers, by the flat amounts through its own spell power
-                    -- coefficient (Swiftmend has none, so they add nothing).
-                    local tick = hotEffect.avg - stats.targetModHealPower.val * hotEffect.effectiveSpCoef;
+                    -- coefficient (Swiftmend has none, so they add nothing). Taken out of the tick as it was
+                    -- before it stopped at 0 (Wound Poison with Dampen Magic on a small heal).
+                    local tick = hotEffect.avg - (hotEffect.flooredBy or 0)
+                        - stats.targetModHealPower.val * hotEffect.effectiveSpCoef;
                     local taken = stats.targetHealingRecieved.val;
                     if taken ~= 0 and taken > -100 then
                         tick = tick / ((100 + taken) / 100);

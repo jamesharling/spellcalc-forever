@@ -694,6 +694,48 @@ if __CLASS == "DRUID" then
     if not near(swiftMinAmp, math.min(rejuvTotal, regrowthTotal)) or not near(swiftMaxAmp, math.max(rejuvTotal, regrowthTotal)) then
         emit("FAIL Amplify Magic on the target adds to Swiftmend through the periodic heal it consumes")
     end
+    -- At level 24 without healing power, Wound Poison x5 with Dampen Magic takes the tick of Rejuvenation rank 4
+    -- (the highest rank then, which Swiftmend consumes) below 0, where it stops. Their flat healing taken still
+    -- adds nothing to Swiftmend: it heals as on a target without them.
+    do
+        local healingBefore, levelBefore = __SPELL_HEALING, __PLAYER_LEVEL
+        local function setState(healing, level)
+            __SPELL_HEALING, __PLAYER_LEVEL = healing, level
+            __FireEvent("PLAYER_LEVEL_UP", level)
+            __FireEvent("SPELL_POWER_CHANGED")
+            settle()
+        end
+        local function lowSwiftmend()
+            local r, s = fx(2090), fx(18562)
+            return r.avg, s.min, s.max, r.ticks
+        end
+        -- The stub knows every rank: only those a level 24 druid can have learned for this check
+        local isPlayerSpell, isSpellKnown = IsPlayerSpell, IsSpellKnown
+        IsPlayerSpell = function(id) return A.spellInfo[id] ~= nil and A.spellInfo[id].spellLevel <= 24 end
+        IsSpellKnown = IsPlayerSpell
+        setState(0, 24)
+        local rejuvBare, swiftMinBare, swiftMaxBare, rejuvTicks = lowSwiftmend()
+        assume(13224, 5)
+        assume(10174, 1)
+        local rejuvCut, swiftMinCut, swiftMaxCut = lowSwiftmend()
+        assume(13224, nil)
+        assume(10174, nil)
+        IsPlayerSpell, IsSpellKnown = isPlayerSpell, isSpellKnown
+        setState(healingBefore, levelBefore)
+        if not rejuvBare or not near(swiftMaxBare, rejuvBare * (rejuvTicks or 0)) then
+            emit("FAIL Swiftmend at level 24 doesn't consume Rejuvenation rank 4")
+        end
+        emit(("Swiftmend at level 24 without healing power: %s-%s, %s-%s with Wound Poison x5 and Dampen Magic on the target (a Rejuvenation rank 4 tick %s, %s with them)"):format(
+            tostring(swiftMinBare), tostring(swiftMaxBare), tostring(swiftMinCut), tostring(swiftMaxCut), tostring(rejuvBare), tostring(rejuvCut)))
+        if not rejuvBare or rejuvBare <= 0 or rejuvCut ~= 0 then emit("FAIL Wound Poison x5 and Dampen Magic don't take a Rejuvenation rank 4 tick to 0 without healing power") end
+        if not swiftMinBare or swiftMinBare <= 0 or not near(swiftMinCut, swiftMinBare) or not near(swiftMaxCut, swiftMaxBare) then
+            emit("FAIL the target's flat healing taken changes Swiftmend once it takes the periodic heal to 0")
+        end
+        local _, _, swiftMinBack, swiftMaxBack = swiftmendAndHots()
+        if not near(swiftMinBack, math.min(rejuvTotal, regrowthTotal)) or not near(swiftMaxBack, math.max(rejuvTotal, regrowthTotal)) then
+            emit("FAIL Swiftmend isn't back after the healing power and the target's auras are")
+        end
+    end
 
     -- Armor reductions (Sunder Armor x5 and Expose Armor on a level 60 mob, Faerie Fire on a player target with no
     -- armor known) can't take the armor below 0: no mitigation, never more damage than unmitigated.
@@ -932,6 +974,9 @@ if __CLASS == "MAGE" then
         local status, cs = checkSpell(MANA_SHIELD)
         local castTime = status == "ok" and math.min(5, cs.effCastTime) or 0
         local regen = castTime * (math.max(A.stats.mp5.val / 5, A.stats.manaRegAura) + A.stats.manaRegCasting)
+        -- The casts and the time until out of mana follow that cost too
+        local surplusCasts = status == "ok" and cs.castingData.castsToOom
+        local surplusTime, surplusCastTime = status == "ok" and cs.castingData.timeToOom, status == "ok" and cs.effCastTime
         GetManaRegen = manaRegen
         A:UpdateManaRegen()
         settle()
@@ -939,6 +984,33 @@ if __CLASS == "MAGE" then
             tostring(surplus.avg), tostring(regen)))
         if not surplus.avg or not (regen > surplus.baseCost) or not near(surplus.cost, surplus.baseCost - regen + 2 * surplus.avg) then
             emit("FAIL regeneration beyond Mana Shield's cost doesn't make up for part of its drain")
+        end
+
+        -- Mana Shield's casts and time until out of mana come from its cost with the drain, the casts rounded down
+        -- with "real" casts until out of mana chosen.
+        local function toOom()
+            local s, c = checkSpell(MANA_SHIELD)
+            if s ~= "ok" then return end
+            return c.castingData.castsToOom, c.castingData.timeToOom, c.effCastTime, c.effectiveCost
+        end
+        local casts, oomTime, shieldCastTime, shieldCost = toOom()
+        SpellCalc_settings.useRealToOom = true
+        A:TriggerUpdate()
+        settle()
+        local realCasts, realTime = toOom()
+        SpellCalc_settings.useRealToOom = false
+        A:TriggerUpdate()
+        settle()
+        emit(("mage: Mana Shield %s casts and %s s until out of mana (%s and %s s in whole casts), %s casts and %s s with the regeneration"):format(
+            tostring(casts), tostring(oomTime), tostring(realCasts), tostring(realTime), tostring(surplusCasts), tostring(surplusTime)))
+        if not casts or not near(casts, A:GetEffectiveManaPool() / shieldCost) or not near(oomTime, casts * shieldCastTime) then
+            emit("FAIL Mana Shield's time until out of mana doesn't follow its cost with the drain")
+        end
+        if not casts or casts == math.floor(casts) or realCasts ~= math.floor(casts) or not near(realTime, realCasts * shieldCastTime) then
+            emit("FAIL Mana Shield's casts until out of mana aren't rounded down with real casts chosen")
+        end
+        if not surplusCasts or surplusCasts <= 0 or not near(surplusTime, surplusCasts * surplusCastTime) then
+            emit("FAIL Mana Shield's time until out of mana ignores its drain when regeneration covers its own cost")
         end
     end
 
@@ -2719,18 +2791,27 @@ do
     if err1 or err2 then emit("FAIL macro tooltip error: " .. (tostring(err1 or err2):gsub("\n.*", ""))) end
     if onButton ~= linesB or elsewhere ~= linesA or linesA == 0 then emit("FAIL macro tooltips don't show the macro's spell") end
     -- A secret action on the button can't be compared: the tooltip shows the macro's current spell from
-    -- GetMacroSpell (spell A) instead. (The stub can't trap a comparison with a secret, see wow_env.lua.)
-    local actionInfo = GetActionInfo
+    -- GetMacroSpell (spell A) instead. The stub can't trap a comparison with a secret (see wow_env.lua), so the
+    -- check is that the action's type is asked about before anything else is done with it: comparing it first
+    -- gives false here and never gets to the question.
+    local actionInfo, isSecret = GetActionInfo, A.api.IsSecret
+    local secretType, typeAsked
     GetActionInfo = function(...)
         local a, b, c = actionInfo(...)
-        return __Secret(a), __Secret(b), __Secret(c)
+        secretType = __Secret(a)
+        return secretType, __Secret(b), __Secret(c)
+    end
+    A.api.IsSecret = function(v)
+        if secretType ~= nil and rawequal(v, secretType) then typeAsked = true end
+        return isSecret(v)
     end
     local onSecret, err3 = macroTooltip(button)
-    GetActionInfo = actionInfo
+    GetActionInfo, A.api.IsSecret = actionInfo, isSecret
     GameTooltip:SetOwner(nil)
-    emit(("macro tooltips: %s lines on the button while its action is secret"):format(tostring(onSecret)))
+    emit(("macro tooltips: %s lines on the button while its action is secret, asked whether it is: %s"):format(tostring(onSecret), tostring(typeAsked == true)))
     if err3 then emit("FAIL macro tooltip error with a secret action: " .. (tostring(err3):gsub("\n.*", ""))) end
     if onSecret ~= linesA then emit("FAIL a macro tooltip on a button whose action is secret doesn't show the macro's current spell") end
+    if not typeAsked then emit("FAIL a macro tooltip uses its button's action without asking whether it is secret") end
     __ACTION_SLOTS[25], __ACTION_SLOTS[26], __MACROS[3] = nil, nil, nil
     __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
 end

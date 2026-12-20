@@ -87,6 +87,7 @@ local AuraStackData = {
 ---@field hitExtra HitExtraData|nil If effect has added extra value on hit this holds the data.
 ---@field consumed ConsumedEffectData[]|nil The value for each effect this one can consume (Swiftmend); min and max span them.
 ---@field ignoresArmor true|nil A bleed: its mitigation leaves out armor.
+---@field flooredBy number|nil What stopping at 0 added to avg (0 unless the target's auras took the value below 0).
 ---@field avgCombined number Average combined value.
 ---@field avgAfterMitigation number Combined average done after all mitigation sources.
 ---@field perSec number Done per second. DPSC for non-channel duration spells.
