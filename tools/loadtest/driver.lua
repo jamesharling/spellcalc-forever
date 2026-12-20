@@ -76,6 +76,11 @@ if __UNSUPPORTED then
     local itemSpells = 0
     for _ in pairs(A.itemUseSpells or {}) do itemSpells = itemSpells + 1 end
     if itemSpells > 0 then emit("FAIL item use spells loaded for an unsupported class") end
+    -- The slash commands are there too, with no settings (a new account whose first character is a warrior).
+    for _, command in ipairs({ "", "debug", "debugtalents", "resync", "secrets", "info", "cs 133" }) do
+        local ok, err = xpcall(SlashCmdList.SPELLCALC, debug.traceback, command)
+        if not ok then emit("FAIL /sc " .. command .. " raises an error for an unsupported class: " .. tostring(err):gsub("\n.*", "")) end
+    end
     emit(("unsupported class: %d spells in data, %d tooltip hooks ran without adding lines"):format(next(A.spellInfo) and 1 or 0, hooks))
     return table.concat(out, "\n")
 end
@@ -2035,6 +2040,38 @@ do
     settle()
     emit(("free casts: %d effective cost lines with 1000 mana per second while casting, %d negative"):format(shown, negative))
     if shown == 0 or negative > 0 then emit("FAIL a cost the regeneration covers isn't an effective cost of 0: " .. tostring(example)) end
+end
+
+-- Slash commands: the debug commands match the first word only and don't open the settings, the commands
+-- ignore case and extra spaces, and a bad item link is a warning, not an error.
+do
+    local openToCategory, opened = Settings.OpenToCategory, 0
+    Settings.OpenToCategory = function() opened = opened + 1 end
+    local printsBefore = #__PRINTS
+    local function run(command)
+        local ok, err = xpcall(SlashCmdList.SPELLCALC, debug.traceback, command)
+        if not ok then emit("FAIL /sc " .. command .. " raises an error: " .. tostring(err):gsub("\n.*", "")) end
+    end
+    run("cs " .. spellIds[1])
+    local openedByDebug = opened
+    run("tips")
+    local tipsWarned = false
+    for i = printsBefore + 1, #__PRINTS do
+        if __PRINTS[i]:find("spellId is nil", 1, true) then tipsWarned = true end
+    end
+    local debugBefore = SpellCalc_settings.debug
+    run("  Debug")
+    local toggled = SpellCalc_settings.debug ~= debugBefore
+    run("debug")
+    run("dis 16 foo")
+    opened = 0
+    run("")
+    Settings.OpenToCategory = openToCategory
+    emit(("slash commands: /sc cs opened the settings %d times, /sc %s"):format(openedByDebug, opened == 1 and "opens them" or "doesn't open them"))
+    if openedByDebug > 0 then emit("FAIL /sc cs opens the settings") end
+    if tipsWarned then emit("FAIL /sc tips runs a debug command") end
+    if not toggled or SpellCalc_settings.debug ~= debugBefore then emit("FAIL /sc Debug with a capital and spaces doesn't toggle debug output") end
+    if opened ~= 1 then emit("FAIL /sc doesn't open the settings") end
 end
 
 -- The options table must pass AceConfig validation (it is only validated when the panel opens in game)

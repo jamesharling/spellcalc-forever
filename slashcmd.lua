@@ -10,19 +10,21 @@ SLASH_SPELLCALC2 = "/spellcalc";
 local registeredCommands = {};
 
 SlashCmdList["SPELLCALC"] = function(arg)
-    local args = strsplittable(" ", arg);
-
-    if #args > 0 and registeredCommands[args[1]] then
-        local cmd = table.remove(args, 1);
-        registeredCommands[cmd](args);
+    -- Classes without data: no events, no settings (events.lua), so the commands have nothing to work with.
+    local _, class = UnitClass("player");
+    if _addon.CONST.UNSUPPORTED_CLASSES[class] then
+        _addon.util.PrintWarn("SpellCalc Forever doesn't support this class.");
         return;
     end
 
-    if Settings and Settings.OpenToCategory and _addon.settingsCategoryID then
-        Settings.OpenToCategory(_addon.settingsCategoryID);
-    elseif InterfaceOptionsFrame_OpenToCategory then
-        InterfaceOptionsFrame_OpenToCategory(_addonName);
-        InterfaceOptionsFrame_OpenToCategory(_addonName);
+    arg = strtrim(arg);
+    local args = strsplittable(" ", arg);
+    local cmd = strlower(args[1] or "");
+
+    if registeredCommands[cmd] then
+        table.remove(args, 1);
+        registeredCommands[cmd](args);
+        return;
     end
 
 --[[     if string.find(arg, "^tt") then
@@ -66,7 +68,7 @@ SlashCmdList["SPELLCALC"] = function(arg)
         return;
     end ]]
 
-    if string.find(arg, "ps") then
+    if cmd == "ps" then
         local spellId = strmatch(arg, "(%d+)");
         if spellId == nil then
             _addon.util.PrintWarn("spellId is nil!");
@@ -86,7 +88,7 @@ SlashCmdList["SPELLCALC"] = function(arg)
         return;
     end
 
-    if string.find(arg, "cs") then
+    if cmd == "cs" then
         local spellId = strmatch(arg, "(%d+)");
         if spellId == nil then
             _addon.util.PrintWarn("spellId is nil!");
@@ -106,7 +108,7 @@ SlashCmdList["SPELLCALC"] = function(arg)
         return;
     end
 
-    if string.find(arg, "dii") then
+    if cmd == "dii" then
         local iid, slotid = strmatch(arg, "(%d+) (%d+)");
         if iid and slotid then
             _addon.util.PrintWarn("Debug equip item "..iid.." into slot "..slotid.."!");
@@ -115,19 +117,23 @@ SlashCmdList["SPELLCALC"] = function(arg)
         return;
     end
 
-    if string.find(arg, "dis") then
+    if cmd == "dis" then
         local slotid, itemLink = strmatch(arg, "(%d+) (.+)");
         print(slotid, itemLink);
         if itemLink and slotid then
             ---@type string
             local Id = select(5, string.find(itemLink, "|?c?f?f?(%x*)|?H?([^:]*):?(%d+):?(%d*):?(%d*):?(%d*):?(%d*):?(%d*):?(%-?%d*):?(%-?%d*):?(%d*):?(%d*)|?h?%[?([^%[%]]*)%]?|?h?|?r?"));
+            if not Id then
+                _addon.util.PrintWarn("No item ID in " .. itemLink);
+                return;
+            end
             _addon.util.PrintWarn("Debug equip item "..Id.." into slot "..slotid.."!");
             _addon:DebugEquipItem(tonumber(Id)--[[@as integer]], tonumber(slotid)--[[@as integer]]);
         end
         return;
     end
 
-    if string.find(arg, "dab") then
+    if cmd == "dab" then
         local spellId = strmatch(arg, "(%d+)");
         if spellId then
             _addon:DebugApplyBuff(tonumber(spellId)--[[@as integer]]);
@@ -135,7 +141,7 @@ SlashCmdList["SPELLCALC"] = function(arg)
         return;
     end
 
-    if string.find(arg, "dsbf") then
+    if cmd == "dsbf" then
         local flags = strmatch(arg, "(%d+)");
         local remove = string.find(arg, "-");
         local flag = tonumber(flags)--[[@as integer]];
@@ -155,13 +161,21 @@ SlashCmdList["SPELLCALC"] = function(arg)
         return;
     end
 
-    if string.find(arg, "sval") then
+    if cmd == "sval" then
         local key = string.sub(arg, 6);
         print(key);
         if key then
             print("Value for ", key, "is", _addon.scripting.GetValue(key));
         end
         return;
+    end
+
+    -- No command, or one it doesn't know: open the settings.
+    if Settings and Settings.OpenToCategory and _addon.settingsCategoryID then
+        Settings.OpenToCategory(_addon.settingsCategoryID);
+    elseif InterfaceOptionsFrame_OpenToCategory then
+        InterfaceOptionsFrame_OpenToCategory(_addonName);
+        InterfaceOptionsFrame_OpenToCategory(_addonName);
     end
 end
 
