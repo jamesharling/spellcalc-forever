@@ -761,11 +761,9 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
     -- Flat healing the target takes (Amplify Magic, or less with Dampen Magic and Wound Poison): heals only, not
     -- absorbs. A negative value can take a heal below its base, not below 0 (FillBaseValues).
     local targetHealPower = stats.targetModHealPower.val;
-
-    if stats.targetSchoolModSpellPower[spellInfo.school].val ~= 0 then
-        extraSpellPower = extraSpellPower + stats.targetSchoolModSpellPower[spellInfo.school].val;
-        calcedSpell:AddToBuffList(stats.targetSchoolModSpellPower[spellInfo.school].buffs);
-    end
+    -- Spell damage the target takes (Amplify Magic, Dampen Magic, Judgement of the Crusader): effects that damage
+    -- it only, not heals, absorbs and mana.
+    local targetSpellPower = stats.targetSchoolModSpellPower[spellInfo.school];
 
     --------------------------
     -- Handle add triggered spell effect
@@ -860,10 +858,11 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
             calcedEffect.flatMod = flatMod;
 
             -- Spell power. Power Word: Shield (forceScaleWithHeal) scales with healing power like a heal, but
-            -- without what the target's auras add to the healing it takes.
+            -- without what the target's auras add to the healing it takes. What the target takes goes through the
+            -- spell power coefficient: listed only for an effect that has one (not Swiftmend's heal).
             if isHeal then
                 calcedEffect.spellPower = stats.spellHealing + extraHealPower + targetHealPower;
-                if targetHealPower ~= 0 then
+                if targetHealPower ~= 0 and effectData.coef > 0 then
                     calcedSpell:AddToBuffList(stats.targetModHealPower.buffs);
                 end
             elseif effectData.forceScaleWithHeal then
@@ -874,6 +873,11 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
                     schoolPower = math.max(schoolPower, stats.spellPower[school]);
                 end
                 calcedEffect.spellPower = schoolPower + extraSpellPower;
+                if isNotHealLike and bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.MANA_RESTORE) == 0
+                and targetSpellPower.val ~= 0 then
+                    calcedEffect.spellPower = calcedEffect.spellPower + targetSpellPower.val;
+                    calcedSpell:AddToBuffList(targetSpellPower.buffs);
+                end
             end
 
             -- "This spell gains additional Spell Damage equal to 5% of your maximum Mana" (Arcane Wrath).

@@ -785,17 +785,23 @@ local function ConsumedHots(calcedSpell, rank1Ids)
             for _, hotEffect in ipairs(hot.effects) do
                 if hotEffect.ticks and bit.band(hotEffect.effectFlags, _addon.CONST.ADDON_EFFECT_FLAGS.HEAL) > 0 then
                     -- The periodic heal without what the target's auras change about the healing it takes
-                    -- (Mortal Strike, Amplify Magic): the consuming heal is changed by them once.
+                    -- (Mortal Strike, Amplify Magic): the consuming heal is changed by them once, by the
+                    -- percentages through its own modifiers, by the flat amounts through its own spell power
+                    -- coefficient (Swiftmend has none, so they add nothing).
                     local tick = hotEffect.avg - stats.targetModHealPower.val * hotEffect.effectiveSpCoef;
                     local taken = stats.targetHealingRecieved.val;
                     if taken ~= 0 and taken > -100 then
                         tick = tick / ((100 + taken) / 100);
                     end
                     table.insert(consumed, { name = hotName, value = tick * hotEffect.ticks });
-                    -- What changed the periodic heal counts for this spell too; many apply to both.
+                    -- What changed the periodic heal counts for this spell too; many apply to both. Not the
+                    -- target's flat healing taken, which is left out above.
                     for _, buffName in ipairs(hot.buffs) do
                         local listed = false;
                         for _, known in ipairs(calcedSpell.buffs) do
+                            listed = listed or known == buffName;
+                        end
+                        for _, known in ipairs(stats.targetModHealPower.buffs) do
                             listed = listed or known == buffName;
                         end
                         if not listed then

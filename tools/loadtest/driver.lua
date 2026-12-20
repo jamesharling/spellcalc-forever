@@ -672,7 +672,20 @@ if __CLASS == "DRUID" then
     assume(27580, nil)
     assume(10170, 1)
     local _, _, swiftMinAmp, swiftMaxAmp = swiftmendAndHots()
+    -- So Swiftmend doesn't list Amplify Magic's healing taken among its buffs; Rejuvenation does.
+    local function lists(id, names)
+        local _, cs = fx(id)
+        for _, b in ipairs(type(cs) == "table" and cs.buffs or {}) do
+            for _, n in ipairs(names) do if b == n then return true end end
+        end
+        return false
+    end
+    local healTaken = {}
+    for i, n in ipairs(A.stats.targetModHealPower.buffs) do healTaken[i] = n end
+    local swiftListsAmp, rejuvListsAmp = lists(18562, healTaken), lists(25299, healTaken)
     assume(10170, nil)
+    emit(("Swiftmend lists Amplify Magic's healing taken: %s (Rejuvenation: %s)"):format(tostring(swiftListsAmp), tostring(rejuvListsAmp)))
+    if #healTaken == 0 or swiftListsAmp or not rejuvListsAmp then emit("FAIL Swiftmend lists Amplify Magic's healing taken, which adds nothing to it") end
     emit(("Swiftmend: %s-%s with Mortal Strike on the target (Rejuvenation %s, Regrowth %s), %s-%s with Amplify Magic"):format(
         tostring(swiftMinMs), tostring(swiftMaxMs), tostring(rejuvMs), tostring(regrowthMs), tostring(swiftMinAmp), tostring(swiftMaxAmp)))
     if not near(rejuvMs, rejuvTotal * 0.5) or not near(swiftMinMs, math.min(rejuvMs, regrowthMs)) or not near(swiftMaxMs, math.max(rejuvMs, regrowthMs)) then
@@ -880,6 +893,29 @@ if __CLASS == "MAGE" then
     if not shield.avg or not near(shield.cost, shield.baseCost + 2 * shield.avg) then
         emit("FAIL Mana Shield doesn't drain 2 mana per point absorbed")
     end
+
+    -- The spell damage the target takes (Amplify Magic +113, Dampen Magic -135) changes Frostbolt, not the mage's
+    -- own absorbs, which don't list it either.
+    local boltPlain = fx(FROSTBOLT)
+    local takenChanges, takenListed = {}, {}
+    for _, aura in ipairs({ 10170, 10174 }) do
+        assume(aura, 1)
+        local wardTaken, barrierTaken, boltTaken = fx(FROST_WARD), fx(ICE_BARRIER), fx(FROSTBOLT)
+        local _, barrierCs = checkSpell(ICE_BARRIER)
+        for _, b in ipairs(type(barrierCs) == "table" and barrierCs.buffs or {}) do
+            for _, n in ipairs(A.stats.targetSchoolModSpellPower[A.CONST.SCHOOL.FROST].buffs) do
+                if b == n then takenListed[#takenListed + 1] = name(aura) end
+            end
+        end
+        if not near(wardTaken.avg, ward.avg) or not near(barrierTaken.avg, barrier.avg) or near(boltTaken.avg, boltPlain.avg) then
+            takenChanges[#takenChanges + 1] = ("%s: Frost Ward %s, Ice Barrier %s, Frostbolt %s"):format(name(aura), tostring(wardTaken.avg),
+                tostring(barrierTaken.avg), tostring(boltTaken.avg))
+        end
+        assume(aura, nil)
+    end
+    emit(("mage: the target's spell damage taken: %d wrong, listed on Ice Barrier by %d"):format(#takenChanges, #takenListed))
+    if #takenChanges > 0 then emit("FAIL the target's spell damage taken changes the mage's absorbs or not Frostbolt: " .. table.concat(takenChanges, "; ")) end
+    if #takenListed > 0 then emit("FAIL Ice Barrier lists the target's spell damage taken: " .. table.concat(takenListed, ", ")) end
     for _, id in ipairs({ 6117, 22782, 22783 }) do
         local aura = A.aurasPlayer[id]
         if not aura or aura[1].value ~= 50 then emit("FAIL Mage Armor [" .. id .. "] doesn't keep 50% of the mana regeneration while casting") end

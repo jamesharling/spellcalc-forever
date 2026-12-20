@@ -127,7 +127,9 @@ from upstream SpellCalc in more than the TOC:
   application already on the target) is shown for a full stack of 5, like the "Sustained 5 Stacks" numbers.
   Swiftmend heals for every tick of the highest Rejuvenation or Regrowth you know; the tooltip shows both.
   Your healing bonuses apply to Swiftmend again on top of those in the ticks (Gift of Nature counts twice), the
-  target's healing taken once. Frenzied Regeneration is not calculated, its heal depends on the rage spent.
+  target's percentage healing taken (Mortal Strike) once. Its flat healing taken (Amplify Magic, Dampen Magic,
+  Wound Poison) goes through a heal's spell power coefficient, and Swiftmend has none in the data, so it adds
+  nothing. Frenzied Regeneration is not calculated, its heal depends on the rage spent.
   Ferocious Bite is shown at its energy cost: the damage it converts from extra energy is not calculated.
 - **Mage.** Arcane Wrath gains 5% of maximum mana as spell power. Frost Ward absorbs 10% of Frost spell power
   on top of its base, like Ice Barrier, and Frost Warding adds 10% per rank to both. Mana Shield drains 2 mana
@@ -271,7 +273,8 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     per combo point; check both at 5 points, and Rip at 4 points too: the addon gives a 5-point Rip tick 5% of
     attack power; if it carries only 4%, Rip's attack power part stops at 4 points. Check Lacerate's hit on a
     target with 5 applications, and Swiftmend against the Rejuvenation it consumes, with and without Gift of
-    Nature (the addon applies the talent to both, so Swiftmend heals for more than the Rejuvenation).
+    Nature (the addon applies the talent to both, so Swiftmend heals for more than the Rejuvenation), and on a
+    target with Amplify Magic (the addon adds nothing of its healing taken to Swiftmend).
 13. Mage: Ice Lance has no spell power coefficient in the client data; compare its bar value with the combat
     log once gear has spell power, and on a frozen target with "Frozen target" selected (4 times the damage is
     assumed). Arcane Wrath against the combat log (5% of maximum mana at a coefficient of 1). Fire Power: which
