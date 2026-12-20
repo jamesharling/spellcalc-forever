@@ -9,6 +9,8 @@ local auraSripts = {};
 local scriptValueCache = {};
 ---@type table<string, integer|nil>
 local auraValueCache = {};
+---@type table<string, fun()[]>
+local valueListeners = {};
 ---spellId -> effectType -> scriptKey -> func
 ---@type table<integer, table<AddonEffectType, table<string, EffectScript>>>
 local spellScripts = {};
@@ -78,6 +80,9 @@ function scripting.HandleEffect(apply, name, value, effectBase, auraId, personal
 
     if type == EFFECT_TYPE.SCRIPT_SET_VALUE then
         scriptValueCache[scriptKey] = apply and value or nil;
+        for _, listener in ipairs(valueListeners[scriptKey] or {}) do
+            listener();
+        end
         return;
     end
 
@@ -103,6 +108,15 @@ end
 ---@param scriptKey string
 function scripting.GetValue(scriptKey)
     return scriptValueCache[scriptKey] or 0;
+end
+
+---Call a function whenever a SCRIPT_SET_VALUE value is set or cleared (a talent's rank changes), for an aura
+---script that has to apply its effect again with the new value.
+---@param scriptKey string
+---@param func fun()
+function scripting.OnValueChanged(scriptKey, func)
+    valueListeners[scriptKey] = valueListeners[scriptKey] or {};
+    table.insert(valueListeners[scriptKey], func);
 end
 
 ---Get sum of all SCRIPT_ effect type scripts applicable for this spell.

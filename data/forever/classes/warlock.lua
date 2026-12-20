@@ -14,7 +14,6 @@ end
 local scripting = _addon.scripting;
 local EFFECT_TYPE = _addon.CONST.EFFECT_TYPE;
 local ADDON_EFFECT_FLAGS = _addon.CONST.ADDON_EFFECT_FLAGS;
-local ALL_SPELLS = { 4294967295, 4294967295, 4294967295, 4294967295 };
 local FIRE, SHADOW = 4, 32;
 
 ---@param calcedEffect CalcedEffect
@@ -24,7 +23,9 @@ end
 
 ---A buff that has one spell for every rank of its talent, so the aura data only knows a single value: a damage
 ---bonus to a school whose percentage is the rank's own value, which the talent stores (modules/talentDummies.ts).
----Read when a spell is calculated, so it follows the talents. Without a stored value the aura data's value applies.
+---Applied as the school's damage bonus, like the generated aura, so it reaches every spell of the school (item
+---spells such as Dense Dynamite have no class mask), and applied again when the talent changes while the buff is
+---up. Without a stored value the aura data's value applies.
 ---@param auraId integer
 ---@param buffName string Name for the list of considered buffs.
 ---@param talentKey string Script value the talent stores.
@@ -32,24 +33,48 @@ end
 ---@param fallback number
 local function RankedSchoolDamage(auraId, buffName, talentKey, schoolMask, fallback)
     local key = "Warlock_Aura_" .. auraId;
+    ---@type AuraEffectBase
+    local schoolDamage = { type = EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE, affectMask = schoolMask };
+    ---Applications while the buff is up, with the percentage each was applied with.
+    local active = {};
+    local function Pct(value)
+        local pct = scripting.GetValue(talentKey);
+        if pct <= 0 then
+            pct = value;
+        end
+        return pct;
+    end
     _addon.aurasPlayer[auraId] = {
         {
-            type = EFFECT_TYPE.SCRIPT_SPELLMOD_DONE_PCT,
-            affectSpell = ALL_SPELLS,
+            type = EFFECT_TYPE.SCRIPT_AURASCRIPT,
             scriptKey = key,
             value = fallback,
         }
     };
-    scripting.RegisterScript(key, function(fallbackPct, calcedSpell, calcedEffect, _, spellInfo)
-        if bit.band(spellInfo.schoolMask, schoolMask) == 0 or not IsDamage(calcedEffect) then
-            return;
+    scripting.RegisterAuraScript(key, function(apply, id, fromPlayer, _, _, value)
+        if apply then
+            local pct = Pct(value);
+            _addon:ApplyAuraEffect(buffName, schoolDamage, pct, id, fromPlayer);
+            table.insert(active, { id = id, fromPlayer = fromPlayer, value = value, pct = pct });
+            return pct;
         end
-        local pct = scripting.GetValue(talentKey);
-        if pct <= 0 then
-            pct = fallbackPct or 0;
+        for i, a in ipairs(active) do
+            if a.id == id then
+                _addon:RemoveAuraEffect(buffName, schoolDamage, a.pct, a.id, a.fromPlayer);
+                table.remove(active, i);
+                return;
+            end
         end
-        calcedEffect.modBonus = calcedEffect.modBonus * (1 + pct / 100);
-        calcedSpell:AddToBuffList({buffName});
+    end);
+    scripting.OnValueChanged(talentKey, function()
+        for _, a in ipairs(active) do
+            local pct = Pct(a.value);
+            if pct ~= a.pct then
+                _addon:RemoveAuraEffect(buffName, schoolDamage, a.pct, a.id, a.fromPlayer);
+                _addon:ApplyAuraEffect(buffName, schoolDamage, pct, a.id, a.fromPlayer);
+                a.pct = pct;
+            end
+        end
     end);
 end
 

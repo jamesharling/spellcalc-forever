@@ -532,6 +532,9 @@ if __CLASS == "DRUID" then
     if not lines:find(__SPELL_NAMES[25299], 1, true) or not lines:find(__SPELL_NAMES[9858], 1, true) then emit("FAIL Swiftmend's tooltip doesn't name Rejuvenation and Regrowth") end
 
     if A.spellInfo[22845] then emit("FAIL Frenzied Regeneration's empty heal [22845] is in the data") end
+    -- Savage Roar (407988) is a Season of Discovery rune no druid can get on Forever; its +30% physical damage
+    -- would apply in every form
+    if A.aurasPlayer[407988] then emit("FAIL the Season of Discovery Savage Roar buff [407988] is in the aura data") end
 
     -- Buffs that restore a power or let mana regenerate while casting. Only mana counts: Enrage's rage is no mp5,
     -- of Revitalization's mana, energy and rage only the 1250 mp5. Dreamstate and Innervate let 50% and 100% of the
@@ -1379,17 +1382,28 @@ if __CLASS == "WARLOCK" then
         emit("FAIL Shadow Vulnerability applies without the talent or the debuff, or to Fire damage")
     end
 
-    -- Master Demonologist and Shadow and Flame: the buffs' value is the talent's rank
+    -- Master Demonologist and Shadow and Flame: the buffs' value is the talent's rank. They raise all damage of the
+    -- school, item spells without a class mask (Dense Dynamite) too, and follow a talent change while they are up.
+    local DYNAMITE = 23063
+    local dynamite = fx(DYNAMITE)
     talents({ [DEMONOLOGIST] = 3, [SHADOW_AND_FLAME] = 2 })
     buff(DEMONOLOGIST_SHADOW)
     local boltDemon, immolateDemon = fx(SHADOW_BOLT), fx(IMMOLATE)
     buff(DEMONOLOGIST_FIRE)
-    local immolateImp, boltImp = fx(IMMOLATE), fx(SHADOW_BOLT)
+    local immolateImp, boltImp, dynamiteImp = fx(IMMOLATE), fx(SHADOW_BOLT), fx(DYNAMITE)
+    talents({ [DEMONOLOGIST] = 5 })
+    local dynamiteImpFive = fx(DYNAMITE)
+    talents({ [DEMONOLOGIST] = 3, [SHADOW_AND_FLAME] = 2 })
     buff(FLAME_SHADOW)
     local boltFlame = fx(SHADOW_BOLT)
     talents({})
     local boltFlameNoTalent = fx(SHADOW_BOLT)
     buff(nil)
+    emit(("warlock: Dense Dynamite %s, %s with Master Demonologist 3/5 and an Imp, %s with 5/5"):format(tostring(dynamite.avg),
+        tostring(dynamiteImp.avg), tostring(dynamiteImpFive.avg)))
+    if not dynamite.avg or not near(dynamiteImp.avg, dynamite.avg * 1.06) or not near(dynamiteImpFive.avg, dynamite.avg * 1.10) then
+        emit("FAIL Master Demonologist with an Imp doesn't raise the Fire damage of item spells, or doesn't follow the talent's rank")
+    end
     emit(("warlock: Shadow Bolt %s with Master Demonologist 3/5 and a Succubus, %s with Shadow and Flame 2/5 after Conflagrate"):format(
         tostring(boltDemon.avg), tostring(boltFlame.avg)))
     if not near(boltDemon.avg, (bolt.avg or 0) * 1.06) or not near(immolateDemon.avg, immolate.avg)

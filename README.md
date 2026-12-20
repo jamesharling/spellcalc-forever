@@ -251,8 +251,11 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     log once gear has spell power, and on a frozen target with "Frozen target" selected (4 times the damage is
     assumed). Arcane Wrath against the combat log (5% of maximum mana at a coefficient of 1). Fire Power: which
     of your effects count (Fireball's and Pyroblast's burn, Ignite, Fire Vulnerability?) and whether its bonus
-    multiplies with other damage bonuses, as assumed. Frost Ward's and Ice Barrier's tooltips against the addon
-    with and without Frost Warding. A Flamestrike burn tick against the tooltip's "over 8 sec" total / 4.
+    multiplies with other damage bonuses, as assumed. Its text says "Effects which mix multiple schools of magic
+    do not qualify": the addon gives Frostfire Bolt (Fire and Frost) the bonus; compare Frostfire Bolt hits with
+    4 of your Fire effects on a target dummy against hits with none, and check whether a Frostfire Bolt on the
+    target counts as one of the Fire effects for Fireball. Frost Ward's and Ice Barrier's tooltips against the
+    addon with and without Frost Warding. A Flamestrike burn tick against the tooltip's "over 8 sec" total / 4.
 14. Paladin: does Exorcism show the addon's lines at all, and with which base damage (the Exorcist ranks have
     more than the plain ones; `/sc debug` prints the spell ID that is calculated)? A Consecration tick on a
     single target against the combat log, with and without Consecrated Ground. Hammer of the Righteous against
