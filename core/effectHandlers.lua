@@ -774,7 +774,14 @@ local function ConsumedHots(calcedSpell, rank1Ids)
         if hot then
             for _, hotEffect in ipairs(hot.effects) do
                 if hotEffect.ticks and bit.band(hotEffect.effectFlags, _addon.CONST.ADDON_EFFECT_FLAGS.HEAL) > 0 then
-                    table.insert(consumed, { name = hotName, value = hotEffect.avg * hotEffect.ticks });
+                    -- The periodic heal without what the target's auras change about the healing it takes
+                    -- (Mortal Strike, Amplify Magic): the consuming heal is changed by them once.
+                    local tick = hotEffect.avg - stats.targetModHealPower.val * hotEffect.effectiveSpCoef;
+                    local taken = stats.targetHealingRecieved.val;
+                    if taken ~= 0 and taken > -100 then
+                        tick = tick / ((100 + taken) / 100);
+                    end
+                    table.insert(consumed, { name = hotName, value = tick * hotEffect.ticks });
                     -- What changed the periodic heal counts for this spell too; many apply to both.
                     for _, buffName in ipairs(hot.buffs) do
                         local listed = false;

@@ -517,6 +517,13 @@ if __CLASS == "DRUID" then
     if not near(bleed.avg, 15) or bleed.ticks ~= 5 or type(lacerate) ~= "table" or not bleed.auraStack then emit("FAIL Lacerate rank 5 bleed is not 15 x 5 with stacks") end
     -- 95% to hit, 5% dodged; a bleed ignores armor
     if not near(bleed.avgAfterMitigation, 15 * 5 * 0.90) then emit("FAIL Lacerate bleed is reduced by armor: " .. tostring(bleed.avgAfterMitigation)) end
+    -- Sustained 5 stacks: a cast before the last tick keeps them (4 ticks of 5 x 15), and it misses or is dodged like
+    -- the bleed
+    local stack = bleed.auraStack or {}
+    emit(("Lacerate: sustained %s stacks %s x %s, %s after misses and dodges"):format(tostring(stack.stacks), tostring(stack.avg), tostring(stack.ticks), tostring(stack.avgAfterMitigation)))
+    if stack.stacks ~= 5 or stack.ticks ~= 4 or not near(stack.avgAfterMitigation, 4 * 15 * 5 * 0.90) then
+        emit("FAIL Lacerate's sustained 5 stacks are not 4 ticks of 5 x 15 with 10% missed or dodged")
+    end
 
     local rejuv, regrowthHot, swiftmend = fx(25299), fx(9858, 2), fx(18562)
     local rejuvTotal, regrowthTotal = (rejuv.avg or 0) * (rejuv.ticks or 0), (regrowthHot.avg or 0) * (regrowthHot.ticks or 0)
@@ -530,6 +537,34 @@ if __CLASS == "DRUID" then
     tooltipFor(18562)
     local lines = table.concat(GameTooltip.__lines, " / ")
     if not lines:find(__SPELL_NAMES[25299], 1, true) or not lines:find(__SPELL_NAMES[9858], 1, true) then emit("FAIL Swiftmend's tooltip doesn't name Rejuvenation and Regrowth") end
+
+    -- The target's healing taken counts once: Mortal Strike halves the periodic heals and Swiftmend alike; Amplify
+    -- Magic's healing taken adds nothing to Swiftmend, which has no healing power coefficient of its own.
+    local function assume(spellId, stacks)
+        SpellCalc_settings.assumedTargetAuras[spellId] = stacks
+        A:UpdateAssumedTargetAuras()
+        settle()
+    end
+    local function swiftmendAndHots()
+        local r, g = fx(25299), fx(9858, 2)
+        local rejuvSum, regrowthSum = (r.avg or 0) * (r.ticks or 0), (g.avg or 0) * (g.ticks or 0)
+        local s = fx(18562)
+        return rejuvSum, regrowthSum, s.min, s.max
+    end
+    assume(27580, 1)
+    local rejuvMs, regrowthMs, swiftMinMs, swiftMaxMs = swiftmendAndHots()
+    assume(27580, nil)
+    assume(10170, 1)
+    local _, _, swiftMinAmp, swiftMaxAmp = swiftmendAndHots()
+    assume(10170, nil)
+    emit(("Swiftmend: %s-%s with Mortal Strike on the target (Rejuvenation %s, Regrowth %s), %s-%s with Amplify Magic"):format(
+        tostring(swiftMinMs), tostring(swiftMaxMs), tostring(rejuvMs), tostring(regrowthMs), tostring(swiftMinAmp), tostring(swiftMaxAmp)))
+    if not near(rejuvMs, rejuvTotal * 0.5) or not near(swiftMinMs, math.min(rejuvMs, regrowthMs)) or not near(swiftMaxMs, math.max(rejuvMs, regrowthMs)) then
+        emit("FAIL Mortal Strike on the target doesn't halve Swiftmend once, like the heals it consumes")
+    end
+    if not near(swiftMinAmp, math.min(rejuvTotal, regrowthTotal)) or not near(swiftMaxAmp, math.max(rejuvTotal, regrowthTotal)) then
+        emit("FAIL Amplify Magic on the target adds to Swiftmend through the periodic heal it consumes")
+    end
 
     if A.spellInfo[22845] then emit("FAIL Frenzied Regeneration's empty heal [22845] is in the data") end
     -- Savage Roar (407988) is a Season of Discovery rune no druid can get on Forever; its +30% physical damage

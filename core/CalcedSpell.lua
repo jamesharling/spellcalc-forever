@@ -31,7 +31,7 @@ local ADDON_EFFECT_FLAGS = _addon.CONST.ADDON_EFFECT_FLAGS;
 ---@field avgAfterMitigation number
 ---@field perSec number
 
----Values for stackable auras when kept at max stacks, only heal compatible for now (Lifebloom)
+---Values for stackable auras when kept at max stacks (Lacerate's bleed)
 ---@class AuraStackData
 ---@field doneToOom number|nil
 ---@field stacks integer

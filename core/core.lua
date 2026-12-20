@@ -869,19 +869,22 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
             effectHandler[effectData.effectType](effectData.auraType, calcedSpell, i, spellInfo, spellName, spellId);
 
             --------------------------
-            -- Aura stacking (Only Lifebloom, incompatible with dmg spells!)
+            -- Aura stacking (Lacerate's bleed): kept at full stacks by a cast before the last tick, so a cast
+            -- gets one tick less. It misses, is dodged or resisted like the effect itself.
 
             if bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.STACKABLE_AURA) > 0 then
                 local stackCount = effectData.auraStacks;
                 local stackData = calcedEffect.auraStack;
                 assert(stackCount and stackData, "stackCount or stackData mising for aura stack handler!");
+                local done = calcedEffect.avgCombined * calcedEffect.ticks;
+                local mitigated = done > 0 and calcedEffect.avgAfterMitigation / done or 1;
                 stackData.stacks = stackCount;
                 stackData.ticks = calcedEffect.ticks - 1;
                 stackData.min = calcedEffect.min * stackCount;
                 stackData.max = calcedEffect.max * stackCount;
                 stackData.avg = calcedEffect.avg * stackCount;
                 stackData.avgCombined = stackData.avg;
-                stackData.avgAfterMitigation = stackData.ticks * stackData.avgCombined;
+                stackData.avgAfterMitigation = stackData.ticks * stackData.avgCombined * mitigated;
                 stackData.perSec = stackData.avgAfterMitigation / calcedSpell.effCastTime;
                 stackData.perSecDurOrCD = calcedEffect.perSecDurOrCD * stackCount;
                 stackData.perResource = stackData.avgAfterMitigation / calcedSpell.effectiveCost;
