@@ -151,6 +151,7 @@ CalcedEffect.__index = CalcedEffect;
 ---@field resistancePen number Spell/armor penetration
 ---@field baseCost integer Base cost of the spell, before any talents
 ---@field effectiveCost number Cost after regeneration while casting and other returns
+---@field effectiveCostRaw number The mana cost after regeneration and returns before it stops at 0, negative when they come to more
 ---@field updated integer Update counter value last updated at
 ---@field buffs string[] Buffs (internaly) used in the calculation process
 local CalcedSpell = {
@@ -161,6 +162,7 @@ local CalcedSpell = {
     updated = 0,
     baseCost = 0,
     effectiveCost = 0,
+    effectiveCostRaw = 0,
 
     avgResist = -1,
     resistance = 0,

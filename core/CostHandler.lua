@@ -128,6 +128,8 @@ function CostHandler.Mana(calcedSpell, spellInfo, spellName, spellId)
         calcedSpell:AddToBuffList(stats.earthfuryReturn.buffs);
     end
 
+    -- Mana Shield adds its drain to this (core/effectHandlers.lua).
+    calcedSpell.effectiveCostRaw = calcedSpell.effectiveCost;
     if calcedSpell.effectiveCost <= 0 then
         -- Regeneration and returns cover the whole cost.
         calcedSpell.effectiveCost = 0;

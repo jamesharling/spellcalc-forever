@@ -894,6 +894,27 @@ if __CLASS == "MAGE" then
         emit("FAIL Mana Shield doesn't drain 2 mana per point absorbed")
     end
 
+    -- Regeneration while casting beyond Mana Shield's own cost makes up for part of its drain: the cost stops at 0
+    -- only after the drain is added.
+    do
+        local manaRegen = GetManaRegen
+        GetManaRegen = function() return 125, 125 end
+        A:UpdateManaRegen()
+        settle()
+        local surplus = fx(MANA_SHIELD)
+        local status, cs = checkSpell(MANA_SHIELD)
+        local castTime = status == "ok" and math.min(5, cs.effCastTime) or 0
+        local regen = castTime * (math.max(A.stats.mp5.val / 5, A.stats.manaRegAura) + A.stats.manaRegCasting)
+        GetManaRegen = manaRegen
+        A:UpdateManaRegen()
+        settle()
+        emit(("mage: Mana Shield costs %s for %s absorbed with %s mana regenerated while it is cast"):format(tostring(surplus.cost),
+            tostring(surplus.avg), tostring(regen)))
+        if not surplus.avg or not (regen > surplus.baseCost) or not near(surplus.cost, surplus.baseCost - regen + 2 * surplus.avg) then
+            emit("FAIL regeneration beyond Mana Shield's cost doesn't make up for part of its drain")
+        end
+    end
+
     -- The spell damage the target takes (Amplify Magic +113, Dampen Magic -135) changes Frostbolt, not the mage's
     -- own absorbs, which don't list it either.
     local boltPlain = fx(FROSTBOLT)

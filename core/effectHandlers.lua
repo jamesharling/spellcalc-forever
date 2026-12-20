@@ -484,8 +484,16 @@ local function ManaShield(calcedSpell, effNum, spellInfo, spellName, spellId)
         drain = drain * (1 - reduction / 100);
         calcedSpell:AddToBuffList({"Arcane Shielding"});
     end
-    calcedSpell.effectiveCost = calcedSpell.effectiveCost + drain * calcedEffect.avgAfterMitigation;
-    calcedSpell.castingData.castsToOom = _addon:GetEffectiveManaPool() / calcedSpell.effectiveCost;
+    -- Added to the cost before it stops at 0: regeneration beyond the cost itself makes up for part of the drain.
+    local cost = calcedSpell.effectiveCostRaw + drain * calcedEffect.avgAfterMitigation;
+    if cost > 0 then
+        calcedSpell.effectiveCost = cost;
+        calcedSpell.castingData.castsToOom = _addon:GetEffectiveManaPool() / cost;
+    else
+        -- Regeneration covers the drain too (-1 keeps the per mana values from dividing by 0).
+        calcedSpell.effectiveCost = -1;
+        calcedSpell.castingData.castsToOom = -1;
+    end
 
     calcedEffect.perSec = calcedEffect.avgAfterMitigation / calcedSpell.effCastTime;
     calcedEffect.doneToOom = calcedSpell.castingData.castsToOom * calcedEffect.avgAfterMitigation;
