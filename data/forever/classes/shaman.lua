@@ -77,3 +77,56 @@ _addon.scripting.RegisterAuraScript("Water_Shield", function (apply, auraId, fro
         _addon:RemoveAuraEffect(name, wsAura, cacheValue, auraId, fromPlayer);
     end
 end);
+
+-- Maelstrom Weapon's buff: "increases its damage by $w3%" per application. The buff spell carries the value of
+-- 5/5 (15%); the talent stores its rank's own value (3% per rank, modules/talentDummies.ts), which is applied
+-- again when the talent changes while the buff is up. Without a stored value the aura data's value applies.
+do
+    local scripting = _addon.scripting;
+    local EFFECT_TYPE = _addon.CONST.EFFECT_TYPE;
+    local talentKey = "Shaman_Maelstrom_Weapon";
+    local effects = _addon.aurasPlayer[408505] or {};
+    for k, generated in ipairs(effects) do
+        if generated.type == EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING and generated.value then
+            ---@type AuraEffectBase
+            local damage = { type = generated.type, affectSpell = generated.affectSpell };
+            local fallback = generated.value;
+            ---Applications while the buff is up, with the number of stacks and the percentage applied.
+            local active = {};
+            local function Pct(stacks)
+                local perStack = scripting.GetValue(talentKey);
+                if perStack <= 0 then
+                    perStack = fallback;
+                end
+                return perStack * stacks;
+            end
+            -- The aura data multiplies the value 1 by the stacks: the script gets their number.
+            effects[k] = { type = EFFECT_TYPE.SCRIPT_AURASCRIPT, scriptKey = "Maelstrom_Weapon", value = 1, hasStacks = true };
+            scripting.RegisterAuraScript("Maelstrom_Weapon", function(apply, id, fromPlayer, _, _, stacks)
+                if apply then
+                    local pct = Pct(stacks);
+                    _addon:ApplyAuraEffect("Maelstrom Weapon", damage, pct, id, fromPlayer);
+                    table.insert(active, { id = id, fromPlayer = fromPlayer, stacks = stacks, pct = pct });
+                    return pct;
+                end
+                for i, a in ipairs(active) do
+                    if a.id == id then
+                        _addon:RemoveAuraEffect("Maelstrom Weapon", damage, a.pct, a.id, a.fromPlayer);
+                        table.remove(active, i);
+                        return;
+                    end
+                end
+            end);
+            scripting.OnValueChanged(talentKey, function()
+                for _, a in ipairs(active) do
+                    local pct = Pct(a.stacks);
+                    if pct ~= a.pct then
+                        _addon:RemoveAuraEffect("Maelstrom Weapon", damage, a.pct, a.id, a.fromPlayer);
+                        _addon:ApplyAuraEffect("Maelstrom Weapon", damage, pct, a.id, a.fromPlayer);
+                        a.pct = pct;
+                    end
+                end
+            end);
+        end
+    end
+end

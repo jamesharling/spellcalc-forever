@@ -376,6 +376,23 @@ function addShamanTalents(list: TalentDummyList, spellData: SpellData)
             valueForRank: v => v[0],
         }];
     }
+
+    // "Increases your chance to hit with spells by $m4% and ... to reduce the cast time and Mana cost of your next
+    // Lightning Bolt spell by $m1% and to increase its damage by $s5%. Stacks up to $s3 times." The buff
+    // (Maelstrom Weapon, 408505) carries the damage per application of 5/5; the fifth effect has the rank's own
+    // value (3% per rank), which the talent stores for the buff's script (data/forever/classes/shaman.lua). The
+    // fourth effect is the spell hit chance, as it would be converted without this definition.
+    const maelstrom = (spellData.getSpellsByName("Maelstrom Weapon", true) ?? [])
+        .map(id => spellData.getSpellEffects(id, true))
+        .find(e => e?.[3]?.EffectIndex === 3 && e[3].EffectAura === AURA_TYPE.SPELL_AURA_MOD_SPELL_HIT_CHANCE
+            && e[4]?.EffectIndex === 4 && e[4].EffectAura === AURA_TYPE.SPELL_AURA_DUMMY);
+    if (maelstrom)
+    {
+        list["Maelstrom Weapon"] = [
+            { type: ADDON_EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL, valueForRank: v => v[3] },
+            { type: ADDON_EFFECT_TYPE.SCRIPT_SET_VALUE, scriptKey: "Shaman_Maelstrom_Weapon", valueForRank: v => v[4] },
+        ];
+    }
 }
 
 export function getTalentDummies(spellData: SpellData, classSpellSets: ClassSpellSets, classSpellLists: ClassSpellLists)

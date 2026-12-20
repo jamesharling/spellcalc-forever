@@ -138,6 +138,11 @@ _addon.talentDataRaw = {
                 type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
                 values = {1, 3, 5, 7, 9},
             },
+            {
+                type = _addon.CONST.EFFECT_TYPE.SCRIPT_SET_VALUE,
+                scriptKey = "Shaman_Maelstrom_Weapon",
+                perPoint = 3,
+            },
         }
     },
     -----------------------------

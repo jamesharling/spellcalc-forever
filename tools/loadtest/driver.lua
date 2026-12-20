@@ -1802,6 +1802,33 @@ if __CLASS == "SHAMAN" then
         if not near(during, 1.6) or not near(after, before) then emit("FAIL Lightning Bolt's cast time doesn't follow the Lightning Mastery buff") end
     end
 
+    -- Maelstrom Weapon's buff adds the talent rank's damage per application to Lightning Bolt (3% per rank), not
+    -- the 15% of 5/5 the buff spell carries; also when the talent changes while the buff is up.
+    do
+        local MW_TALENT, MW_BUFF = 408498, 408505
+        local function stacks(n)
+            __AURAS.player = n > 0 and { { name = __SPELL_NAMES[MW_BUFF] or "Maelstrom Weapon", spellId = MW_BUFF, applications = n,
+                sourceUnit = "player", auraInstanceID = 905, duration = 30, expirationTime = 0, isHelpful = true } } or {}
+            __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+            settle()
+        end
+        talents({ [MW_TALENT] = 1 })
+        local plain = fx(BOLT)
+        stacks(5)
+        local rank1 = fx(BOLT)
+        talents({ [MW_TALENT] = 5 })
+        local rank5 = fx(BOLT)
+        stacks(2)
+        local rank5Two = fx(BOLT)
+        stacks(0)
+        talents({})
+        emit(("shaman: Lightning Bolt %s, %s with 5 applications of Maelstrom Weapon at 1/5, %s at 5/5, %s with 2 at 5/5"):format(
+            tostring(plain.avg), tostring(rank1.avg), tostring(rank5.avg), tostring(rank5Two.avg)))
+        if not plain.avg or not near(rank1.avg, plain.avg * 1.15) or not near(rank5.avg, plain.avg * 1.75) or not near(rank5Two.avg, plain.avg * 1.3) then
+            emit("FAIL Maelstrom Weapon's buff doesn't add 3% per talent rank and application to Lightning Bolt")
+        end
+    end
+
     -- Dual wield with a lower off-hand weapon skill (a mace at 300, an axe at 285): Attack's Offhand part shows
     -- the off-hand's own hit chance.
     do

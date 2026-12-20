@@ -179,7 +179,9 @@ from upstream SpellCalc in more than the TOC:
   modifies that aura and now applies. Fire Nova shows the damage its tooltip names, with Trial by Fire.
   Lightning Overload adds the expected half-damage second cast to Lightning Bolt and Chain Lightning. "Riptide"
   under Settings > Target Auras (your own, on the heal target) adds its 50% to Chain Heal. The Improved
-  Stormstrike buff lets half the mana regeneration continue while casting. Not calculated: the weapon imbues
+  Stormstrike buff lets half the mana regeneration continue while casting. Maelstrom Weapon's buff adds 3% per
+  talent rank to Lightning Bolt for each application while it is up; the buff spell carries 15%, the value of
+  5/5, and the talent's own effect the rank's value (the server's hotfixes). Not calculated: the weapon imbues
   (Rockbiter, Flametongue, Frostbrand, Windfury) and Elemental Weapons, and Mana Spring and Mana Tide Totem
   (their tooltips give the amounts). Water Shield's mana is an estimate of one globe every 50 seconds, whatever
   the number of globes, so Totem of Sustaining's extra globe changes nothing.
@@ -240,12 +242,12 @@ Nothing here has run on a live Forever client (the beta closed before this port 
    `data/forever/enchants.lua` in case `GetManaRegen` leaves temporary enchants out; the larger-value rule
    covers them too. They are read again on `WEAPON_ENCHANT_CHANGED`, `UNIT_INVENTORY_CHANGED` and `UNIT_AURA`;
    with `/etrace` open, apply an oil out of combat and let one run out, and see which of them the client fires.
-8. Conditional talents (Eclipse's faster Starfires, Maelstrom Weapon's procs, other procs and target-state
-   bonuses) are listed in `generation_report.txt` and have no effect in the calculator, same as upstream, unless
-   a target aura in the settings stands for their condition (Shadow Weaving, Fire Power, Shatter). Their parts
-   that always apply count: Eclipse's critical strike chance on Wrath (7/13/20%) and Maelstrom Weapon's spell
-   hit (1/3/5/7/9%), both added by the server's hotfixes. Active talents (Arcane Power, Inner Focus, ...) only
-   count while their buff is up.
+8. Conditional talents (Eclipse's faster Starfires, other procs and target-state bonuses) are listed in
+   `generation_report.txt` and have no effect in the calculator, same as upstream, unless a target aura in the
+   settings stands for their condition (Shadow Weaving, Fire Power, Shatter). Their parts that always apply
+   count: Eclipse's critical strike chance on Wrath (7/13/20%) and Maelstrom Weapon's spell hit (1/3/5/7/9%),
+   both added by the server's hotfixes. Active talents (Arcane Power, Inner Focus, ...) only count while their
+   buff is up, and so does the damage Maelstrom Weapon's buff adds to Lightning Bolt (launch check 16).
 9. Target auras: if aura data on the target turns out to be readable in combat (in the open world, say), the
    removed target scan is in the git history (`system/unitAuras.lua` before the assumed target auras).
    Also check the "from caster" debuffs (aura types 270 and 271) really only boost their caster's damage.
@@ -297,7 +299,9 @@ Nothing here has run on a live Forever client (the beta closed before this port 
 16. Shaman: a Healing Stream Totem tick in the combat log against the addon, with and without Restorative
     Totems (the data gives 10% per rank for Healing Stream, 5% for Mana Spring). Fire Nova against the combat
     log. Whether Riptide's bonus applies to every jump of a Chain Heal cast on its target, as assumed, or only
-    to the first heal. Searing Totem's attack: the data gives it 1.7% of spell power.
+    to the first heal. Searing Totem's attack: the data gives it 1.7% of spell power. Maelstrom Weapon's buff
+    at a talent rank below 5: the addon adds 3% per rank and application to Lightning Bolt (6% per application
+    at 2/5); compare the buff's tooltip and a Lightning Bolt in the combat log.
 17. Warlock: Life Tap's mana against the addon (base value plus Spirit, times Improved Life Tap). The Shadow
     Vulnerability debuff's tooltip on the target at a talent rank below 5, and the "Shadow" and "Flame" buffs
     of Shadow and Flame and the Master Demonologist buff at partial ranks: the addon takes the percentage from
