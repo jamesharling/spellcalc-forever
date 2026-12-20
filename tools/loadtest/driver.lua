@@ -2189,6 +2189,74 @@ do
     if shown == 0 or negative > 0 then emit("FAIL a cost the regeneration covers isn't an effective cost of 0: " .. tostring(example)) end
 end
 
+-- Cast times and costs as the client reports them for other spells than a 2 s cast for 100 mana: an instant
+-- takes the global cooldown, a long cast its cast time; a spell without a cost has no effective cost and no per
+-- mana or until out of mana values; rage, energy and health costs are labelled by their resource.
+do
+    local probe = sampleIds[1]
+    local function calc(id)
+        A:TriggerUpdate()
+        settle()
+        local status, cs = checkSpell(id)
+        local lines, err = tooltipFor(id)
+        local text = {}
+        for _, l in ipairs(GameTooltip.__lines) do text[#text + 1] = (l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+        -- The addon keeps one table per spell and calculates into it again: copy what is checked.
+        local values = status == "ok" and { castTime = cs.castTime, effCastTime = cs.effCastTime, gcd = cs.gcd, baseCost = cs.baseCost,
+            effectiveCost = cs.effectiveCost, costType = cs.costType } or { status = status }
+        -- One line per row; a row starts with its label
+        return values, lines and ("\n" .. table.concat(text, "\n") .. "\n") or ("\nerror: " .. tostring(err):gsub("\n.*", ""))
+    end
+    local function case(id, castTime, costs)
+        __CAST_TIMES[id], __POWER_COSTS[id] = castTime, costs
+        local cs, text = calc(id)
+        __CAST_TIMES[id], __POWER_COSTS[id] = nil, nil
+        return cs, text
+    end
+    local function perResource(text) return text:match("\n([DH]P[MRE]):") or "none" end
+    local function show(text) return (text:gsub("^\n", ""):gsub("\n$", ""):gsub("\n", " / ")) end
+    local wrong = {}
+    local function expect(ok, what) if not ok then wrong[#wrong + 1] = what end end
+    local _, manaText = calc(probe)
+    local isHeal = perResource(manaText) == "HPM"
+    local instant = case(probe, 0, nil)
+    local long = case(probe, 3500, nil)
+    local free, freeText = case(probe, nil, {})
+    local _, rageText = case(probe, nil, { { type = Enum.PowerType.Rage, cost = 20 } })
+    local _, energyText = case(probe, nil, { { type = Enum.PowerType.Energy, cost = 40 } })
+    local _, healthText = case(probe, nil, { { type = -2, cost = 500 } })
+    emit(("costs and cast times: %s %s s as an instant, %s s as a 3.5 s cast; per resource line %s for mana, %s for rage, %s for energy, %s for health; no cost: %s"):format(
+        name(probe), tostring(instant.effCastTime), tostring(long.effCastTime), perResource(manaText), perResource(rageText), perResource(energyText),
+        perResource(healthText), show(freeText)))
+    expect(instant.castTime == 0 and instant.effCastTime == instant.gcd and instant.gcd == 1.5, "an instant doesn't take the global cooldown")
+    expect(long.effCastTime == 3.5, "a 3.5 s cast doesn't take 3.5 s")
+    expect(perResource(manaText) ~= "none", "no per mana line for a mana cost")
+    expect(free.baseCost == 0 and perResource(freeText) == "none" and not freeText:find("OOM", 1, true) and not freeText:find("Effective cost", 1, true),
+        "a spell without a cost shows a cost, per mana or until out of mana value")
+    expect(perResource(rageText) == (isHeal and "none" or "DPR") and perResource(energyText) == (isHeal and "none" or "DPE"),
+        "rage and energy costs aren't labelled per rage and per energy (a heal: no line)")
+    expect(perResource(healthText) == "none", "a health cost gets a per mana line")
+    for _, text in ipairs({ manaText, freeText, rageText, energyText, healthText }) do
+        expect(not text:find("\n[%d%-]"), "a line without a label: " .. show(text))
+    end
+    if __CLASS == "DRUID" then
+        -- Maul: rage back from the hit it replaces; Claw: energy as it is
+        local maul, maulText = case(9881, 0, { { type = Enum.PowerType.Rage, cost = 10 } })
+        local claw, clawText = case(9850, 0, { { type = Enum.PowerType.Energy, cost = 40 } })
+        emit(("druid: Maul effective cost %s of 10 rage (%s), Claw %s of 40 energy (%s)"):format(tostring(maul.effectiveCost), perResource(maulText),
+            tostring(claw.effectiveCost), perResource(clawText)))
+        expect(maul.baseCost == 10 and maul.effectiveCost > 10 and perResource(maulText) == "DPR", "Maul's rage cost")
+        expect(claw.effectiveCost == 40 and perResource(clawText) == "DPE", "Claw's energy cost")
+    elseif __CLASS == "WARLOCK" then
+        local _, tapText = case(11689, 0, { { type = -2, cost = 420 } })
+        local _, funnelText = case(11695, 0, { { type = -2, cost = 140 } })
+        emit(("warlock: health costs: Life Tap %s; Health Funnel %s"):format(show(tapText), show(funnelText)))
+        expect(perResource(funnelText) == "none" and not tapText:find("error", 1, true), "Health Funnel's health cost gets a per mana line")
+    end
+    calc(probe)
+    if #wrong > 0 then emit("FAIL costs and cast times: " .. table.concat(wrong, "; ")) end
+end
+
 -- Slash commands: the debug commands match the first word only and don't open the settings, the commands
 -- ignore case and extra spaces, and a bad item link is a warning, not an error.
 do

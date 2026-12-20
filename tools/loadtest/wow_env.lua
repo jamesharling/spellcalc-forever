@@ -521,18 +521,30 @@ local function spellIdOf(ident)
     return nameToId[ident] or tonumber(ident)
 end
 
+-- Every spell is a 2 s cast for 100 mana, unless the driver sets its cast time in ms (__CAST_TIMES[id], 0 for an
+-- instant) or its costs (__POWER_COSTS[id] = list of { type = Enum.PowerType value (-2 health), cost }, an empty
+-- list for a spell without a cost).
+__CAST_TIMES = {}
+__POWER_COSTS = {}
+local POWER_NAMES = { [-2] = "HEALTH", [0] = "MANA", [1] = "RAGE", [2] = "FOCUS", [3] = "ENERGY" }
 C_Spell = namespace("C_Spell", {
     GetSpellInfo = function(ident)
         local id = spellIdOf(ident)
         local name = id and __SPELL_NAMES[id]
         if not name then return nil end
-        return { name = name, iconID = 136243, originalIconID = 136243, castTime = 2000, minRange = 0, maxRange = 30, spellID = id }
+        return { name = name, iconID = 136243, originalIconID = 136243, castTime = __CAST_TIMES[id] or 2000, minRange = 0, maxRange = 30, spellID = id }
     end,
     GetSpellName = function(ident) local id = spellIdOf(ident); return id and __SPELL_NAMES[id] end,
     GetSpellSubtext = function(ident) local id = spellIdOf(ident); return id and __SPELL_SUBTEXT[id] or "" end,
     GetSpellPowerCost = function(ident)
-        if not spellIdOf(ident) then return nil end
-        return { { type = 0, name = "MANA", cost = 100, minCost = 100, costPercent = 0, costPerSec = 0, requiredAuraID = 0, hasRequiredAura = false } }
+        local id = spellIdOf(ident)
+        if not id then return nil end
+        local list = {}
+        for i, c in ipairs(__POWER_COSTS[id] or { { type = 0, cost = 100 } }) do
+            list[i] = { type = c.type, name = POWER_NAMES[c.type], cost = c.cost, minCost = c.cost, costPercent = 0, costPerSec = 0,
+                requiredAuraID = 0, hasRequiredAura = false }
+        end
+        return list
     end,
     GetSpellDescription = function() return "" end,
     GetSpellCooldown = function() return { startTime = 0, duration = 0, isEnabled = true, modRate = 1 } end,
