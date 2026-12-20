@@ -1967,6 +1967,7 @@ _addon.spellInfo = {
         school = 4,
         schoolMask = 8,
         defType = 1,
+        extraTickAtApplication = true,
         effects = {
             [1] = {
                 effectType = 6,
@@ -1974,7 +1975,7 @@ _addon.spellInfo = {
                 tickPeriod = 3,
                 valueBase = 89,
                 valueRange = 0,
-                coef = 0.10000000149,
+                coef = 0.20000000298,
                 coefAP = 0,
             },
         }
@@ -1987,6 +1988,7 @@ _addon.spellInfo = {
         school = 4,
         schoolMask = 8,
         defType = 1,
+        extraTickAtApplication = true,
         effects = {
             [1] = {
                 effectType = 6,
@@ -1994,7 +1996,7 @@ _addon.spellInfo = {
                 tickPeriod = 3,
                 valueBase = 115,
                 valueRange = 0,
-                coef = 0.10000000149,
+                coef = 0.20000000298,
                 coefAP = 0,
             },
         }
@@ -2007,6 +2009,7 @@ _addon.spellInfo = {
         school = 4,
         schoolMask = 8,
         defType = 1,
+        extraTickAtApplication = true,
         effects = {
             [1] = {
                 effectType = 6,
@@ -2015,7 +2018,7 @@ _addon.spellInfo = {
                 valueBase = 161,
                 valueRange = 0,
                 valuePerLevel = 3.70000004768,
-                coef = 0.10000000149,
+                coef = 0.20000000298,
                 coefAP = 0,
             },
         }
@@ -2457,6 +2460,7 @@ _addon.spellClassSet = {
             1326047, -- Lava Burst (Rank 4)
         },
         [16384] = {
+            16166, -- Lightning Mastery
             16246, -- Clearcasting
         },
         [65536] = {

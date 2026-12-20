@@ -207,7 +207,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 162,
+                valueBase = 211,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -284,7 +284,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 97,
-                valueBase = 120,
+                valueBase = 144,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -568,7 +568,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 162,
+                valueBase = 211,
                 valueRange = 0,
                 coef = 0.1,
                 coefAP = 0,
@@ -1118,7 +1118,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 285,
+                valueBase = 369,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -1137,7 +1137,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 463,
+                valueBase = 602,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -1156,7 +1156,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 284,
+                valueBase = 369,
                 valueRange = 0,
                 coef = 0.1,
                 coefAP = 0,
@@ -1175,7 +1175,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 463,
+                valueBase = 602,
                 valueRange = 0,
                 coef = 0.1,
                 coefAP = 0,
@@ -1214,7 +1214,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 97,
-                valueBase = 210,
+                valueBase = 252,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -1234,7 +1234,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 97,
-                valueBase = 300,
+                valueBase = 360,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -1426,7 +1426,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 668,
+                valueBase = 768,
                 valueRange = 0,
                 coef = 0.1,
                 coefAP = 0,
@@ -1571,7 +1571,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 97,
-                valueBase = 390,
+                valueBase = 468,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -1591,7 +1591,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 97,
-                valueBase = 480,
+                valueBase = 518,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -1857,7 +1857,7 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 668,
+                valueBase = 768,
                 valueRange = 0,
                 coef = 0,
                 coefAP = 0,
@@ -1997,9 +1997,9 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 431,
+                valueBase = 517,
                 valueRange = 0,
-                valuePerLevel = 2.79999995232,
+                valuePerLevel = 3.40000009537,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -2284,9 +2284,9 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 542,
+                valueBase = 650,
                 valueRange = 0,
-                valuePerLevel = 3.20000004768,
+                valuePerLevel = 3.79999995232,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -2304,9 +2304,9 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 69,
-                valueBase = 671,
+                valueBase = 738,
                 valueRange = 0,
-                valuePerLevel = 3.59999990463,
+                valuePerLevel = 4,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -3125,7 +3125,6 @@ _addon.spellClassSet = {
             15744, -- Blast Wave
             16046, -- Blast Wave
             16144, -- Fire Blast
-            16785, -- Flamebreak
             17145, -- Blast Wave
             17195, -- Scorch
             17273, -- Pyroblast
@@ -3654,6 +3653,9 @@ _addon.spellClassSet = {
         [1048576] = {
             428739, -- Deep Freeze
         },
+        [67108864] = {
+            11129, -- Combustion
+        },
     },
     [3] = {
         [1] = {
@@ -3768,6 +3770,9 @@ _addon.spellClassSet = {
         },
         [536870912] = {
             436517, -- Chronostatic Preservation
+        },
+        [1073741824] = {
+            400647, -- Fingers of Frost
         },
     },
 };

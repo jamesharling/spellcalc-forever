@@ -34,7 +34,7 @@ _addon.itemEffects[249397] = { -- Tenets of the Silver Hand
 _addon.itemEffects[272435] = { -- Libram of Law
     {
         type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,
-        affectSpell = {1024, 8, 64, 0},
+        affectSpell = {1024, 520, 64, 0},
         value = 4,
     },
 }

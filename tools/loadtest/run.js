@@ -56,6 +56,19 @@ function loadSpellNames() {
         parseCsv(fs.readFileSync(nameCsv, "utf8"), r => { if (header) { header = false; return; } names.set(+r[0], r[1]); });
         header = true;
         parseCsv(fs.readFileSync(spellCsv, "utf8"), r => { if (header) { header = false; return; } if (r[1]) subtexts.set(+r[0], r[1]); });
+        // The client also knows the spells the server added or renamed through hotfixes (the generator's snapshot).
+        const hotfixFile = path.join(REPO, "tools", "spelldata_creator", "data", "forever", "hotfixSpells.json");
+        if (fs.existsSync(hotfixFile)) {
+            const { SpellName, Spell } = JSON.parse(fs.readFileSync(hotfixFile, "utf8")).tables;
+            const nameId = SpellName.columns.indexOf("ID"), nameCol = SpellName.columns.indexOf("Name_lang");
+            for (const row of SpellName.rows) names.set(row[nameId], row[nameCol]);
+            for (const id of SpellName.deleted) names.delete(id);
+            const spellId = Spell.columns.indexOf("ID"), subtextCol = Spell.columns.indexOf("NameSubtext_lang");
+            for (const row of Spell.rows) {
+                if (row[subtextCol]) subtexts.set(row[spellId], row[subtextCol]); else subtexts.delete(row[spellId]);
+            }
+            for (const id of Spell.deleted) subtexts.delete(id);
+        }
         return { names, subtexts, source: "client CSVs" };
     }
     const dataDir = path.join(REPO, "data", "forever");

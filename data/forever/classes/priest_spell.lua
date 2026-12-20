@@ -22,9 +22,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 44,
+                valueBase = 57,
                 valueRange = 0,
-                valuePerLevel = 0.80000001192,
+                valuePerLevel = 1,
                 coef = 0.0475,
                 coefAP = 0,
             },
@@ -119,9 +119,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 86,
+                valueBase = 112,
                 valueRange = 0,
-                valuePerLevel = 1.20000004768,
+                valuePerLevel = 1.60000002384,
                 coef = 0.07,
                 coefAP = 0,
             },
@@ -196,9 +196,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 154,
+                valueBase = 200,
                 valueRange = 0,
-                valuePerLevel = 1.60000002384,
+                valuePerLevel = 2.09999990463,
                 coef = 0.0925,
                 coefAP = 0,
             },
@@ -514,9 +514,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 226,
+                valueBase = 294,
                 valueRange = 0,
-                valuePerLevel = 2,
+                valuePerLevel = 2.59999990463,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -589,9 +589,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 291,
+                valueBase = 378,
                 valueRange = 0,
-                valuePerLevel = 2.29999995232,
+                valuePerLevel = 3,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -610,9 +610,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 368,
+                valueBase = 478,
                 valueRange = 0,
-                valuePerLevel = 2.59999990463,
+                valuePerLevel = 3.40000009537,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -1009,9 +1009,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 470,
+                valueBase = 564,
                 valueRange = 0,
-                valuePerLevel = 3,
+                valuePerLevel = 3.59999990463,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -1030,9 +1030,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 591,
+                valueBase = 680,
                 valueRange = 0,
-                valuePerLevel = 3.40000009537,
+                valuePerLevel = 3.90000009537,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -1051,9 +1051,9 @@ _addon.spellInfo = {
                 effectType = 6,
                 auraType = 69,
                 forceScaleWithHeal = true,
-                valueBase = 749,
+                valueBase = 801,
                 valueRange = 0,
-                valuePerLevel = 3.90000009537,
+                valuePerLevel = 4.19999980927,
                 coef = 0.1,
                 coefAP = 0,
             },
@@ -2938,7 +2938,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 10,
-                valueBase = 126,
+                valueBase = 252,
                 valueRange = 0,
                 valuePerLevel = 0.87000000477,
                 coef = 0.18999999762,
@@ -3021,7 +3021,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 10,
-                valueBase = 200,
+                valueBase = 400,
                 valueRange = 0,
                 valuePerLevel = 0.98000001907,
                 coef = 0.18999999762,
@@ -3038,7 +3038,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 10,
-                valueBase = 268,
+                valueBase = 536,
                 valueRange = 0,
                 valuePerLevel = 1.26999998093,
                 coef = 0.18999999762,
@@ -3660,7 +3660,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 10,
-                valueBase = 425,
+                valueBase = 850,
                 valueRange = 0,
                 coef = 0.18999999762,
                 coefAP = 0,
@@ -3942,12 +3942,6 @@ _addon.spellClassSet = {
             15265, -- Holy Fire (Rank 5)
             15266, -- Holy Fire (Rank 6)
             15267, -- Holy Fire (Rank 7)
-            17140, -- Holy Fire
-            17141, -- Holy Fire
-            17142, -- Holy Fire
-            18165, -- Holy Fire
-            18167, -- Holy Fire
-            23860, -- Holy Fire
         },
         [2097152] = {
             10797, -- Starshards (Rank 1)

@@ -35,19 +35,19 @@ _addon.aurasPlayer = {
     [430] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 42,
+            value = 53,
         },
     },
     [431] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 104,
+            value = 130,
         },
     },
     [432] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 174,
+            value = 218,
         },
     },
     [802] = { -- Mutate Bug
@@ -73,7 +73,7 @@ _addon.aurasPlayer = {
     [1133] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 249,
+            value = 311,
         },
     },
     [1494] = { -- Track Beasts
@@ -86,7 +86,7 @@ _addon.aurasPlayer = {
     [1135] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 332,
+            value = 415,
         },
     },
     [3043] = { -- Scorpid Sting
@@ -190,7 +190,7 @@ _addon.aurasPlayer = {
     [1137] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 489,
+            value = 611,
         },
     },
     [7272] = { -- Dust Cloud
@@ -233,7 +233,7 @@ _addon.aurasPlayer = {
     [10250] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 800,
+            value = 1000,
         },
     },
     [10060] = { -- Power Infusion
@@ -448,7 +448,7 @@ _addon.aurasPlayer = {
     [16191] = { -- Mana Tide
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 146.66666666666666,
+            value = 183.33333333333334,
         },
     },
     [16592] = { -- Shadowform
@@ -500,7 +500,7 @@ _addon.aurasPlayer = {
     [17355] = { -- Mana Tide
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 221.66666666666666,
+            value = 276.6666666666667,
         },
     },
     [17052] = { -- Decay
@@ -514,7 +514,7 @@ _addon.aurasPlayer = {
     [17360] = { -- Mana Tide
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 328.3333333333333,
+            value = 410,
         },
     },
     [17252] = { -- Mark of the Dragon Lord
@@ -613,13 +613,6 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 83.33333333333333,
-        },
-    },
-    [23768] = { -- Sayge's Dark Fortune of Damage
-        {
-            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
-            affectMask = 127,
-            value = 10,
         },
     },
     [20216] = { -- Divine Favor
@@ -969,7 +962,7 @@ _addon.aurasPlayer = {
     [22734] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 700,
+            value = 875,
         },
     },
     [23734] = { -- Nature Aligned
@@ -1074,6 +1067,13 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 12,
+        },
+    },
+    [24905] = { -- Moonkin Form (Passive)
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 72,
+            value = 10,
         },
     },
     [24389] = { -- Chaos Fire
@@ -1551,7 +1551,7 @@ _addon.aurasPlayer = {
     [29007] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 489,
+            value = 611,
         },
     },
     [29660] = { -- Negative Charge
@@ -1565,7 +1565,7 @@ _addon.aurasPlayer = {
     [29039] = { -- Fizzy Energy Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 300,
+            value = 375,
         },
     },
     [28824] = { -- Totemic Power
@@ -1854,6 +1854,14 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.PCT_HEALING,
             value = 20,
+        },
+    },
+    [408505] = { -- Maelstrom Weapon
+        {
+            type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,
+            affectSpell = {1, 0, 0, 0},
+            value = 15,
+            hasStacks = true,
         },
     },
     [408755] = { -- Blood Offering
@@ -2770,7 +2778,7 @@ _addon.aurasPlayer = {
     [468767] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 850,
+            value = 1063,
         },
     },
     [468971] = { -- Windstriker
@@ -3151,12 +3159,6 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,
             affectSpell = {2, 64, 0, 0},
             value = 20,
-        },
-    },
-    [1219474] = { -- S03 - Item - Naxxramas - Warlock - Tank 2P Bonus
-        {
-            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
-            value = 2,
         },
     },
     [1219485] = { -- Undead Slaying
@@ -3553,7 +3555,7 @@ _addon.aurasPlayer = {
     [1259817] = { -- Eureka!
         {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,
-            affectSpell = {551688947, 4096, 0, 8},
+            affectSpell = {551688947, 36864, 0, 8},
             value = 10,
         },
     },
@@ -3606,7 +3608,7 @@ _addon.aurasPlayer = {
     [1269354] = { -- Ketharas' Hyjal Stew
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 735,
+            value = 919,
         },
     },
     [1269955] = { -- Fel Ash
@@ -3631,7 +3633,7 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
             affectMask = 32,
-            value = 5,
+            value = 2,
             hasStacks = true,
         },
     },
@@ -3727,20 +3729,6 @@ _addon.aurasPlayer = {
             value = 7,
         },
     },
-    [1288560] = { -- Wither
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = -25,
-        },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = -75,
-        },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = -150,
-        },
-    },
     [1289125] = { -- Berserk
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
@@ -3751,7 +3739,7 @@ _addon.aurasPlayer = {
     [1289133] = { -- Mass Insect Swarm
         {
             type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
-            value = -75,
+            value = -25,
         },
     },
     [1289134] = { -- Lunar Guidance
@@ -3772,7 +3760,7 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
             affectMask = 127,
-            value = 10,
+            value = 5,
             hasStacks = true,
         },
     },
@@ -3780,7 +3768,7 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
             affectMask = 1,
-            value = 25,
+            value = 30,
         },
     },
     [1290040] = { -- Enfeeble
@@ -3819,7 +3807,7 @@ _addon.aurasPlayer = {
     [1291782] = { -- Skum's Bucket
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 174,
+            value = 218,
         },
     },
     [1291797] = { -- Embrace of the Viper
@@ -3865,12 +3853,6 @@ _addon.aurasPlayer = {
         },
     },
     [1294684] = { -- Lunar Suffusion
-        {
-            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
-            affectMask = 64,
-            value = 1,
-            hasStacks = true,
-        },
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
             affectMask = 64,
@@ -3976,14 +3958,14 @@ _addon.aurasPlayer = {
             value = 21,
         },
     },
-    [1301075] = { -- 1.6
+    [1301075] = { -- 1.60.0 - Item - Tier 1 - Druid - Feral 4P Bonus - AP vs. Demons
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
             affectMask = 4,
             value = 36,
         },
     },
-    [1301078] = { -- 1.6
+    [1301078] = { -- 1.60.0 - Item - Tier 1 - Hunter 4P Bonus - AP vs. Beasts
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
             affectMask = 1,
@@ -3997,7 +3979,7 @@ _addon.aurasPlayer = {
             value = 21,
         },
     },
-    [1301084] = { -- 1.6
+    [1301084] = { -- 1.60.0 - Item - Tier 1 - Paladin - Retribution 4P Bonus - AP vs. Undead
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
             affectMask = 32,
@@ -4011,14 +3993,14 @@ _addon.aurasPlayer = {
             value = 21,
         },
     },
-    [1301088] = { -- 1.6
+    [1301088] = { -- 1.60.0 - Item - Tier 1 - Rogue 4P Bonus - AP vs. Humanoids
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
             affectMask = 64,
             value = 36,
         },
     },
-    [1301090] = { -- 1.6
+    [1301090] = { -- 1.60.0 - Item - Tier 1 - Shaman - Enhancement 4P Bonus - AP vs. Elementals
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
             affectMask = 8,
@@ -4039,7 +4021,7 @@ _addon.aurasPlayer = {
             value = 21,
         },
     },
-    [1301095] = { -- 1.6
+    [1301095] = { -- 1.60.0 - Item - Tier 1 - Warrior - Arms/Fury 4P Bonus - AP vs. Humanoids
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
             affectMask = 64,
@@ -4050,7 +4032,14 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_FLAT_DURATION,
             affectSpell = {2097152, 0, 0, 0},
-            value = 3000,
+            value = 4000,
+        },
+    },
+    [1301488] = { -- 1.60.0 - Item - Tier 1 - Mage 5P Bonus - Arcane Power, Combustion, Fingers of Frost
+        {
+            type = _addon.CONST.EFFECT_TYPE.SPELLMOD_CHARGES,
+            affectSpell = {0, 67108864, 0, 0},
+            value = 1,
         },
     },
     [1302205] = { -- Mindtap
@@ -4311,7 +4300,7 @@ _addon.aurasPlayer = {
     [1325257] = { -- Mana Tide
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 483.3333333333333,
+            value = 605,
         },
     },
     [1326548] = { -- Chains of Hogger
@@ -4419,6 +4408,64 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 489,
+        },
+    },
+    [1331089] = { -- Berserk
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 127,
+            value = 500,
+        },
+    },
+    [1334174] = { -- Might of the Alliance
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 127,
+            value = 15,
+            hasStacks = true,
+        },
+    },
+    [1334175] = { -- Might of the Horde
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 127,
+            value = 15,
+            hasStacks = true,
+        },
+    },
+    [1334297] = { -- Avatar
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 1,
+            value = 20,
+        },
+    },
+    [1334570] = { -- Ghoul Plague
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 127,
+            value = -3,
+        },
+    },
+    [1335347] = { -- [DNT] Attack Speed
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 1,
+            value = -50,
+        },
+    },
+    [1335469] = { -- Berserk
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 127,
+            value = 500,
+        },
+    },
+    [1336382] = { -- [DNT] Weakened Damage
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
+            affectMask = 127,
+            value = 0,
         },
     },
 }

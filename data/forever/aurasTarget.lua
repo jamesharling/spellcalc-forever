@@ -93,19 +93,19 @@ _addon.aurasTarget = {
         {
             type = _addon.CONST.EFFECT_TYPE.SCRIPT_SPELLMOD_EFFECT_PRE,
             affectSpell = {16384, 0, 0, 0},
-            value = 6.66666984558,
+            value = 10,
             scriptKey = "Paladin_Oath_Holy_Light",
         },
         {
             type = _addon.CONST.EFFECT_TYPE.SCRIPT_SPELLMOD_EFFECT_PRE,
             affectSpell = {8192, 0, 0, 0},
-            value = 1.91666996479,
+            value = 5.833340168,
             scriptKey = "Paladin_Oath_Flash_of_Light",
         },
         {
             type = _addon.CONST.EFFECT_TYPE.SCRIPT_SPELLMOD_EFFECT_PRE,
             affectSpell = {0, 65536, 0, 0},
-            value = 3.833329916,
+            value = 10,
             scriptKey = "Paladin_Oath_Holy_Shock",
         },
         {
@@ -133,7 +133,7 @@ _addon.aurasTarget = {
         {
             type = _addon.CONST.EFFECT_TYPE.TARGET_SCHOOLMOD_DMG_TAKEN_PCT,
             affectMask = 32,
-            value = 2,
+            value = 3,
             hasStacks = true,
         },
     },
@@ -183,7 +183,7 @@ _addon.aurasTarget = {
         {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,
             affectSpell = {256, 0, 0, 0},
-            value = 25,
+            value = 50,
         },
     },
     [1311680] = { -- Curse of the Elements (Rank 4)

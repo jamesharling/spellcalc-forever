@@ -112,13 +112,13 @@ from upstream SpellCalc in more than the TOC:
 - **Paladin seals** follow Forever's tooltips, per swing and without crits. Seal of Righteousness deals the
   rank's base points / 100 × the weapon's own speed × 0.85 with a one-hander (× 1.2 with a two-hander), plus
   7.65% (12%) of spell power. Upstream used Wrath's formula, which has no base damage and showed 0 without spell
-  power. Seal of Fury, Forever's tanking seal, deals its proc's base damage plus 10% of spell power on every
+  power. Seal of Fury, Forever's tanking seal, deals its proc's base damage plus 8.2% of spell power on every
   swing, whatever the weapon, and Judgement with it up is Judgement of Fury. Seal of Command adds its proc's
   29% spell power bonus to 70% of a weapon hit. Improved Seals applies to the Seal of Righteousness and Seal of
   Fury procs, which deal the damage.
 - **Druid.** Feral abilities don't add spell power: the client data carries a default coefficient of 1 on
   every physical ability, which the generator drops. Ferocious Bite gets 3% of attack power per combo point and
-  Rip 1% per tick, as in Classic Era. Lacerate's bleed ignores armor, and its weapon damage (10% per
+  Rip 1% per tick, as in Classic Era. Lacerate's bleed ignores armor, and its weapon damage (20% per
   application already on the target) is shown for a full stack of 5, like the "Sustained 5 Stacks" numbers.
   Swiftmend heals for every tick of the highest Rejuvenation or Regrowth you know; the tooltip shows both.
   Frenzied Regeneration is not calculated, its heal depends on the rage spent.
@@ -143,7 +143,7 @@ from upstream SpellCalc in more than the TOC:
   (`C_Spell.GetOverrideSpell`). The crit bonus needs a target whose creature type can be read. Talents: Holy
   Power raises critical heals from 150% to 175% at 5/5, Two-Handed Weapon Specialization adds its bonus to Holy
   damage as well while a two-hander is equipped, Boundless Light adds its critical strike chance to Holy
-  Shock's heal. Assumed in Settings > Target Auras: "Oath of Light" on the heal target adds 400 / 115 / 230
+  Shock's heal. Assumed in Settings > Target Auras: "Oath of Light" on the heal target adds 600 / 350 / 600
   (at level 60) to Holy Light, Flash of Light and Holy Shock and switches Boundless Light off;
   "Stunned or incapacitated target" doubles Judgement of Command; "One of the first enemies in your
   Consecration" gives Holy damage the Consecrated Ground bonus (Consecration itself always has it).
@@ -166,7 +166,7 @@ from upstream SpellCalc in more than the TOC:
   seconds at rank 5, for 5 minutes); upstream showed the totem's 5 health as the heal. Restorative Totems
   modifies that aura and now applies. Fire Nova shows the damage its tooltip names, with Trial by Fire.
   Lightning Overload adds the expected half-damage second cast to Lightning Bolt and Chain Lightning. "Riptide"
-  under Settings > Target Auras (your own, on the heal target) adds its 25% to Chain Heal. The Improved
+  under Settings > Target Auras (your own, on the heal target) adds its 50% to Chain Heal. The Improved
   Stormstrike buff lets half the mana regeneration continue while casting. Not calculated: the weapon imbues
   (Rockbiter, Flametongue, Frostbrand, Windfury) and Elemental Weapons, and Mana Spring and Mana Tide Totem
   (their tooltips give the amounts). Water Shield's mana is an estimate of one globe every 50 seconds.
@@ -221,16 +221,21 @@ Nothing here has run on a live Forever client (the beta closed before this port 
    with the character sheet. The mana oils (5/10/15 mp5 on Forever) are tracked through
    `data/forever/enchants.lua` in case `GetManaRegen` leaves temporary enchants out; the larger-value rule
    covers them too.
-8. Conditional talents (Eclipse, Maelstrom Weapon, procs and target-state bonuses) are listed in
-   `generation_report.txt` and have no effect in the calculator, same as upstream, unless a target aura in the
-   settings stands for their condition (Shadow Weaving, Fire Power, Shatter). Active talents (Arcane Power,
-   Inner Focus, ...) only count while their buff is up.
+8. Conditional talents (Eclipse's faster Starfires, Maelstrom Weapon's procs, other procs and target-state
+   bonuses) are listed in `generation_report.txt` and have no effect in the calculator, same as upstream, unless
+   a target aura in the settings stands for their condition (Shadow Weaving, Fire Power, Shatter). Their parts
+   that always apply count: Eclipse's critical strike chance on Wrath (7/13/20%) and Maelstrom Weapon's spell
+   hit (1/3/5/7/9%), both added by the server's hotfixes. Active talents (Arcane Power, Inner Focus, ...) only
+   count while their buff is up.
 9. Target auras: if aura data on the target turns out to be readable in combat (in the open world, say), the
    removed target scan is in the git history (`system/unitAuras.lua` before the assumed target auras).
    Also check the "from caster" debuffs (aura types 270 and 271) really only boost their caster's damage.
-10. Hotfixed items: launch-day hotfixes can add items and sets. After logging in on launch day, run
-    `npm run update-hotfixes-forever` and regenerate (see *Regenerating data*). Check a tier 0 set's bonus
-    shows up (`/sc debug` prints "Add set bonus" when the pieces go on).
+10. Hotfixes: launch-day hotfixes can add items and sets and change spells and talents. After logging in on
+    launch day, run `npm run update-hotfixes-forever` and regenerate (see *Regenerating data*). Check a tier 0
+    set's bonus shows up (`/sc debug` prints "Add set bonus" when the pieces go on), and a spell the server
+    changed against its tooltip (Holy Shock, Penance, Power Word: Shield and Riptide all differ from the
+    table export). The spell and talent snapshot is from client build 71542, the tables from 1.60.1.71037: a
+    spell the server did not hotfix has the older build's values wherever the two builds differ.
 11. Seal of Righteousness: the per-swing formula combines Forever's tooltip (its range runs from a fast one-hander
     to a slow two-hander) with Classic Era's weapon speed formula. The bar value matched combat log hits at low
     level without spell power. Still to check: the spell power part (7.65% with a one-hander, 12% with a
@@ -255,9 +260,11 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     tooltip against the addon.
 15. Priest: Power Word: Shield's tooltip against the addon in gear with more healing than spell damage (the
     addon uses healing power). The three ticks of Mind Flay with Improved Mind Flay in the combat log: the addon
-    assumes each is 10% or 20% larger than the one before, compounding. A Divine Aegis shield against 15% of
+    assumes each is 18% or 35% larger than the one before, compounding. A Divine Aegis shield against 15% of
     the critical heal that made it. Dark Sacrifice's mana against 5 ticks plus Spirit. Penance at rank 2 and
-    above against the combat log.
+    above against the combat log. Power Infusion cast on yourself: the hotfixed spell gives its 20% to the
+    target and to the priest as separate effects, and the addon counts it once; check whether the game gives
+    44% then.
 16. Shaman: a Healing Stream Totem tick in the combat log against the addon, with and without Restorative
     Totems (the data gives 10% per rank for Healing Stream, 5% for Mana Spring). Fire Nova against the combat
     log. Whether Riptide's bonus applies to every jump of a Chain Heal cast on its target, as assumed, or only
@@ -287,15 +294,26 @@ made from in its first line.
 The wago.tools tables are the DB2 files as shipped in the client build, without the rows the server pushes as
 hotfixes. Forever adds and reworks a lot of items that way (the tier 0 sets among them), so their detail row is
 missing from the export, just like the rows of items Forever removed. `data/forever/hotfixItems.json` tells the
-two apart. It is a committed snapshot of the item rows in the client's hotfix cache, with their names. To
-refresh it, log in to the Forever client once, then run:
+two apart. It is a committed snapshot of the item rows in the client's hotfix cache, with their names. Spells
+and talents are hotfixed as well: base points, coefficients, costs, flags and class masks of many class spells
+(Holy Shock, Penance, Power Word: Shield, Riptide, ...) and the ranks and rank values of talents differ from
+the export, and rows are added and deleted. `data/forever/hotfixSpells.json` is a committed snapshot of those
+rows for the spell tables the generator reads (`SpellEffect`, `SpellMisc`, `SpellPower`, `SpellClassOptions`,
+`Spell`, `SpellName`, `SpellDuration`, `SpellCategories`, `SpellCooldowns`, `SpellAuraOptions`,
+`SpellLevels`) and for the talent tables (`TraitNode`, `TraitNodeEntry`, `TraitDefinition`,
+`TraitNodeXTraitNodeEntry`, `TraitDefinitionEffectPoints`, `CurvePoint`), decoded into the columns of the
+exported CSVs. The generator lays it over the export: a hotfixed row replaces the exported row with its ID or
+adds one, a deleted row is dropped. To refresh both snapshots, log in to the Forever client once, then run:
 
 ```bash
 npm run update-hotfixes-forever -- "C:/Program Files (x86)/World of Warcraft/_forever_"
 ```
 
 The path is the client folder (or `DBCache.bin` itself); that folder is also the default. The report warns when
-the snapshot's build differs from the tables'.
+a snapshot's build differs from the tables'. The rows are decoded in the column order of each table's CSV, so
+refresh the snapshots after updating the tables; the script stops when a row doesn't decode to exactly its
+bytes or a table's reference row (`HotfixSnapshot.ts`) to its known values, which means the client changed
+that table's layout.
 
 What the generator does differently from upstream, because of the Forever (Mainline-style) database:
 

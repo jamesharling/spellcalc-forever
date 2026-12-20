@@ -291,10 +291,50 @@ if __DUMP then
     end
 end
 
+-- The client's spell and talent hotfixes (tools/spelldata_creator/data/forever/hotfixSpells.json) are in the data:
+-- values the server pushed after the build the tables were exported from. The export's values are in the messages.
+do
+    local function eff(id) return A.spellInfo[id] and A.spellInfo[id].effects[1] or {} end
+    local function cost(id) return A.spellInfo[id] and A.spellInfo[id].baseCost end
+    local function talentValues(spellId)
+        for _, talent in ipairs(A.talentDataRaw or {}) do
+            local e = talent.spellId == spellId and talent.effects[1]
+            if e then return e.values and table.concat(e.values, "/") or tostring(e.perPoint) end
+        end
+        return "none"
+    end
+    local function check(ok, what) if not ok then emit("FAIL hotfix not in the data: " .. what) end end
+    if __CLASS == "PALADIN" then
+        local shock = eff(25903)
+        check(shock.valueBase and shock.valueBase + shock.valueRange / 2 == 768, "Holy Shock (Rank 4) heals 768 on average (export 320)")
+        check(cost(1310911) == 585 and cost(1311590) == 800 and cost(1311595) == 1070, "Light's Vigil costs 585 / 800 / 1070 mana (export 730 / 1000 / 1340)")
+    elseif __CLASS == "PRIEST" then
+        local penance, shield = eff(402289), eff(17)
+        check(penance.valueBase == 252, "a Penance (Rank 1) volley heals 252 (export 126)")
+        check(shield.valueBase == 57 and shield.valuePerLevel == 1, "Power Word: Shield (Rank 1) absorbs 57 + 1 per level (export 44 + 0.8)")
+        -- The hotfix gives Power Infusion its 20% twice, once for the target and once for the priest; a unit gets one.
+        check(#(A.aurasPlayer[10060] or {}) == 2, "Power Infusion counts its 20% damage and healing once")
+    elseif __CLASS == "SHAMAN" then
+        local riptide = A.spellInfo[408521] or {}
+        check(riptide.extraTickAtApplication == true and eff(408521).coef == 0.20000000298,
+            "Riptide (Rank 1) ticks once when applied and has 20% of healing power per tick (export: no extra tick, 10%)")
+        check(talentValues(408498) == "1/3/5/7/9", "Maelstrom Weapon gives 1/3/5/7/9% spell hit by rank (new effect and rank curve), data " .. talentValues(408498))
+    elseif __CLASS == "DRUID" then
+        check(eff(1235827).weaponCoef == 1, "Lacerate (Rank 5) deals 20% weapon damage per application (export 10%)")
+        check(talentValues(408248) == "7/13/20", "Eclipse gives Wrath 7/13/20% critical strike chance by rank (new effect and rank curve), data " .. talentValues(408248))
+    elseif __CLASS == "MAGE" then
+        local barrier = eff(11426)
+        check(barrier.valueBase == 517 and barrier.valuePerLevel == 3.40000009537, "Ice Barrier (Rank 1) absorbs 517 + 3.4 per level (export 431 + 2.8)")
+    elseif __CLASS == "WARLOCK" then
+        check(eff(11699).valueBase == 43, "Drain Life (Rank 5) drains 43 per tick (export 39)")
+    end
+end
+
 -- Paladin seals. Seal of Righteousness: the rank's base points / 100 * weapon speed * 0.85 with a one-hander or
--- * 1.2 with a two-hander, plus 7.65% or 12% of spell power. Seal of Fury: its proc's base value plus 10% of spell
--- power on every swing, whatever the weapon. Seal of Command: 70% of a weapon hit plus 29% of spell power. Improved
--- Seals multiplies the Seal of Righteousness and Seal of Fury procs. Judgement uses the active seal's judgement.
+-- * 1.2 with a two-hander, plus 7.65% or 12% of spell power. Seal of Fury: its proc's base value plus 8.2% of spell
+-- power on every swing, whatever the weapon (the client's hotfix; the table export had 6 and 10% at rank 1). Seal
+-- of Command: 70% of a weapon hit plus 29% of spell power. Improved Seals multiplies the Seal of Righteousness and
+-- Seal of Fury procs. Judgement uses the active seal's judgement.
 if __CLASS == "PALADIN" then
     local abv = A.ActionBarValues
     local function avgOf(id)
@@ -358,7 +398,7 @@ if __CLASS == "PALADIN" then
             socStatus == "ok" and ("%.1f-%.1f"):format(soc.effects[1].min, soc.effects[1].max) or socStatus))
     if not near(sor1h, 18.8 * 0.85 * 2.6 + 0.0765 * 400) then emit("FAIL Seal of Righteousness rank 8 with a one-hander: " .. tostring(sor1h)) end
     if not near(sor2h, 18.8 * 1.2 * 2.9 + 0.12 * 400) then emit("FAIL Seal of Righteousness rank 8 with a two-hander: " .. tostring(sor2h)) end
-    if sofExpected ~= 6 + 0.10000000149 * 400 or not near(sof1h, sofExpected) or not near(sof2h, sofExpected) then
+    if sofExpected ~= 5 + 0.08200000226 * 400 or not near(sof1h, sofExpected) or not near(sof2h, sofExpected) then
         emit(("FAIL Seal of Fury rank 1: %s / %s, expected %s"):format(tostring(sof1h), tostring(sof2h), tostring(sofExpected)))
     end
     if socStatus ~= "ok" or not near(soc.effects[1].min, socMin) or not near(soc.effects[1].max, socMax) then
@@ -472,7 +512,8 @@ if __CLASS == "DRUID" then
     local hit, lacerate = fx(1235827, 1)
     local bleed = fx(1235827, 2)
     emit(("Lacerate: %s-%s weapon damage on 5 applications, bleed %s x %s"):format(tostring(hit.min), tostring(hit.max), tostring(bleed.avg), tostring(bleed.ticks)))
-    if not near(hit.min, 0.5 * 100) or not near(hit.max, 0.5 * 150) then emit("FAIL Lacerate rank 5 is not 50% weapon damage with 5 applications") end
+    -- 20% weapon damage per application (the client's hotfix; the table export had 10%)
+    if not near(hit.min, 1.0 * 100) or not near(hit.max, 1.0 * 150) then emit("FAIL Lacerate rank 5 is not 100% weapon damage with 5 applications") end
     if not near(bleed.avg, 15) or bleed.ticks ~= 5 or type(lacerate) ~= "table" or not bleed.auraStack then emit("FAIL Lacerate rank 5 bleed is not 15 x 5 with stacks") end
     -- 95% to hit, 5% dodged; a bleed ignores armor
     if not near(bleed.avgAfterMitigation, 15 * 5 * 0.90) then emit("FAIL Lacerate bleed is reduced by armor: " .. tostring(bleed.avgAfterMitigation)) end
@@ -804,9 +845,10 @@ if __CLASS == "PALADIN" then
     emit(("paladin: Oath of Light: Holy Light %s -> %s, Flash of Light %s -> %s, Holy Shock %s -> %s; Boundless Light 2/2: Holy Shock heal crit %s%% -> %s%%"):format(
         tostring(light.avg), tostring(lightOath.avg), tostring(flash.avg), tostring(flashOath.avg), tostring(shockHeal.avg), tostring(shockOath.avg),
         tostring(shockHeal.crit), tostring(shockBoundless.crit)))
-    if not light.avg or math.abs((lightOath.avg or 0) - light.avg - 400) > 0.01 or math.abs((flashOath.avg or 0) - flash.avg - 115) > 0.01
-        or math.abs((shockOath.avg or 0) - shockHeal.avg - 230) > 0.01 then
-        emit("FAIL Oath of Light doesn't add 400 / 115 / 230 to Holy Light, Flash of Light and Holy Shock at level 60")
+    -- The client's hotfix raised the amounts per level; the table export gave 400 / 115 / 230 at level 60.
+    if not light.avg or math.abs((lightOath.avg or 0) - light.avg - 600) > 0.01 or math.abs((flashOath.avg or 0) - flash.avg - 350) > 0.01
+        or math.abs((shockOath.avg or 0) - shockHeal.avg - 600) > 0.01 then
+        emit("FAIL Oath of Light doesn't add 600 / 350 / 600 to Holy Light, Flash of Light and Holy Shock at level 60")
     end
     if not near(shockDamageOath.avg, shockDamage.avg) then emit("FAIL Oath of Light changes Holy Shock's damage") end
     if not near(shockBoundless.crit, (shockHeal.crit or 0) + 30) or not near(shockOathBoundless.crit, shockHeal.crit)
@@ -889,9 +931,10 @@ if __CLASS == "PRIEST" then
     local volleyDamage, volleyDamageData = baseOf(PENANCE_DAMAGE)
     emit(("priest: Penance rank 4 heals %s x %s or deals %s x %s"):format(tostring(penanceHeal.avg), tostring(penanceHeal.ticks),
         tostring(penanceDamage.avg), tostring(penanceDamage.ticks)))
-    if volleyHeal ~= 425 or volleyDamage ~= 92 or penanceHeal.ticks ~= 3 or penanceDamage.ticks ~= 3
-        or not near(penanceHeal.avg, 425 + (volleyHealData.coef or 0) * 700) or not near(penanceDamage.avg, 92 + (volleyDamageData.coef or 0) * 400) then
-        emit("FAIL Penance rank 4 isn't 3 volleys of 425 healing or 92 damage plus spell power")
+    -- The heal is the client's hotfix, twice the table export's 425.
+    if volleyHeal ~= 850 or volleyDamage ~= 92 or penanceHeal.ticks ~= 3 or penanceDamage.ticks ~= 3
+        or not near(penanceHeal.avg, 850 + (volleyHealData.coef or 0) * 700) or not near(penanceDamage.avg, 92 + (volleyDamageData.coef or 0) * 400) then
+        emit("FAIL Penance rank 4 isn't 3 volleys of 850 healing or 92 damage plus spell power")
     end
     for _, id in ipairs({ 402174, 1240720, 1240721 }) do
         if not A.spellInfo[id] or #A.spellInfo[id].effects ~= 2 then emit("FAIL Penance [" .. id .. "] has no heal and damage volleys") end
@@ -977,14 +1020,15 @@ if __CLASS == "PRIEST" then
         emit("FAIL Early Demise 2/2 doesn't add 30% critical strike chance to Shadow Word: Death at low health only")
     end
 
-    -- Improved Mind Flay 2/2: 3 ticks of 1, 1.2 and 1.44 times the tick
+    -- Improved Mind Flay 2/2: 3 ticks of 1, 1.35 and 1.35^2 times the tick (35% at 2/2 is the client's hotfix of the
+    -- talent's rank curve; the table export had 10% / 20%)
     local flay = fx(MIND_FLAY)
     talents({ [IMPROVED_FLAY] = 2 })
     local flayImproved, blastImproved = fx(MIND_FLAY), fx(MIND_BLAST)
     talents({})
     emit(("priest: Mind Flay %s x %s, %s on average with Improved Mind Flay 2/2"):format(tostring(flay.avg), tostring(flay.ticks), tostring(flayImproved.avg)))
-    if flay.ticks ~= 3 or not near(flayImproved.avg, (flay.avg or 0) * (1 + 1.2 + 1.44) / 3) or not near(blastImproved.avg, blast.avg) then
-        emit("FAIL Improved Mind Flay 2/2 doesn't make each of the 3 ticks 20% larger than the one before")
+    if flay.ticks ~= 3 or not near(flayImproved.avg, (flay.avg or 0) * (1 + 1.35 + 1.35 * 1.35) / 3) or not near(blastImproved.avg, blast.avg) then
+        emit("FAIL Improved Mind Flay 2/2 doesn't make each of the 3 ticks 35% larger than the one before")
     end
 
     -- Spirit Tap: half the mana regeneration while casting
@@ -1104,8 +1148,9 @@ if __CLASS == "SHAMAN" then
     local chainHealRiptide, waveRiptide = fx(CHAIN_HEAL), fx(HEALING_WAVE)
     assume(RIPTIDE, nil)
     emit(("shaman: Chain Heal %s, %s on a target with the shaman's Riptide"):format(tostring(chainHeal.avg), tostring(chainHealRiptide.avg)))
-    if not chainHeal.avg or not near(chainHealRiptide.avg, chainHeal.avg * 1.25) or not near(waveRiptide.avg, wave.avg) then
-        emit("FAIL Riptide on the target doesn't add 25% to Chain Heal only")
+    -- 50% is the client's hotfix; the table export had 25%.
+    if not chainHeal.avg or not near(chainHealRiptide.avg, chainHeal.avg * 1.5) or not near(waveRiptide.avg, wave.avg) then
+        emit("FAIL Riptide on the target doesn't add 50% to Chain Heal only")
     end
 
     -- Improved Stormstrike's buff: half the mana regeneration while casting
@@ -1177,7 +1222,8 @@ if __CLASS == "WARLOCK" then
 
     local funnel = fx(FUNNEL)
     emit(("warlock: Health Funnel heals %s x %s, %s effect"):format(tostring(funnel.avg), tostring(funnel.ticks), tostring(funnel.effects)))
-    if funnel.effects ~= 1 or not near(funnel.avg, 153) then emit("FAIL Health Funnel shows its health cost as a second effect") end
+    -- 191.25 per tick at rank 7 is the client's hotfix; the table export had 153.
+    if funnel.effects ~= 1 or not near(funnel.avg, 191.25) then emit("FAIL Health Funnel shows its health cost as a second effect") end
 
     local tap = fx(LIFE_TAP)
     local spirit = A.stats.spirit or 0

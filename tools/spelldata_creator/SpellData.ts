@@ -1,8 +1,9 @@
 import * as fs from "fs";
 import { fixSpellEffects } from "./spellDataFixes";
 import { isSeal } from "./paladinCrap";
-import { readDBCSV } from "./CSVReader";
+import { readDBCSVtoMap } from "./CSVReader";
 import { cfg } from "./config";
+import { applyHotfixes } from "./hotfixTables";
 
 const AUTO_ATTACK_ID = 6603;
 
@@ -207,20 +208,20 @@ export class SpellData
 
         const baseDir = cfg.dataDir;
 
-        this.spellNames = readDBCSV<SpellName>(baseDir + "dbc/SpellName.csv", "ID");
+        this.spellNames = this.readTable<SpellName>("SpellName", "ID");
         // The CSV reader turns numeric looking fields into numbers; names must stay strings.
         for (const id in this.spellNames) this.spellNames[id].Name_lang = String(this.spellNames[id].Name_lang);
-        this.spell = readDBCSV<Spell>(baseDir + "dbc/Spell.csv", "ID");
-        this.spellDuration = readDBCSV<SpellDuration>(baseDir + "dbc/SpellDuration.csv", "ID");
-        this.spellCategories = readDBCSV<SpellCategory>(baseDir + "dbc/SpellCategories.csv", "SpellID", [{ key: "DifficultyID", is: 0 }]);
-        this.spellCooldowns = readDBCSV<SpellCooldown>(baseDir + "dbc/SpellCooldowns.csv", "SpellID", [{ key: "DifficultyID", is: 0 }]);
-        this.spellPowerCost = readDBCSV<SpellPower>(baseDir + "dbc/SpellPower.csv", "ID");
-        this.spellClassOptions = readDBCSV<SpellClassOptions>(baseDir + "dbc/SpellClassOptions.csv", "SpellID");
-        this.spellEquippedItems = readDBCSV<SpellEquippedItems>(baseDir + "dbc/SpellEquippedItems.csv", "SpellID");
-        this.spellAuraOptions = readDBCSV<SpellAuraOptions>(baseDir + "dbc/SpellAuraOptions.csv", "SpellID", [{ key: "DifficultyID", is: 0 }]);
+        this.spell = this.readTable<Spell>("Spell", "ID");
+        this.spellDuration = this.readTable<SpellDuration>("SpellDuration", "ID");
+        this.spellCategories = this.readTable<SpellCategory>("SpellCategories", "SpellID", [{ key: "DifficultyID", is: 0 }]);
+        this.spellCooldowns = this.readTable<SpellCooldown>("SpellCooldowns", "SpellID", [{ key: "DifficultyID", is: 0 }]);
+        this.spellPowerCost = this.readTable<SpellPower>("SpellPower", "ID");
+        this.spellClassOptions = this.readTable<SpellClassOptions>("SpellClassOptions", "SpellID");
+        this.spellEquippedItems = this.readTable<SpellEquippedItems>("SpellEquippedItems", "SpellID");
+        this.spellAuraOptions = this.readTable<SpellAuraOptions>("SpellAuraOptions", "SpellID", [{ key: "DifficultyID", is: 0 }]);
         this.totemSpells = JSON.parse(fs.readFileSync(baseDir + "totemSpells.json", "utf8"));
-        this.spellMiscs = readDBCSV<SpellMisc>(baseDir + "dbc/SpellMisc.csv", "SpellID", [{ key: "DifficultyID", is: 0 }]);
-        this.spellLevels = readDBCSV<SpellLevel>(baseDir + "dbc/SpellLevels.csv", "SpellID", [{ key: "DifficultyID", is: 0 }]);
+        this.spellMiscs = this.readTable<SpellMisc>("SpellMisc", "SpellID", [{ key: "DifficultyID", is: 0 }]);
+        this.spellLevels = this.readTable<SpellLevel>("SpellLevels", "SpellID", [{ key: "DifficultyID", is: 0 }]);
 
         for (const costId in this.spellPowerCost)
         {
@@ -237,7 +238,7 @@ export class SpellData
 
         {
             // Only the base difficulty; dungeon/raid difficulties duplicate effects of creature spells.
-            const spellEffects = readDBCSV<SpellEffect>(baseDir + "dbc/SpellEffect.csv", "ID", [{ key: "DifficultyID", is: 0 }]);
+            const spellEffects = this.readTable<SpellEffect>("SpellEffect", "ID", [{ key: "DifficultyID", is: 0 }]);
             for (let effectId in spellEffects)
             {
                 const spellId = spellEffects[effectId].SpellID;
@@ -283,6 +284,27 @@ export class SpellData
         fixSpellEffects(this);
 
         console.log("SpellData created!");
+    }
+
+    /**
+     * Read a spell table from its CSV export with the server's hotfixes applied: a valid hotfix row replaces the
+     * exported row with its ID or adds one, a deleted row is removed. Indexed and filtered like readDBCSV.
+     */
+    private readTable<T>(name: string, indexKey: string, filter?: { key: keyof T, is: any }[]): { [index: string]: T }
+    {
+        const rows = readDBCSVtoMap<{ [column: string]: number | string }>(cfg.dataDir + "dbc/" + name + ".csv", "ID");
+        applyHotfixes(name, rows);
+
+        const data: { [index: string]: T } = {};
+        for (const [id, row] of rows)
+        {
+            if (filter && filter.some(f => row[f.key as string] != f.is)) continue;
+            const key = row[indexKey];
+            if (!key) throw new Error(`${name} row ${id} has no ${indexKey}`);
+            if (data[key]) throw new Error(`${name}: more than one row with ${indexKey} ${key} (row ${id})`);
+            data[key] = row as T;
+        }
+        return data;
     }
 
     /**

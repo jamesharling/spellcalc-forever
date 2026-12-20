@@ -132,6 +132,18 @@ _addon.talentDataRaw = {
             },
         }
     },
+    { -- Holy Specialization (node 110855, 5 ranks)
+        name = "Holy Specialization",
+        spellId = 14889,
+        maxRanks = 5,
+        effects = {
+            {
+                type = _addon.CONST.EFFECT_TYPE.SPELLMOD_FLAT_CRIT_CHANCE,
+                affectSpell = {156507840, 98340, 0, 0},
+                perPoint = 1,
+            },
+        }
+    },
     { -- Searing Light (node 105857, 2 ranks)
         name = "Searing Light",
         spellId = 14909,
@@ -171,7 +183,7 @@ _addon.talentDataRaw = {
         effects = {
             {
                 type = _addon.CONST.EFFECT_TYPE.SPELLMOD_FLAT_HIT_CHANCE,
-                affectSpell = {109813760, 1573890, 65536, 268436480},
+                affectSpell = {109813780, 1573890, 65536, 268436480},
                 perPoint = 1,
             },
         }
@@ -197,7 +209,7 @@ _addon.talentDataRaw = {
                 type = _addon.CONST.EFFECT_TYPE.SCRIPT_SPELLMOD_DONE_PCT,
                 affectSpell = {8388608, 0, 0, 0},
                 scriptKey = "Priest_Improved_Mind_Flay",
-                perPoint = 10,
+                values = {18, 35},
             },
         }
     },
@@ -223,18 +235,6 @@ _addon.talentDataRaw = {
                 type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
                 affectMask = 32,
                 perPoint = 2,
-            },
-        }
-    },
-    { -- Holy Specialization (node 105865, 5 ranks)
-        name = "Holy Specialization",
-        spellId = 14889,
-        maxRanks = 5,
-        effects = {
-            {
-                type = _addon.CONST.EFFECT_TYPE.SPELLMOD_FLAT_CRIT_CHANCE,
-                affectSpell = {156507840, 98340, 0, 0},
-                perPoint = 1,
             },
         }
     },

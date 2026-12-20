@@ -2791,7 +2791,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 31,
-                weaponCoef = 0.5,
+                weaponCoef = 1,
                 valueBase = 0,
                 valueRange = 0,
                 coef = 0,
@@ -2821,7 +2821,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 31,
-                weaponCoef = 0.5,
+                weaponCoef = 1,
                 valueBase = 0,
                 valueRange = 0,
                 coef = 0,
@@ -2851,7 +2851,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 31,
-                weaponCoef = 0.5,
+                weaponCoef = 1,
                 valueBase = 0,
                 valueRange = 0,
                 coef = 0,
@@ -2959,7 +2959,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 31,
-                weaponCoef = 0.5,
+                weaponCoef = 1,
                 valueBase = 0,
                 valueRange = 0,
                 coef = 0,
@@ -2989,7 +2989,7 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 31,
-                weaponCoef = 0.5,
+                weaponCoef = 1,
                 valueBase = 0,
                 valueRange = 0,
                 coef = 0,
@@ -3467,6 +3467,7 @@ _addon.spellClassSet = {
             1237949, -- Revive (Rank 3)
             1237950, -- Revive (Rank 4)
             1237951, -- Revive (Rank 5)
+            1326604, -- Revive (Rank 5)
         },
         [1024] = {
             411128, -- Swipe (Cat)

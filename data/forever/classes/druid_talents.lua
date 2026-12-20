@@ -22,18 +22,18 @@ _addon.talentDataRaw = {
         effects = {
             {
                 type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_OVER_TIME,
-                affectSpell = {2228818, 67109120, 2097152, 1073741952},
+                affectSpell = {2228946, 67109120, 2097152, 1073741952},
                 perPoint = 2,
             },
             {
                 type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,
-                affectSpell = {0, 2, 0, 0},
+                affectSpell = {4194304, 2, 0, 0},
                 perPoint = 2,
             },
         }
     },
-    { -- Improved Moonfire (node 104931, 2 ranks)
-        name = "Improved Moonfire",
+    { -- Moon and Stars (node 104931, 2 ranks)
+        name = "Moon and Stars",
         spellId = 16821,
         maxRanks = 2,
         effects = {
@@ -115,15 +115,15 @@ _addon.talentDataRaw = {
             },
         }
     },
-    { -- Moonfury (node 104936, 5 ranks)
-        name = "Moonfury",
-        spellId = 16896,
-        maxRanks = 5,
+    { -- Eclipse (node 104935, 3 ranks)
+        name = "Eclipse",
+        spellId = 408248,
+        maxRanks = 3,
         effects = {
             {
-                type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
-                affectMask = 72,
-                perPoint = 2,
+                type = _addon.CONST.EFFECT_TYPE.SPELLMOD_FLAT_CRIT_CHANCE,
+                affectSpell = {1, 0, 0, 0},
+                values = {7, 13, 20},
             },
         }
     },

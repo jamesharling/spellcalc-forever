@@ -719,10 +719,10 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 4,
-                valueBase = 14,
+                valueBase = 11,
                 valueRange = 0,
                 procSpell = 20231,
-                coef = 0.10000000149,
+                coef = 0.08200000226,
                 coefAP = 0,
             },
         }
@@ -737,10 +737,10 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 2,
-                valueBase = 51,
-                valueRange = 6,
-                valuePerLevel = 2.51999998093,
-                coef = 0.42899999022,
+                valueBase = 42,
+                valueRange = 4,
+                valuePerLevel = 2.06999993324,
+                coef = 0.35199999809,
                 coefAP = 0,
             },
         }
@@ -1066,10 +1066,10 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 2,
-                valueBase = 70,
-                valueRange = 8,
-                valuePerLevel = 2.78999996185,
-                coef = 0.42899999022,
+                valueBase = 58,
+                valueRange = 6,
+                valuePerLevel = 2.28999996185,
+                coef = 0.35199999809,
                 coefAP = 0,
             },
         }
@@ -1084,10 +1084,10 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 2,
-                valueBase = 91,
-                valueRange = 10,
-                valuePerLevel = 3.42000007629,
-                coef = 0.42899999022,
+                valueBase = 75,
+                valueRange = 8,
+                valuePerLevel = 2.79999995232,
+                coef = 0.35199999809,
                 coefAP = 0,
             },
         }
@@ -1102,10 +1102,10 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 2,
-                valueBase = 118,
-                valueRange = 10,
-                valuePerLevel = 3.69000005722,
-                coef = 0.42899999022,
+                valueBase = 97,
+                valueRange = 8,
+                valuePerLevel = 3.02999997139,
+                coef = 0.35199999809,
                 coefAP = 0,
             },
         }
@@ -1120,10 +1120,10 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 2,
-                valueBase = 146,
-                valueRange = 14,
-                valuePerLevel = 3.69000005722,
-                coef = 0.42899999022,
+                valueBase = 120,
+                valueRange = 10,
+                valuePerLevel = 3.02999997139,
+                coef = 0.35199999809,
                 coefAP = 0,
             },
         }
@@ -1140,10 +1140,10 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 4,
-                valueBase = 19,
+                valueBase = 16,
                 valueRange = 0,
                 procSpell = 20415,
-                coef = 0.10000000149,
+                coef = 0.08200000226,
                 coefAP = 0,
             },
         }
@@ -1160,10 +1160,10 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 4,
-                valueBase = 25,
+                valueBase = 21,
                 valueRange = 0,
                 procSpell = 20416,
-                coef = 0.10000000149,
+                coef = 0.08200000226,
                 coefAP = 0,
             },
         }
@@ -1180,10 +1180,10 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 4,
-                valueBase = 32,
+                valueBase = 26,
                 valueRange = 0,
                 procSpell = 20417,
-                coef = 0.10000000149,
+                coef = 0.08200000226,
                 coefAP = 0,
             },
         }
@@ -1200,10 +1200,10 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 4,
-                valueBase = 35,
+                valueBase = 29,
                 valueRange = 0,
                 procSpell = 20418,
-                coef = 0.10000000149,
+                coef = 0.08200000226,
                 coefAP = 0,
             },
         }
@@ -1406,9 +1406,9 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 43,
-                valueBase = 75,
+                valueBase = 62,
                 valueRange = 0,
-                coef = 0.07999999821,
+                coef = 0.06499999762,
                 coefAP = 0,
             },
         }
@@ -1426,9 +1426,9 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 43,
-                valueBase = 110,
+                valueBase = 90,
                 valueRange = 0,
-                coef = 0.07999999821,
+                coef = 0.06499999762,
                 coefAP = 0,
             },
         }
@@ -1446,9 +1446,9 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 43,
-                valueBase = 153,
+                valueBase = 125,
                 valueRange = 0,
-                coef = 0.07999999821,
+                coef = 0.06499999762,
                 coefAP = 0,
             },
         }
@@ -1718,8 +1718,8 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 10,
-                valueBase = 307,
-                valueRange = 26,
+                valueBase = 738,
+                valueRange = 60,
                 coef = 0.42899999022,
                 coefAP = 0,
             },
@@ -1766,8 +1766,8 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 10,
-                valueBase = 221,
-                valueRange = 18,
+                valueBase = 531,
+                valueRange = 42,
                 coef = 0.42899999022,
                 coefAP = 0,
             },
@@ -1782,8 +1782,8 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 10,
-                valueBase = 150,
-                valueRange = 12,
+                valueBase = 360,
+                valueRange = 28,
                 coef = 0.42899999022,
                 coefAP = 0,
             },
@@ -1955,9 +1955,9 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 43,
-                valueBase = 221,
+                valueBase = 181,
                 valueRange = 0,
-                coef = 0.07999999821,
+                coef = 0.06499999762,
                 coefAP = 0,
             },
         }
@@ -1965,7 +1965,7 @@ _addon.spellInfo = {
     [1310911] = { -- Light's Vigil (Rank 1)
         spellLevel = 40,
         maxLevel = 49,
-        baseCost = 730,
+        baseCost = 585,
         school = 2,
         schoolMask = 2,
         defType = 1,
@@ -2021,7 +2021,7 @@ _addon.spellInfo = {
     [1311590] = { -- Light's Vigil (Rank 2)
         spellLevel = 50,
         maxLevel = 59,
-        baseCost = 1000,
+        baseCost = 800,
         school = 2,
         schoolMask = 2,
         defType = 1,
@@ -2056,7 +2056,7 @@ _addon.spellInfo = {
     [1311595] = { -- Light's Vigil (Rank 3)
         spellLevel = 60,
         maxLevel = 69,
-        baseCost = 1340,
+        baseCost = 1070,
         school = 2,
         schoolMask = 2,
         defType = 1,
@@ -2113,8 +2113,8 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 10,
-                valueBase = 110,
-                valueRange = 8,
+                valueBase = 264,
+                valueRange = 20,
                 coef = 0.42899999022,
                 coefAP = 0,
             },
@@ -2158,10 +2158,10 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 4,
-                valueBase = 6,
+                valueBase = 5,
                 valueRange = 0,
                 procSpell = 1311647,
-                coef = 0.10000000149,
+                coef = 0.08200000226,
                 coefAP = 0,
             },
         }
@@ -2176,10 +2176,10 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 2,
-                valueBase = 22,
+                valueBase = 18,
                 valueRange = 2,
-                valuePerLevel = 1.71000003815,
-                coef = 0.42899999022,
+                valuePerLevel = 1.39999997616,
+                coef = 0.35199999809,
                 coefAP = 0,
             },
         }
@@ -2194,10 +2194,10 @@ _addon.spellInfo = {
         effects = {
             [1] = {
                 effectType = 2,
-                valueBase = 35,
+                valueBase = 28,
                 valueRange = 4,
-                valuePerLevel = 2.16000008583,
-                coef = 0.42899999022,
+                valuePerLevel = 1.76999998093,
+                coef = 0.35199999809,
                 coefAP = 0,
             },
         }
@@ -2214,10 +2214,10 @@ _addon.spellInfo = {
             [1] = {
                 effectType = 6,
                 auraType = 4,
-                valueBase = 9,
+                valueBase = 7,
                 valueRange = 0,
                 procSpell = 1311654,
-                coef = 0.10000000149,
+                coef = 0.08200000226,
                 coefAP = 0,
             },
         }
@@ -2882,6 +2882,7 @@ _addon.spellClassSet = {
             10324, -- Redemption (Rank 3)
             20772, -- Redemption (Rank 4)
             20773, -- Redemption (Rank 5)
+            1326615, -- Redemption (Rank 5)
         },
         [4194304] = {
             20049, -- Vengeance

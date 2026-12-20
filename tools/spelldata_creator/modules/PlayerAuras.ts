@@ -59,10 +59,25 @@ export class PlayerAuras
         //if (misc.Attributes_0 & SPELL_ATTR0.SPELL_ATTR_PASSIVE) return aedarr;
         if (misc.Attributes_0 & SPELL_ATTR0.SPELL_ATTR_DO_NOT_DISPLAY) return aedarr;
 
+        // A buff can carry the same effect twice, once for its target and once for its caster (Forever's Power
+        // Infusion buffs the priest as well as the target). Whoever has the buff got one of the two.
+        const isRepeatForOtherUnit = (effect: SpellEffect) => spellEffects.some(other => other.EffectIndex < effect.EffectIndex
+            && other.ImplicitTarget_0 !== effect.ImplicitTarget_0
+            && other.Effect === effect.Effect
+            && other.EffectAura === effect.EffectAura
+            && other.EffectBasePointsF === effect.EffectBasePointsF
+            && other.EffectMiscValue_0 === effect.EffectMiscValue_0
+            && other.EffectMiscValue_1 === effect.EffectMiscValue_1
+            && other.EffectSpellClassMask_0 === effect.EffectSpellClassMask_0
+            && other.EffectSpellClassMask_1 === effect.EffectSpellClassMask_1
+            && other.EffectSpellClassMask_2 === effect.EffectSpellClassMask_2
+            && other.EffectSpellClassMask_3 === effect.EffectSpellClassMask_3);
+
         for (let spellEffect of spellEffects)
         {
             if (!PLAYER_AURA_EFFECTS.has(spellEffect.Effect)) continue;
             if (!DO_AURAS[spellEffect.EffectAura]) continue;
+            if (isRepeatForOtherUnit(spellEffect)) continue;
             if (!this.auraHandlers.handlers[spellEffect.EffectAura])
             {
                 throw new Error("Aura type " + spellEffect.EffectAura + " not handled! spellId: " + spellEffect.SpellID);

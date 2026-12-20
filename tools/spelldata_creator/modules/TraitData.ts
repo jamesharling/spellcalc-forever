@@ -1,5 +1,6 @@
 import { readDBCSVtoMap } from "../CSVReader";
 import { cfg } from "../config";
+import { applyHotfixes } from "../hotfixTables";
 import { SkillData } from "./SkillData";
 
 /**
@@ -91,6 +92,16 @@ interface DBCSkillLineXTraitTree
 /** TraitDefinitionEffectPoints.OperationType: the curve value replaces the effect value. */
 const OPERATION_SET = 0;
 
+/**
+ * A trait table from its CSV export, with the server's hotfixes applied.
+ */
+function readTraitTable<V extends object>(name: string)
+{
+    const rows = readDBCSVtoMap<V>(cfg.dataDir + "dbc/" + name + ".csv", "ID");
+    applyHotfixes(name, rows);
+    return rows;
+}
+
 export interface TraitTalent
 {
     nodeId: number,
@@ -123,12 +134,12 @@ export class TraitData
         console.log("Loading trait (talent) data...");
 
         this.skillData = skillData;
-        this.trees = readDBCSVtoMap<DBCTraitTree>(cfg.dataDir + "dbc/TraitTree.csv", "ID");
-        this.nodes = readDBCSVtoMap<DBCTraitNode>(cfg.dataDir + "dbc/TraitNode.csv", "ID");
-        this.nodeEntries = readDBCSVtoMap<DBCTraitNodeEntry>(cfg.dataDir + "dbc/TraitNodeEntry.csv", "ID");
-        this.definitions = readDBCSVtoMap<DBCTraitDefinition>(cfg.dataDir + "dbc/TraitDefinition.csv", "ID");
+        this.trees = readTraitTable<DBCTraitTree>("TraitTree");
+        this.nodes = readTraitTable<DBCTraitNode>("TraitNode");
+        this.nodeEntries = readTraitTable<DBCTraitNodeEntry>("TraitNodeEntry");
+        this.definitions = readTraitTable<DBCTraitDefinition>("TraitDefinition");
 
-        const nodeXEntries = Array.from(readDBCSVtoMap<DBCTraitNodeXTraitNodeEntry>(cfg.dataDir + "dbc/TraitNodeXTraitNodeEntry.csv", "ID").values());
+        const nodeXEntries = Array.from(readTraitTable<DBCTraitNodeXTraitNodeEntry>("TraitNodeXTraitNodeEntry").values());
         nodeXEntries.sort((a, b) => a._Index - b._Index);
         for (const nxe of nodeXEntries)
         {
@@ -136,19 +147,19 @@ export class TraitData
             this.nodeToEntryIds.get(nxe.TraitNodeID)!.push(nxe.TraitNodeEntryID);
         }
 
-        for (const ep of readDBCSVtoMap<DBCTraitDefinitionEffectPoints>(cfg.dataDir + "dbc/TraitDefinitionEffectPoints.csv", "ID").values())
+        for (const ep of readTraitTable<DBCTraitDefinitionEffectPoints>("TraitDefinitionEffectPoints").values())
         {
             if (!this.definitionEffectPoints.has(ep.TraitDefinitionID)) this.definitionEffectPoints.set(ep.TraitDefinitionID, []);
             this.definitionEffectPoints.get(ep.TraitDefinitionID)!.push(ep);
         }
 
-        for (const cp of readDBCSVtoMap<DBCCurvePoint>(cfg.dataDir + "dbc/CurvePoint.csv", "ID").values())
+        for (const cp of readTraitTable<DBCCurvePoint>("CurvePoint").values())
         {
             if (!this.curvePoints.has(cp.CurveID)) this.curvePoints.set(cp.CurveID, new Map<number, number>());
             this.curvePoints.get(cp.CurveID)!.set(cp.Pos_0, cp.Pos_1);
         }
 
-        for (const slxt of readDBCSVtoMap<DBCSkillLineXTraitTree>(cfg.dataDir + "dbc/SkillLineXTraitTree.csv", "ID").values())
+        for (const slxt of readTraitTable<DBCSkillLineXTraitTree>("SkillLineXTraitTree").values())
         {
             this.skillLineToTree.set(slxt.SkillLineID, slxt.TraitTreeID);
         }

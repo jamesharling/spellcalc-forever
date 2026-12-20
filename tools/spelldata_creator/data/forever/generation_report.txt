@@ -1,8 +1,12 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-11-24T17:20:49.682Z
+Generated: 2026-12-20T12:07:55.503Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
+
+== Spell hotfixes (2)
+  hotfixSpells.json (client build 71542) applied, hotfixed/deleted rows: SpellEffect 1795/77, SpellMisc 2373/12, SpellPower 64/32, SpellClassOptions 107/11, Spell 1921/88, SpellName 1921/88, SpellDuration 4/0, SpellCategories 194/17, SpellCooldowns 85/13, SpellAuraOptions 109/157, SpellLevels 117/2, TraitNode 79/9, TraitNodeEntry 35/0, TraitDefinition 31/0, TraitNodeXTraitNodeEntry 6/9, TraitDefinitionEffectPoints 38/11, CurvePoint 1778/153
+  hotfixSpells.json is from client build 71542, the tables from 1.60.1.71037: rows without a hotfix are the older build's, update both from the same client
 
 == Spell data fixes (5)
   Consecration (Rank 4) [20923]: tick is 8 + 20 (every enemy + additional for the first enemies), shown as one value
@@ -50,17 +54,19 @@ Everything listed here was skipped or guessed by the generator and should be rev
 
 == Spell data: druid (0)
 
-== Talents: druid (29)
+== Talents: druid (31)
   Bloom (1328621) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 1328621
   Bloom (1328621) effect 1 skipped: SPELL_AURA_DUMMY spell not handled! 1328621
   Nature's Swiftness (17116) is an active ability, not applied as a permanent talent effect
   Nature's Majesty (1223082) effect 0: aura type 290 is not handled, effect skipped
+  Improved Starfire (16850) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 16850
   Improved Starfire (16850) effect 1 skipped: Triggered spell needs some love: 16922
   Nature's Grace (16880) effect 0 skipped: Triggered spell needs some love: 16886
   Eclipse (408248) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 408248
   Eclipse (408248) effect 1 skipped: SPELL_AURA_DUMMY spell not handled! 408248
   Eclipse (408248) effect 2 skipped: SPELL_AURA_DUMMY spell not handled! 408248
   Eclipse (408248) effect 3 skipped: SPELL_AURA_DUMMY spell not handled! 408248
+  Dreamstate (408258) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 408258
   Furor (17056) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 17056
   Furor (17056) effect 1 skipped: SPELL_AURA_DUMMY spell not handled! 17056
   Feral Instinct (16947) effect 0 skipped: Error: Unhandled SPELLMOD_EFFECT1: 16947: // Increases damage done by your Swipe ability by $s2% and reduces the chance enemies have to detect you while Prowling as if you were ${$m1/5} $llevel:levels; higher.
@@ -83,12 +89,12 @@ Everything listed here was skipped or guessed by the generator and should be rev
 
 == Spell data: priest (0)
 
-== Talents: priest (25)
+== Talents: priest (24)
   Devouring Contagion (1309950) effect 1 skipped: SPELL_AURA_DUMMY spell not handled! 1309950
   Devouring Contagion (1309950) effect 2 skipped: SPELL_AURA_DUMMY spell not handled! 1309950
   Shadow Weaving (15257) effect 0 skipped: Triggered spell needs some love: 15258
   Dark Inspiration (1326159) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 1326159
-  Improved Mind Flay (1225139) uses a hand-written definition: SCRIPT_SPELLMOD_DONE_PCT=10/pt
+  Improved Mind Flay (1225139) uses a hand-written definition: SCRIPT_SPELLMOD_DONE_PCT={18,35}
   Blackout (15326) effect 0 skipped: Triggered spell needs some love: 15269
   Spirit Tap (15270) effect 0 skipped: Triggered spell needs some love: 15271
   Renewed Hope (425280) uses a hand-written definition: SCRIPT_SPELLMOD_CRIT_CHANCE=2/pt
@@ -108,7 +114,6 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Blessed Recovery (27811) effect 1 skipped: SPELL_AURA_DUMMY spell not handled! 27811
   Power in Light (1309969) uses a hand-written definition: SCRIPT_SPELLMOD_DONE_PCT=2/pt
   Early Demise (1310076) uses a hand-written definition: SCRIPT_SPELLMOD_CRIT_CHANCE=15/pt
-  node 110855: spell 14889 already handled by another node, skipped
 
 == Spell data: warlock (0)
 
@@ -170,10 +175,11 @@ Everything listed here was skipped or guessed by the generator and should be rev
 
 == Spell data: paladin (0)
 
-== Talents: paladin (28)
+== Talents: paladin (29)
   Holy Power (5923) uses a hand-written definition: GLOBAL_MOD_CRITICAL_HEALING=5/pt
   Divine Precision (1310904) effect 1: aura type 232 is not handled, effect skipped
-  Illumination (20210) uses a hand-written definition: ILLUMINATION=10/pt
+  Illumination (20210) uses a hand-written definition: ILLUMINATION=14/pt
+  Oath of Light (1328548) is an active ability, not applied as a permanent talent effect
   Unyielding Faith (9453) effect 0: aura type 232 is not handled, effect skipped
   Unyielding Faith (9453) effect 1: aura type 232 is not handled, effect skipped
   Redoubt (20127) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 20127
@@ -202,7 +208,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
 
 == Spell data: shaman (0)
 
-== Talents: shaman (27)
+== Talents: shaman (28)
   Nature's Swiftness (16188) is an active ability, not applied as a permanent talent effect
   Ancestral Healing (16176) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 16176
   Water Shield (408510) is an active ability, not applied as a permanent talent effect
@@ -211,6 +217,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Maelstrom Weapon (408498) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 408498
   Maelstrom Weapon (408498) effect 1 skipped: SPELL_AURA_DUMMY spell not handled! 408498
   Maelstrom Weapon (408498) effect 2 skipped: SPELL_AURA_DUMMY spell not handled! 408498
+  Maelstrom Weapon (408498) effect 4 skipped: SPELL_AURA_DUMMY spell not handled! 408498
   Improved Stormstrike (1223031) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 1223031
   Improved Stormstrike (1223031) effect 1 skipped: SPELL_AURA_DUMMY spell not handled! 1223031
   Improved Stormstrike (1223031) effect 2 skipped: SPELL_AURA_DUMMY spell not handled! 1223031
@@ -231,7 +238,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Elemental Focus (16164) uses a hand-written definition: CLEARCAST_CHANCE_DMG=100/pt
   Elemental Devastation (30160) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 30160
 
-== Item sets (536)
+== Item sets (524)
   Item set bonus spell 1301123 effect 0: Triggered spell needs some love: 1301124
   Item set bonus spell 1301123 effect 1: SPELL_AURA_DUMMY spell not handled! 1301123
   Item set bonus spell 1301123 effect 2: SPELL_AURA_DUMMY spell not handled! 1301123
@@ -242,8 +249,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1299737 effect 0: Triggered spell needs some love: 1299735
   Item set bonus spell 1299740 effect 0: Triggered spell needs some love: 1299739
   Item set bonus spell 1299743 effect 0: Triggered spell needs some love: 1299746
-  Item set bonus spell 1213289 effect 0: aura type 593 is not handled, skipped
-  Item set bonus spell 1213289 effect 1: aura type 593 is not handled, skipped
+  Item set bonus spell 1213289 effect 0: aura type 240 is not handled, skipped
   Item set bonus spell 1292028 effect 0: Triggered spell needs some love: 1292029
   Item set bonus spell 1291796 effect 0: Triggered spell needs some love: 1291797
   Item set bonus spell 1291807 effect 0: Triggered spell needs some love: 1291806
@@ -466,8 +472,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1214087 effect 0: Triggered spell needs some love: 1214088
   Item set bonus spell 1214095 effect 0: SPELL_AURA_DUMMY spell not handled! 1214095
   Item set bonus spell 1214163 effect 0: SPELL_AURA_DUMMY spell not handled! 1214163
-  Item set bonus spell 1213201 effect 0: aura type 593 is not handled, skipped
-  Item set bonus spell 1213201 effect 1: aura type 593 is not handled, skipped
+  Item set bonus spell 1213201 effect 0: aura type 240 is not handled, skipped
   Item set bonus spell 1213321 effect 0: SPELL_AURA_DUMMY spell not handled! 1213321
   Item set bonus spell 1213321 effect 1: SPELL_AURA_DUMMY spell not handled! 1213321
   Item set bonus spell 1213467 effect 0: SPELL_AURA_DUMMY spell not handled! 1213467
@@ -476,19 +481,16 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1213957 effect 0: SPELL_AURA_DUMMY spell not handled! 1213957
   Item set bonus spell 1214151 effect 0: Triggered spell needs some love: 1214156
   Item set bonus spell 1219073 effect 0: SPELL_AURA_DUMMY spell not handled! 1219073
-  Item set bonus spell 1219540 effect 0: aura type 593 is not handled, skipped
-  Item set bonus spell 1219540 effect 1: aura type 593 is not handled, skipped
+  Item set bonus spell 1219540 effect 0: aura type 240 is not handled, skipped
   Item set bonus spell 1219543 effect 2: aura type 275 is not handled, skipped
   Item set bonus spell 1219543 effect 3: Error: Unhandled SPELLMOD_EFFECT2: 1219543: // Reduces the cooldown on your Shield Wall ability by ${$m1/-60000} min and reduces the cooldown on your Recklessness ability by ${$m1/-60000} min. Recklessness can now be used in any Stance and does not increase damage taken.
   Item set bonus spell 1219544 effect 0: SPELL_AURA_DUMMY spell not handled! 1219544
   Item set bonus spell 1219486 effect 0: Triggered spell needs some love: 1219485
-  Item set bonus spell 1219474 effect 0: aura type 593 is not handled, skipped
-  Item set bonus spell 1219474 effect 1: aura type 593 is not handled, skipped
+  Item set bonus spell 1219474 effect 0: aura type 240 is not handled, skipped
   Item set bonus spell 1219479 effect 0: SPELL_AURA_DUMMY spell not handled! 1219479
   Item set bonus spell 1219423 effect 0: SPELL_AURA_DUMMY spell not handled! 1219423
   Item set bonus spell 1219462 effect 0: SPELL_AURA_DUMMY spell not handled! 1219462
-  Item set bonus spell 1219382 effect 0: aura type 593 is not handled, skipped
-  Item set bonus spell 1219382 effect 1: aura type 593 is not handled, skipped
+  Item set bonus spell 1219382 effect 0: aura type 240 is not handled, skipped
   Item set bonus spell 1219413 effect 0: Error: Unhandled SPELLMOD_EFFECT1: 1219413: // Increases the damage taken reduction from your Shamanistic Rage ability by an additional $s1% and during Shamanistic Rage your attack speed and spellcasting speed are increased by $s2%.
   Item set bonus spell 1219413 effect 1: Error: SPELL_AURA_ADD_FLAT_MODIFIER misc value 33 not handled: 1219413 // Increases the damage taken reduction from your Shamanistic Rage ability by an additional $s1% and during Shamanistic Rage your attack speed and spellcasting speed are increased by $s2%.
   Item set bonus spell 1219414 effect 0: aura type 69 is not handled, skipped
@@ -498,8 +500,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1219373 effect 0: SPELL_AURA_DUMMY spell not handled! 1219373
   Item set bonus spell 1219376 effect 0: SPELL_AURA_DUMMY spell not handled! 1219376
   Item set bonus spell 1219369 effect 0: SPELL_AURA_DUMMY spell not handled! 1219369
-  Item set bonus spell 1219356 effect 0: aura type 593 is not handled, skipped
-  Item set bonus spell 1219356 effect 1: aura type 593 is not handled, skipped
+  Item set bonus spell 1219356 effect 0: aura type 240 is not handled, skipped
   Item set bonus spell 1219359 effect 0: aura type 69 is not handled, skipped
   Item set bonus spell 1219359 effect 1: SPELL_AURA_DUMMY spell not handled! 1219359
   Item set bonus spell 1219260 effect 1: SPELL_AURA_DUMMY spell not handled! 1219260
@@ -508,8 +509,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1219233 effect 0: Triggered spell needs some love: 1219232
   Item set bonus spell 1219238 effect 0: SPELL_AURA_DUMMY spell not handled! 1219238
   Item set bonus spell 1219250 effect 0: SPELL_AURA_DUMMY spell not handled! 1219250
-  Item set bonus spell 1219205 effect 0: aura type 593 is not handled, skipped
-  Item set bonus spell 1219205 effect 1: aura type 593 is not handled, skipped
+  Item set bonus spell 1219205 effect 0: aura type 240 is not handled, skipped
   Item set bonus spell 1219226 effect 0: SPELL_AURA_DUMMY spell not handled! 1219226
   Item set bonus spell 1219010 effect 1: SPELL_AURA_DUMMY spell not handled! 1219010
   Item set bonus spell 1219059 effect 0: SPELL_AURA_DUMMY spell not handled! 1219059
@@ -527,8 +527,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1218995 effect 1: SPELL_AURA_DUMMY spell not handled! 1218995
   Item set bonus spell 1218575 effect 0: Triggered spell needs some love: 1226739
   Item set bonus spell 1218589 effect 0: Triggered spell needs some love: 1218587
-  Item set bonus spell 1218482 effect 0: aura type 593 is not handled, skipped
-  Item set bonus spell 1218482 effect 1: aura type 593 is not handled, skipped
+  Item set bonus spell 1218482 effect 0: aura type 240 is not handled, skipped
   Item set bonus spell 1218509 effect 0: SPELL_AURA_DUMMY spell not handled! 1218509
   Item set bonus spell 1218509 effect 1: SPELL_AURA_DUMMY spell not handled! 1218509
   Item set bonus spell 1218423 effect 0: SPELL_AURA_DUMMY spell not handled! 1218423
@@ -638,9 +637,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1240573 effect 0: SPELL_AURA_DUMMY spell not handled! 1240573
   Item set bonus spell 1302375 effect 0 doesn't apply an aura (effect 35), skipped
   Item set bonus spell 1294087 effect 0: Triggered spell needs some love: 1294071
-  Item set bonus spell 1301488 effect 0: SPELL_AURA_DUMMY spell not handled! 1301488
-  Item set bonus spell 1301488 effect 1: SPELL_AURA_DUMMY spell not handled! 1301488
-  Item set bonus spell 1301488 effect 2: SPELL_AURA_DUMMY spell not handled! 1301488
+  Item set bonus spell 1301488 effect 2: Error: Unhandled SPELLMOD_EFFECT2: 1301488: // Reduces the cooldown on Arcane Power by ${$m1/-1000} sec, causes Combustion to last until you have dealt ${3+$m2} critical strikes, and increases your chance to trigger Fingers of Frost by $s3%.
   Item set bonus spell 1301715 effect 0: SPELL_AURA_DUMMY spell not handled! 1301715
   Item set bonus spell 1300945 effect 0: aura type 342 is not handled, skipped
   Item set bonus spell 1300945 effect 1: aura type 65 is not handled, skipped
@@ -651,7 +648,6 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1301697 effect 0: SPELL_AURA_DUMMY spell not handled! 1301697
   Item set bonus spell 1300957 effect 0: aura type 342 is not handled, skipped
   Item set bonus spell 1300957 effect 1: aura type 65 is not handled, skipped
-  Item set bonus spell 1301005 effect 1: aura type 275 is not handled, skipped
   Item set bonus spell 1300934 effect 0: aura type 342 is not handled, skipped
   Item set bonus spell 1300934 effect 1: aura type 65 is not handled, skipped
   Item set bonus spell 1300999 effect 2: aura type 275 is not handled, skipped
@@ -744,7 +740,6 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set 1851 (Stormcaller's Eruption): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1853 (Stormcaller's Impact): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1854 (Doomcaller's Corruption): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 1884 (Plagueheart Stitchings): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1885 (Plagueheart Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1889 (The Earthshatterer's Storm): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1893 (Raiments of Faith): none of its items exist in Forever (no exported or hotfix detail row), skipped
@@ -876,12 +871,12 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item 18296: no detail row (hotfix-only), placed in the class-neutral file
   Item 17754: no detail row (hotfix-only), placed in the class-neutral file
 
-== Player auras (25)
+== Player auras (26)
   Nature's Grace [16886] effect 1 skipped: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 21 not handled: 16886 // 
-  Moonkin Form (Shapeshift) [24858] effect 4 skipped: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 18 not handled: 24858 // Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by $s5%, Armor contribution from items by $24905s1%, and all party or raid members within $24907a1 yards have their Critical Strike chance increased by $24907s1%. Also protects the caster from Polymorph effects and prevents the use of healing spells.
+  Moonkin Form (Shapeshift) [24858] effect 4 skipped: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 18 not handled: 24858 // Shapeshift into Moonkin Form, increasing Arcane and Nature damage done by $24905s4%, Omen of Clarity's chance to trigger by $s5%, Armor contribution from items by $24905s1%, and all party or raid members within $24907a1 yards have their Critical Strike chance increased by $24907s1%. Also protects the caster from Polymorph effects and prevents the use of healing spells.
 
 The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.
-  Moonkin Form (Shapeshift) [24858] effect 5 skipped: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 38 not handled: 24858 // Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by $s5%, Armor contribution from items by $24905s1%, and all party or raid members within $24907a1 yards have their Critical Strike chance increased by $24907s1%. Also protects the caster from Polymorph effects and prevents the use of healing spells.
+  Moonkin Form (Shapeshift) [24858] effect 5 skipped: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 38 not handled: 24858 // Shapeshift into Moonkin Form, increasing Arcane and Nature damage done by $24905s4%, Omen of Clarity's chance to trigger by $s5%, Armor contribution from items by $24905s1%, and all party or raid members within $24907a1 yards have their Critical Strike chance increased by $24907s1%. Also protects the caster from Polymorph effects and prevents the use of healing spells.
 
 The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.
   S03 - Item - T1 - Mage - Damage 6P Bonus [456402] effect 0 skipped: Error: Unhandled SPELLMOD_EFFECT2: 456402: // Mage Armor increases your mana regeneration while casting by an additional $s1%. Molten Armor increases your spell damage and healing by $s2. Ice Armor grants $s3% increased chance to trigger Fingers of Frost.
@@ -904,15 +899,16 @@ The act of shapeshifting frees the caster of Polymorph and Movement Impairing ef
   S03 - Item - Scarlet Enclave - Rogue - Tank 6P Bonus [1226956] effect 1 skipped: Error: Unhandled SPELLMOD_EFFECT1: 1226956: // Your Rolling with the Punches now grants $s2% more health and $s1% more damage per stack. At $s3 stacks, each time you Dodge or Parry you will gain $1226957s3 Energy. 
   S03 - Item - Scarlet Enclave - Shaman - Enhancement 4P Bonus [1226986] effect 1 skipped: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 19 not handled: 1226986 // Reduces the cooldown on your Fire Nova Totem by $s1%, increases its damage by $s4%, and reduces its mana cost by $s5%. Additionally, your Fire Nova Totem now activates instantly on cast.
   Eureka! (Racial) [1259817] effect 2 skipped: wtf?
+  1.60.0 - Item - Tier 1 - Mage 5P Bonus - Arcane Power, Combustion, Fingers of Frost [1301488] effect 2 skipped: Error: Unhandled SPELLMOD_EFFECT2: 1301488: // Reduces the cooldown on Arcane Power by ${$m1/-1000} sec, causes Combustion to last until you have dealt ${3+$m2} critical strikes, and increases your chance to trigger Fingers of Frost by $s3%.
   Cooldown Reduction [1325739] effect 0 skipped: wtf?
   Composure [1329265] effect 0 skipped: Error: Unhandled SPELLMOD_EFFECT1: 1329265: // Increases the Energy cost reduction of your Poised ability by $s1.
 
 == Target auras (0)
 
 == Assumable target auras (31)
-  PALADIN Oath of Light [1328548]: Holy Light +6.66666984558 per level (400 at 60)
-  PALADIN Oath of Light [1328548]: Flash of Light +1.91666996479 per level (115 at 60)
-  PALADIN Oath of Light [1328548]: Holy Shock +3.833329916 per level (230 at 60)
+  PALADIN Oath of Light [1328548]: Holy Light +10 per level (600 at 60)
+  PALADIN Oath of Light [1328548]: Flash of Light +5.833340168 per level (350 at 60)
+  PALADIN Oath of Light [1328548]: Holy Shock +10 per level (600 at 60)
   DRUID: Faerie Fire (Rank 4) [9907]
   MAGE: Fire Vulnerability [22959], up to 5 stacks, caster's own damage only
   MAGE: Winter's Chill [12579], up to 5 stacks, caster's own damage only

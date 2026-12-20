@@ -57,7 +57,7 @@ _addon.talentDataRaw = {
         effects = {
             {
                 type = _addon.CONST.EFFECT_TYPE.ILLUMINATION,
-                perPoint = 10,
+                perPoint = 14,
             },
         }
     },

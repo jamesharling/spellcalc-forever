@@ -128,6 +128,17 @@ _addon.talentDataRaw = {
             },
         }
     },
+    { -- Maelstrom Weapon (node 104741, 5 ranks)
+        name = "Maelstrom Weapon",
+        spellId = 408498,
+        maxRanks = 5,
+        effects = {
+            {
+                type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
+                values = {1, 3, 5, 7, 9},
+            },
+        }
+    },
     -----------------------------
     -- Column group 3
     -----------------------------
