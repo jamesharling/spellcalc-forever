@@ -445,7 +445,8 @@ npm test
   settings migrate. Finally it equips the class's tier 0 set (hotfix-only items) and checks its set bonus
   applies, equips every item that has effects in the data, then unequips everything and checks the numbers
   return to what they were. Last, it selects a target, then the same target with every identity value secret
-  (the stub's secret values raise an error when used, like the client's), and checks the secret one is
+  (the stub's secret values raise an error on arithmetic, `<`, concatenation and indexing, like the client's;
+  plain Lua can't trap `==` or an `if` on one), and checks the secret one is
   treated as unknown and no secret value is stored. Then it simulates a Mythic+ restriction outside combat.
   Stats and the weapon enchant (a mana oil whose mp5 comes from `data/forever/enchants.lua`) turn secret,
   the aura API raises errors, and the buffs and the oil run out meanwhile. It checks the numbers stay as they

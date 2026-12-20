@@ -3321,7 +3321,9 @@ do
     end
     __SPELL_POWER, __SPELL_HEALING = 400, healingBefore
     __FireEvent("SPELL_POWER_CHANGED")
+    __FireEvent("PLAYER_DAMAGE_DONE_MODS", "player")
     settle()
+    if A.stats.spellHealing ~= healingBefore then emit("FAIL healing power isn't back at the stub's value after the retry check") end
 end
 
 -- Spell costs and cast times that come back secret (resource values may be hidden in combat): a spell keeps the
@@ -3373,6 +3375,61 @@ do
         emit("FAIL a spell calculated while its cost is secret doesn't get its rank's mana cost from the data: " .. tostring(fresh.baseCost or fresh.status))
     end
     if secretCast.status ~= "ok" then emit("FAIL a secret cast time breaks the calculation: " .. secretCast.status) end
+end
+
+-- Equipment and action slot reads that come back secret (not known to happen on the client): no error, and the
+-- addon keeps what it had (the weapon, the spell a button shows) instead of a secret or nothing.
+do
+    local abv = A.ActionBarValues
+    local spellA, spellB = sampleIds[1], sampleIds[2] or spellIds[1]
+    __WEAPONS[90011] = { subclass = Enum.ItemWeaponSubclass.Mace2H, low = 100, high = 150, speed = 3.0 }
+    __WEAPONS[90012] = { subclass = Enum.ItemWeaponSubclass.Sword1H, low = 50, high = 90, speed = 2.4 }
+    __SKILL_RANKS[160] = 295
+    __INVENTORY = { [16] = 90011 }
+    __DURABILITY[16] = { 100, 100 }
+    __ACTION_SLOTS[1] = spellA
+    __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+    __FireEvent("ACTIONBAR_SLOT_CHANGED", 1)
+    __TickOnUpdate(50, 0.1)
+    settle()
+    local before = { text = abv:GetSlotText(1), skill = A.stats.attack.mainhand, speed = A.stats.baseAttackSpeed.mainhand }
+    local errorsBefore = #__ERRORS
+    -- Another weapon and another spell meanwhile, which the addon can't read
+    __SLOTS_SECRET = true
+    __INVENTORY = { [16] = 90012 }
+    __ACTION_SLOTS[1] = spellB
+    for _, event in ipairs({ "UNIT_INVENTORY_CHANGED", "UPDATE_INVENTORY_DURABILITY", "ACTIONBAR_SLOT_CHANGED", "UPDATE_MACROS", "SKILL_LINES_CHANGED" }) do
+        __FireEvent(event, event == "ACTIONBAR_SLOT_CHANGED" and 0 or "player")
+    end
+    __TickOnUpdate(50, 0.1)
+    settle()
+    tooltipFor(spellA)
+    local during = { text = abv:GetSlotText(1), skill = A.stats.attack.mainhand, speed = A.stats.baseAttackSpeed.mainhand }
+    local newErrors = #__ERRORS - errorsBefore
+    -- Readable again after the fight: the new weapon is read (one-handed swords at 290)
+    __SLOTS_SECRET = false
+    __SKILL_RANKS[43] = 290
+    __FireEvent("PLAYER_REGEN_ENABLED")
+    settle()
+    local after = { skill = A.stats.attack.mainhand, speed = A.stats.baseAttackSpeed.mainhand }
+    __INVENTORY, __DURABILITY[16] = {}, nil
+    __ACTION_SLOTS[1] = nil
+    __SKILL_RANKS[160], __SKILL_RANKS[43] = nil, nil
+    __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+    __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
+    __TickOnUpdate(50, 0.1)
+    settle()
+    emit(("secret slots: %d Lua errors; button text %s (was %s), weapon skill %s (was %s), weapon speed %s (was %s); after the fight skill %s, speed %s"):format(newErrors,
+        tostring(during.text), tostring(before.text), tostring(during.skill), tostring(before.skill), tostring(during.speed), tostring(before.speed),
+        tostring(after.skill), tostring(after.speed)))
+    if newErrors > 0 then emit("FAIL secret equipment or action slots raise an error: " .. (tostring(__ERRORS[errorsBefore + 1]):gsub("\n.*", ""))) end
+    if during.text ~= before.text or during.skill ~= before.skill or during.speed ~= before.speed then
+        emit("FAIL secret equipment or action slots don't keep what was read before")
+    end
+    if after.skill ~= 290 or after.speed ~= 2.4 then emit("FAIL the weapon changed while equipment was secret isn't read after the fight") end
+    for _, t in ipairs({ A.stats.attack, A.stats.baseAttackSpeed }) do
+        for k, v in pairs(t) do if issecretvalue(v) then emit("FAIL secret value stored in the stats: " .. tostring(k)) end end
+    end
 end
 __AURAS.player = auraList
 

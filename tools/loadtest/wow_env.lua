@@ -645,8 +645,11 @@ end
 ----------------------------------------------------------------------------------------------
 local CLASS_IDS = { WARRIOR = 1, PALADIN = 2, HUNTER = 3, ROGUE = 4, PRIEST = 5, SHAMAN = 7, MAGE = 8, WARLOCK = 9, DRUID = 11 }
 -- Secret values: opaque proxies that issecretvalue recognises and that raise an error when the addon
--- does arithmetic, compares, concatenates, indexes or calls them, like the client's. (Using one as a
--- table key can't be trapped in plain Lua; the driver checks no secret ends up in the addon's state.)
+-- does arithmetic, compares with < or <=, concatenates, indexes or calls them, like the client's. Plain Lua
+-- can't trap the rest: a secret compared with == or ~= to anything else is silently unequal, a secret is
+-- true in an if, and its type() is "table", where the client raises an error or answers differently. Using
+-- one as a table key is trapped only on the tables the driver passes to __TrapSecretKeys, and the driver
+-- checks no secret ends up in the addon's state.
 local secrets = setmetatable({}, { __mode = "k" })
 local function secretError() error("attempted to use a secret value", 2) end
 local SECRET_MT = { __index = secretError, __newindex = secretError, __len = secretError, __concat = secretError,
@@ -794,6 +797,18 @@ GetActionInfo = function(slot)
     if a then return "spell", a end
 end
 GetMacroSpell = function(macro) return __MACROS[macro] end
+-- __SLOTS_SECRET makes the equipment and action slot reads return secret values. Whether they ever are on the
+-- client is unknown (README, Needs verification); the addon guards them.
+__SLOTS_SECRET = false
+for _, name in ipairs({ "GetActionInfo", "GetMacroSpell", "GetInventoryItemID", "GetInventoryItemLink", "GetInventoryItemDurability" }) do
+    local real = _G[name]
+    _G[name] = function(...)
+        if not __SLOTS_SECRET then return real(...) end
+        local out = table.pack(real(...))
+        for i = 1, out.n do out[i] = __Secret(out[i]) end
+        return table.unpack(out, 1, out.n)
+    end
+end
 HasAction = function(slot) return __ACTION_SLOTS[slot] ~= nil end
 GetActionBarPage = function() return 1 end
 GetBonusBarOffset = function() return 0 end
