@@ -528,7 +528,9 @@ end
 ---@param calcedSpell CalcedSpell
 ---@param effNum integer
 ---@param spellInfo SpellInfo
-local function PowerRegenPercent(calcedSpell, effNum, spellInfo)
+---@param spellName string
+---@param spellId integer
+local function PowerRegenPercent(calcedSpell, effNum, spellInfo, spellName, spellId)
     local calcedEffect = calcedSpell.effects[effNum];
     local effectData = spellInfo.effects[effNum];
 
@@ -536,7 +538,8 @@ local function PowerRegenPercent(calcedSpell, effNum, spellInfo)
     local ticks = math.floor(calcedSpell.duration / 2);
     local regenMult = 1 + effectData.valueBase / 100;
     local defaultRegenPerTick = stats.manaRegBase * 2;
-    local defaultCastingRegenPerTick = stats.manaRegCasting * 2;
+    -- The regeneration while casting the player has anyway: without the spell's own buff, should it be up.
+    local defaultCastingRegenPerTick = _addon:GetCastingRegenWithout(spellId) * 2;
     local perTickRegenExtra = (defaultRegenPerTick * regenMult) - defaultCastingRegenPerTick;
 
     calcedEffect.min = perTickRegenExtra;

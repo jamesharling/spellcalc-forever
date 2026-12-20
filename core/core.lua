@@ -248,6 +248,31 @@ local function SetBaseModifiers(isDmg, isHeal, spellId, calcedSpell, isDuration,
     _addon.util.PrintDebug("Basemod: "..calcedEffect.modBase..", Bonusmod: "..calcedEffect.modBonus);
 end
 
+--- Regeneration while casting per second without the share the given buffs add while they are up. Innervate and
+--- Evocation let the regeneration continue while casting (their buffs in auras.lua); what they give is counted
+--- against the regeneration the player has without them.
+---@param ... integer Spell IDs of the buffs
+---@return number
+function _addon:GetCastingRegenWithout(...)
+    local regen = stats.manaRegCasting;
+    for i = 1, select("#", ...) do
+        local auraId = select(i, ...);
+        -- The name an applied buff effect is listed under ends with its spell ID (system/unitAuras.lua).
+        local suffix = "-" .. auraId;
+        for _, effect in ipairs(self.aurasPlayer[auraId] or {}) do
+            if effect.type == EFFECT_TYPE.FSR_SPIRIT_REGEN and effect.value then
+                for _, buffName in ipairs(stats.fsrRegenMult.buffs) do
+                    if buffName:sub(-#suffix) == suffix then
+                        regen = regen - stats.manaRegBase * effect.value / 100;
+                        break;
+                    end
+                end
+            end
+        end
+    end
+    return math.max(0, regen);
+end
+
 --- Get effective mana pool
 -- Always starts from maximum mana: current mana is a secret value in combat on Forever, and out of
 -- combat it is usually full, so a "current mana" option would almost never change anything.
@@ -278,7 +303,8 @@ function _addon:GetEffectiveManaPool()
 
     if SpellCalc_settings.calcEffManaInnervate then
         -- Regen in 5sec rule is already accounted for in effective mana cost, we can't add it again here!
-        mana = mana + stats.manaRegBase * 100 - stats.manaRegCasting * 20;
+        -- Not counted against it: what Innervate's own buff adds to it while it is up.
+        mana = mana + stats.manaRegBase * 100 - self:GetCastingRegenWithout(29166, 456195) * 20;
     end
 
     return mana;

@@ -794,6 +794,22 @@ if __CLASS == "DRUID" then
         emit("FAIL Dreamstate and Innervate don't let 50% and 100% of the mana regeneration continue while casting")
     end
     if A.stats.mp5.val ~= mp5 or not near(A.stats.manaRegCasting, casting) then emit("FAIL the regeneration isn't back after the buffs are gone") end
+
+    -- Innervate's mana and the "assume Innervate" mana pool count against the regeneration while casting the druid
+    -- has without Innervate: the same while its buff is up, though the buff adds to that regeneration.
+    local function innervate()
+        local status, cs = checkSpell(29166)
+        return status == "ok" and cs.effects[1].avg or nil, A:GetEffectiveManaPool()
+    end
+    SpellCalc_settings.calcEffManaInnervate = true
+    local innervateTick, innervatePool = innervate()
+    local innervateTickBuffed, innervatePoolBuffed = withBuff(29166, innervate)
+    SpellCalc_settings.calcEffManaInnervate = false
+    emit(("druid: Innervate %s mana per tick, %s with its buff up; assumed Innervate's mana pool %s, %s with the buff up"):format(
+        tostring(innervateTick), tostring(innervateTickBuffed), tostring(innervatePool), tostring(innervatePoolBuffed)))
+    if not innervateTick or innervateTick <= 0 or not near(innervateTickBuffed, innervateTick) or not near(innervatePoolBuffed, innervatePool) then
+        emit("FAIL Innervate's own buff counts against the mana Innervate gives")
+    end
 end
 
 -- Mage. Arcane Wrath gains 5% of maximum mana as spell power; Flamestrike burns for 4 more ticks (an area trigger
@@ -867,6 +883,24 @@ if __CLASS == "MAGE" then
     for _, id in ipairs({ 6117, 22782, 22783 }) do
         local aura = A.aurasPlayer[id]
         if not aura or aura[1].value ~= 50 then emit("FAIL Mage Armor [" .. id .. "] doesn't keep 50% of the mana regeneration while casting") end
+    end
+
+    -- Evocation's mana counts against the regeneration while casting the mage has without it: the same while its
+    -- buff is up (while it is channelled), though the buff adds to that regeneration.
+    local function evocationTick() local status, cs = checkSpell(12051); return status == "ok" and cs.effects[1].avg or nil end
+    local evocation = evocationTick()
+    __AURAS.player = { { name = __SPELL_NAMES[12051] or "Evocation", spellId = 12051, applications = 0, sourceUnit = "player",
+        auraInstanceID = 906, duration = 8, expirationTime = 0, isHelpful = true } }
+    __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+    settle()
+    local evocationChannelled, castingChannelled = evocationTick(), A.stats.manaRegCasting
+    __AURAS.player = {}
+    __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+    settle()
+    emit(("mage: Evocation %s mana per tick, %s while channelled (regeneration while casting %s then)"):format(tostring(evocation),
+        tostring(evocationChannelled), tostring(castingChannelled)))
+    if not evocation or evocation <= 0 or not near(evocationChannelled, evocation) or not (castingChannelled > A.stats.manaRegCasting) then
+        emit("FAIL Evocation's own buff counts against the mana Evocation gives")
     end
 
     -- Frost Warding 2/2, Arcane Shielding 2/2
