@@ -128,7 +128,7 @@ local SETTINGS_TABLE = {
 				resDesc = {
 					order = 11,
 					type = "description",
-					name = L["If not 0 treat all targets as if they have this resistance value on top of possible resistance due to level difference."]
+					name = L["If not 0 treat all targets as if they have this resistance value on top of possible resistance due to level difference. Armor replaces the default armor of the target's level, also on players."]
 				},
 				resOverrideFrost = {
 					order = 12,

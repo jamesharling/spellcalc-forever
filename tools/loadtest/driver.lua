@@ -2208,6 +2208,27 @@ do
     local ok, err = pcall(registry.GetOptionsTable, registry, ADDON, "dialog", "AceConfigDialog-3.0")
     if ok then emit("settings options table passes AceConfig validation")
     else emit("FAIL settings options table invalid: " .. tostring(err):gsub("\n.*", "")) end
+
+    -- Custom resistances: the magic schools' values add to the resistance from the level difference, the armor
+    -- value replaces the default armor of the target's level. The settings page says so.
+    local physical = A.CONST.SCHOOL.PHYSICAL
+    __TARGET = { name = "Elite", level = 63, creatureType = { "Humanoid", 7 }, class = "WARRIOR", isPlayer = false }
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    local defaultArmor = A.Target.resistanceBase[physical]
+    SpellCalc_settings.resOverrideArmor = 2000
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    local overridden = A.Target.resistanceBase[physical]
+    SpellCalc_settings.resOverrideArmor = 0
+    __TARGET = nil
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    local desc = ok and err.args.targetGroup.args.resDesc.name or ""
+    emit(("custom armor 2000 on a level 63 target: %s armor (%s by default)"):format(tostring(overridden), tostring(defaultArmor)))
+    if overridden ~= 2000 or not desc:find("Armor replaces the default armor", 1, true) then
+        emit("FAIL the settings page doesn't say the custom armor replaces the target's default armor: " .. desc)
+    end
 end
 
 -- Settings migration (version 3 -> current)
