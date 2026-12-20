@@ -214,17 +214,18 @@ function SCTooltip:AppendEfficiency(calcedSpell, effectNum, isHeal, showToOomTim
     end
 
     if SpellCalc_settings.ttPerMana and calcedEffect.perResource > 0 then
+        -- No line for a cost there is no label for: health (Health Funnel), a heal for rage or energy.
         local str;
-        if isHeal then 
-            str = L["HPM"];
-        elseif calcedSpell.costType == Enum.PowerType.Mana then
-            str = L["DPM"];
-        elseif calcedSpell.costType == Enum.PowerType.Rage then
+        if calcedSpell.costType == Enum.PowerType.Mana then
+            str = isHeal and L["HPM"] or L["DPM"];
+        elseif not isHeal and calcedSpell.costType == Enum.PowerType.Rage then
             str = L["DPR"];
-        elseif calcedSpell.costType == Enum.PowerType.Energy then
+        elseif not isHeal and calcedSpell.costType == Enum.PowerType.Energy then
             str = L["DPE"];
         end
-        self:SingleLine(str, ("%.2f"):format(calcedEffect.perResource));
+        if str then
+            self:SingleLine(str, ("%.2f"):format(calcedEffect.perResource));
+        end
     end
 
     if SpellCalc_settings.ttToOom and calcedEffect.doneToOom > 0 then
