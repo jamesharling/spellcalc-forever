@@ -229,6 +229,9 @@ local function AppendDurationEffect(calcedSpell, effectNum, isHeal, spellId)
         SCT:AppendMinMaxAvgLine(L["Critical"], minCrit, maxCrit, avgCrit, nil, nil, SCT:CritStr(critChance), true);
     end
 
+    -- Penance: the Divine Aegis shield of a critical volley (in the Total)
+    SCT:AppendCritExtra(spellId, calcedEffect);
+
     SCT:AppendHitExtra(spellId, calcedEffect);
 
     local total = calcedEffect.ticks * avgCombined;

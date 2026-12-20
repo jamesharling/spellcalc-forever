@@ -1152,7 +1152,17 @@ if __CLASS == "PRIEST" then
     local flash, smite = fx(FLASH), fx(SMITE)
     talents({ [AEGIS] = 3 })
     local flashAegis, smiteAegis = fx(FLASH), fx(SMITE)
+    -- Penance and Prayer of Mending count the shield in their totals, so their tooltips say so too
+    local penanceAegis, aegisLines = fx(PENANCE, 1), {}
+    for _, id in ipairs({ PENANCE, POM }) do
+        tooltipFor(id)
+        local lines = table.concat(GameTooltip.__lines, " / ")
+        if not lines:find("absorbed", 1, true) then aegisLines[#aegisLines + 1] = name(id) end
+    end
     talents({})
+    if not near(penanceAegis.critExtra, (penanceAegis.avgCrit or 0) * 0.15) or #aegisLines > 0 then
+        emit("FAIL Divine Aegis 3/3 has no shield on Penance's channel, or no \"absorbed\" line in the tooltip of " .. table.concat(aegisLines, ", "))
+    end
     emit(("priest: Flash Heal crits for %s, Divine Aegis 3/3 absorbs %s more"):format(tostring(flash.avgCrit), tostring(flashAegis.critExtra)))
     if flash.critExtra or not flash.avgCrit or not near(flashAegis.critExtra, flash.avgCrit * 0.15) or smiteAegis.critExtra then
         emit("FAIL Divine Aegis 3/3 doesn't add 15% of a critical heal, or adds it to damage")

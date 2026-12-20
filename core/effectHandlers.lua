@@ -510,6 +510,7 @@ local function PeriodicTriggerSpell(calcedSpell, effNum, spellInfo, spellName, s
     calcedEffect.maxCrit = triggeredSpellData.effects[1].maxCrit;
     calcedEffect.avgCrit = triggeredSpellData.effects[1].avgCrit;
     calcedEffect.avgCombined = triggeredSpellData.effects[1].avgCombined;
+    calcedEffect.critExtraAvg = triggeredSpellData.effects[1].critExtraAvg;
     calcedEffect.avgAfterMitigation = triggeredSpellData.effects[1].avgAfterMitigation * calcedEffect.ticks;
     calcedEffect.perSec = calcedEffect.avgAfterMitigation / calcedSpell.effCastTime;
     calcedEffect.perSecDurOrCD = (calcedEffect.avgCombined * calcedEffect.ticks) / calcedSpell.duration;

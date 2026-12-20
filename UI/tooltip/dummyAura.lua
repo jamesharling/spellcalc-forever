@@ -7,7 +7,8 @@ local GetSpellInfo = _addon.api.GetSpellInfo;
 ---Prayer of Mending
 ---@param calcedSpell CalcedSpell
 ---@param effectNum integer
-local function PoM(calcedSpell, effectNum)
+---@param spellId integer
+local function PoM(calcedSpell, effectNum, spellId)
     local calcedEffect = calcedSpell.effects[effectNum];
 
     if SpellCalc_settings.ttHit then
@@ -17,6 +18,8 @@ local function PoM(calcedSpell, effectNum)
     if SpellCalc_settings.ttCrit and calcedSpell.critChance > 0 then
         SCT:AppendMinMaxAvgLine(L["Critical"], calcedEffect.minCrit, calcedEffect.maxCrit, calcedEffect.avgCrit, nil, nil, SCT:CritStr(calcedSpell.critChance));
     end
+
+    SCT:AppendCritExtra(spellId, calcedEffect);
 
     SCT:AppendCoefData(calcedSpell, calcedEffect);
 
