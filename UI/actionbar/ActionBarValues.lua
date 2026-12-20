@@ -215,14 +215,21 @@ local function SetSlotSpell(slot, spellId)
     needsUpdate[slot] = true;
 end
 
+--- A slot was skipped because its action was secret: the slots are read again when the restrictions end.
+local slotsStale = false;
+
 --- Update action slot
 ---@param slot integer
 local function SlotUpdate(slot)
     _addon.util.PrintDebug("Action slot update " .. slot);
 
     local aType, aId, aSubType = GetActionInfo(slot);
-    -- Should the action come back secret (combat restrictions), keep what the slot shows.
-    if IsSecret(aType) or IsSecret(aId) or IsSecret(aSubType) then return end
+    -- Should the action come back secret (combat restrictions), keep what the slot shows until it can be read.
+    if IsSecret(aType) or IsSecret(aId) or IsSecret(aSubType) then
+        slotsStale = true;
+        _addon.combat.MarkStale();
+        return;
+    end
 
     for mappedSlot, _ in pairs(slotMap[slot]) do
         _addon.util.PrintDebug("Slot is mapped to " .. mappedSlot);
@@ -251,6 +258,15 @@ local function FullSlotUpdate()
         SlotUpdate(i);
     end
 end
+
+-- After combat (system/combat.lua): the slots changed while their actions were secret. Nothing to do before the
+-- bars are set up.
+_addon.combat.OnResync(function()
+    if slotsStale and buttonText then
+        slotsStale = false;
+        FullSlotUpdate();
+    end
+end);
 
 ----------------------------------------------------------------
 -- Actionbar Paging

@@ -2675,6 +2675,19 @@ do
         :format(tostring(onButton), linesB, tostring(elsewhere), linesA))
     if err1 or err2 then emit("FAIL macro tooltip error: " .. (tostring(err1 or err2):gsub("\n.*", ""))) end
     if onButton ~= linesB or elsewhere ~= linesA or linesA == 0 then emit("FAIL macro tooltips don't show the macro's spell") end
+    -- A secret action on the button can't be compared: the tooltip shows the macro's current spell from
+    -- GetMacroSpell (spell A) instead. (The stub can't trap a comparison with a secret, see wow_env.lua.)
+    local actionInfo = GetActionInfo
+    GetActionInfo = function(...)
+        local a, b, c = actionInfo(...)
+        return __Secret(a), __Secret(b), __Secret(c)
+    end
+    local onSecret, err3 = macroTooltip(button)
+    GetActionInfo = actionInfo
+    GameTooltip:SetOwner(nil)
+    emit(("macro tooltips: %s lines on the button while its action is secret"):format(tostring(onSecret)))
+    if err3 then emit("FAIL macro tooltip error with a secret action: " .. (tostring(err3):gsub("\n.*", ""))) end
+    if onSecret ~= linesA then emit("FAIL a macro tooltip on a button whose action is secret doesn't show the macro's current spell") end
     __ACTION_SLOTS[25], __ACTION_SLOTS[26], __MACROS[3] = nil, nil, nil
     __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
 end
@@ -3778,6 +3791,11 @@ do
     __SKILL_RANKS[160] = 295
     __INVENTORY = { [16] = 90011 }
     __DURABILITY[16] = { 100, 100 }
+    -- What the button shows for spell B, which is put on it during the fight
+    __ACTION_SLOTS[1] = spellB
+    __FireEvent("ACTIONBAR_SLOT_CHANGED", 1)
+    __TickOnUpdate(50, 0.1)
+    local textB = abv:GetSlotText(1)
     __ACTION_SLOTS[1] = spellA
     __FireEvent("UNIT_INVENTORY_CHANGED", "player")
     __FireEvent("ACTIONBAR_SLOT_CHANGED", 1)
@@ -3802,7 +3820,8 @@ do
     __SKILL_RANKS[43] = 290
     __FireEvent("PLAYER_REGEN_ENABLED")
     settle()
-    local after = { skill = A.stats.attack.mainhand, speed = A.stats.baseAttackSpeed.mainhand }
+    __TickOnUpdate(50, 0.1)
+    local after = { skill = A.stats.attack.mainhand, speed = A.stats.baseAttackSpeed.mainhand, text = abv:GetSlotText(1) }
     __INVENTORY, __DURABILITY[16] = {}, nil
     __ACTION_SLOTS[1] = nil
     __SKILL_RANKS[160], __SKILL_RANKS[43] = nil, nil
@@ -3818,6 +3837,10 @@ do
         emit("FAIL secret equipment or action slots don't keep what was read before")
     end
     if after.skill ~= 290 or after.speed ~= 2.4 then emit("FAIL the weapon changed while equipment was secret isn't read after the fight") end
+    emit(("secret slots: button text %s after the fight (spell B shows %s)"):format(tostring(after.text), tostring(textB)))
+    if not textB or textB == "" or textB == before.text or after.text ~= textB then
+        emit("FAIL the spell put on a button while action slots were secret isn't shown after the fight")
+    end
     for _, t in ipairs({ A.stats.attack, A.stats.baseAttackSpeed }) do
         for k, v in pairs(t) do if issecretvalue(v) then emit("FAIL secret value stored in the stats: " .. tostring(k)) end end
     end

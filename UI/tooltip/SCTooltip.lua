@@ -423,11 +423,14 @@ local function MacroTooltipSpell(tooltip, data)
     local slot = owner and (owner.action or owner._state_action);
     if type(slot) == "number" and not IsSecret(slot) then
         local actionType, id, subType = GetActionInfo(slot);
-        if actionType == "macro" and subType == "spell" and type(id) == "number" and not IsSecret(id) then
-            return id;
-        end
-        if actionType == "macro" and subType == "item" then
-            return _addon:GetItemUseSpellID(id);
+        -- A secret action can't be compared (combat restrictions): the macro's current spell below then.
+        if not (IsSecret(actionType) or IsSecret(id) or IsSecret(subType)) then
+            if actionType == "macro" and subType == "spell" and type(id) == "number" then
+                return id;
+            end
+            if actionType == "macro" and subType == "item" then
+                return _addon:GetItemUseSpellID(id);
+            end
         end
     end
     -- Anywhere else (macro frame, action bar addons without an action field): the macro's current spell.
