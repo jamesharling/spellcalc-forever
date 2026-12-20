@@ -156,7 +156,9 @@ from upstream SpellCalc in more than the TOC:
   nothing scales), Seal of Fury's absorb shield, the mana returns of Sanctified Judgement and Shield
   Specialization, and the items that raise Judgement of the Crusader's Holy damage (Libram of Fervor,
   Knight-Lieutenant's Lamellar Gauntlets, Marshal's Lamellar Gloves): the assumed "Judgement of the Crusader"
-  is the spell's own +161. The Vengeance buff counts 3% per application, the value of 3/3.
+  is the spell's own +161. The Vengeance buff counts 3% per application, the value of 3/3. Swift Judgement
+  shows the active seal's judgement like Judgement does, with Judgement's mana cost: that it costs nothing is
+  not calculated.
 - **Priest.** Every rank of Penance is calculated (upstream's table only knew rank 1): 3 volleys of the heal
   or the damage its tooltip names. Power Word: Shield scales with healing power again (the generated flag for
   it was no longer read). Contingency Plan shows the periodic heal and the absorb it sets off, and Dark

@@ -180,11 +180,12 @@ CONST.MELEE_CLASSES = {
 
 -- Judgement of Light.
 CONST.JUDGEMENT_ID = 20271;
--- All 3 Judgements.
+-- All 3 Judgements, and Swift Judgement (Protection talent; the same judgement without Judgement's cooldown).
 CONST.JUDGEMENT_IDS = {
     [20271] = true,
     [53407] = true,
     [53408] = true,
+    [1310994] = true,
 }
 
 ---@enum WeaponSubclass

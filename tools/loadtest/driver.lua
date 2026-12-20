@@ -1193,6 +1193,11 @@ if __CLASS == "PALADIN" then
     settle()
     local judged = A.judgementSpell
     local judgementCost = costOf(judged)
+    -- Swift Judgement (Protection talent) judges the seal like Judgement
+    local SWIFT_JUDGEMENT = 1310994
+    local swiftHandled, swiftLines = A:GetHandledSpellID(SWIFT_JUDGEMENT), tooltipFor(SWIFT_JUDGEMENT)
+    emit(("paladin: Swift Judgement is calculated as spell %s, %s tooltip lines"):format(tostring(swiftHandled), tostring(swiftLines)))
+    if not judged or swiftHandled ~= judged or not swiftLines or swiftLines == 0 then emit("FAIL Swift Judgement isn't calculated as the active seal's judgement") end
     __INVENTORY = { [15] = 21397, [16] = 21395, [11] = 21396 }
     __FireEvent("UNIT_INVENTORY_CHANGED", "player")
     settle()
