@@ -66,4 +66,7 @@ end
 
 _addon.events.Register("PLAYER_ENTERING_WORLD", function() UpdateWeaponEnchants() end);
 _addon.events.Register("UNIT_AURA", function(unit) if unit == "player" then UpdateWeaponEnchants() end end);
+-- A temporary weapon enchant is no aura on this client: applying one or its running out need not fire UNIT_AURA.
+_addon.events.Register("WEAPON_ENCHANT_CHANGED", function() UpdateWeaponEnchants() end);
+_addon.events.Register("UNIT_INVENTORY_CHANGED", function(unit) if unit == "player" then UpdateWeaponEnchants() end end);
 combat.OnResync(UpdateWeaponEnchants);

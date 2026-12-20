@@ -221,7 +221,9 @@ Nothing here has run on a live Forever client (the beta closed before this port 
    and one reading at the floor (Renew rank 1 on a priest in the high 50s); the slope above level 30 and damage
    spells are assumed to follow it. Percentage modifiers multiplying is measured for three talents on Renew
    only; check a damage spell with two percentage talents of the same kind, and a critical damage bonus.
-5. Events: unknown events are skipped with a warning in chat; check for warnings after login.
+5. Events: unknown events are skipped with a warning in chat; check for warnings after login. Spell crit and
+   healing power are read on `PLAYER_DAMAGE_DONE_MODS` and `UNIT_STATS`: with `/etrace` open, take Arcane
+   Intellect and put on a +healing item out of combat, and check `/sc info` follows the character sheet.
 6. Action bar support: stock bars use `MainActionBar` paging; Bartender4, Dominos and ElvUI need their Forever builds.
    Check the value stays visible during a cooldown swipe and doesn't sit over the hotkey or stack count.
 7. Mana regen: Forever stores mp5 as an item stat, so mp5 has to show up in `GetManaRegen`. The addon treats
@@ -230,7 +232,8 @@ Nothing here has run on a live Forever client (the beta closed before this port 
    every caster, as StatLogic's Forever tables do. Compare `/sc info` ("Spirit/Int base regen", "Mp5 from API")
    with the character sheet. The mana oils (5/10/15 mp5 on Forever) are tracked through
    `data/forever/enchants.lua` in case `GetManaRegen` leaves temporary enchants out; the larger-value rule
-   covers them too.
+   covers them too. They are read again on `WEAPON_ENCHANT_CHANGED`, `UNIT_INVENTORY_CHANGED` and `UNIT_AURA`;
+   with `/etrace` open, apply an oil out of combat and let one run out, and see which of them the client fires.
 8. Conditional talents (Eclipse's faster Starfires, Maelstrom Weapon's procs, other procs and target-state
    bonuses) are listed in `generation_report.txt` and have no effect in the calculator, same as upstream, unless
    a target aura in the settings stands for their condition (Shadow Weaving, Fire Power, Shatter). Their parts

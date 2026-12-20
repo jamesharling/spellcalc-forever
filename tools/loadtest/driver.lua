@@ -2589,13 +2589,42 @@ end
 local CHALLENGE = Enum.AddOnRestrictionType.ChallengeMode
 -- Brilliant Mana Oil on the weapon: its mp5 comes from the enchant data, and its ID comes back secret while
 -- restricted.
+-- A temporary enchant is no aura on Forever: no UNIT_AURA comes with it, the weapon enchant and inventory events do.
 local mp5BeforeOil = A.stats.mp5.val
 __ENCHANT = 2629
-__FireEvent("UNIT_AURA", "player")
+__FireEvent("WEAPON_ENCHANT_CHANGED")
 settle()
 local oilMp5 = A.enchantData[2629] and A.enchantData[2629].value or 0
 emit(("weapon enchant: Brilliant Mana Oil gives mp5 +%d (enchant data says %d)"):format(A.stats.mp5.val - mp5BeforeOil, oilMp5))
 if oilMp5 == 0 or math.abs(A.stats.mp5.val - mp5BeforeOil - oilMp5) > 1e-6 then emit("FAIL the weapon enchant did not apply its mp5") end
+__ENCHANT = false
+__FireEvent("UNIT_INVENTORY_CHANGED", "player")
+settle()
+if math.abs(A.stats.mp5.val - mp5BeforeOil) > 1e-6 then emit("FAIL the weapon enchant's mp5 stays after it ran out") end
+__ENCHANT = 2629
+__FireEvent("WEAPON_ENCHANT_CHANGED")
+settle()
+
+-- Maximum mana that changes without a stat change (a flask), and spell crit that follows Intellect.
+do
+    local maxPower, critChance = UnitPowerMax, GetSpellCritChance
+    UnitPowerMax = function() return 7000 end
+    __FireEvent("UNIT_MAXPOWER", "player", "MANA")
+    settle()
+    local manaMax = A.stats.manaMax
+    GetSpellCritChance = function() return 9.5 end
+    __FireEvent("UNIT_STATS", "player")
+    settle()
+    local spellCrit = A.stats.spellCrit[2]
+    UnitPowerMax, GetSpellCritChance = maxPower, critChance
+    __FireEvent("UNIT_MAXPOWER", "player", "MANA")
+    __FireEvent("UNIT_STATS", "player")
+    settle()
+    emit(("max mana %s after UNIT_MAXPOWER (7000 reported), spell crit %s after UNIT_STATS (9.5 reported)"):format(tostring(manaMax), tostring(spellCrit)))
+    if manaMax ~= 7000 then emit("FAIL maximum mana isn't read again on UNIT_MAXPOWER") end
+    if spellCrit ~= 9.5 then emit("FAIL spell crit isn't read again on UNIT_STATS") end
+    if A.stats.manaMax ~= 5000 or A.stats.spellCrit[2] ~= 8.5 then emit("FAIL maximum mana or spell crit not back to the stub's values") end
+end
 local beforeRestriction = runAll("before restriction")
 __RESTRICTIONS[CHALLENGE] = true
 __FireEvent("ADDON_RESTRICTION_STATE_CHANGED", CHALLENGE, Enum.AddOnRestrictionState.Active)

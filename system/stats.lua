@@ -640,6 +640,15 @@ _addon.events.Register("UNIT_STATS", function (unit)
     if unit == "player" then
         UpdateStats();
         _addon:UpdateManaRegen();
+        -- Spell crit follows Intellect; whether PLAYER_DAMAGE_DONE_MODS fires for that is not known.
+        UpdateDmgDoneMods();
+    end
+end);
+
+-- Maximum mana changes without a stat change too (Flask of Distilled Wisdom, talents, enchants).
+_addon.events.Register("UNIT_MAXPOWER", function (unit, powerType)
+    if unit == "player" and powerType == "MANA" then
+        UpdateStats();
     end
 end);
 
