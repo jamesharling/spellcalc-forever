@@ -45,7 +45,9 @@ from upstream SpellCalc in more than the TOC:
   target. Debuffs that only boost their caster's own damage (Shadow Weaving, Improved Scorch, Stormstrike,
   Winter's Chill, Improved Shadow Bolt) are only offered to that class, and a spell the client doesn't know
   (removed from Forever) is not offered at all. The settings are shared by every character of the account, so
-  such a debuff left selected by another class is not applied either. Some entries stand for a state of the
+  such a debuff left selected by another class is not applied either. The other debuffs are offered to every
+  class, whether or not they change one of its spells: Judgement of the Crusader only adds spell power to Holy
+  damage, so it changes nothing for a druid, mage, shaman or warlock. Some entries stand for a state of the
   target instead of one debuff: "Frozen target" and "Your Fire effects on the target" (see *Mage* below),
   "Stunned or incapacitated target" and "One of the first enemies in your Consecration" (see *Paladin*),
   "Your Holy Fire or Shadow Word: Pain on the target" and "Target at or below 20% health" (see *Priest*),

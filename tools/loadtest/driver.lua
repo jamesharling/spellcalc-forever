@@ -1245,6 +1245,12 @@ if __CLASS == "PALADIN" then
     local swiftHandled, swiftLines = A:GetHandledSpellID(SWIFT_JUDGEMENT), tooltipFor(SWIFT_JUDGEMENT)
     emit(("paladin: Swift Judgement is calculated as spell %s, %s tooltip lines"):format(tostring(swiftHandled), tostring(swiftLines)))
     if not judged or swiftHandled ~= judged or not swiftLines or swiftLines == 0 then emit("FAIL Swift Judgement isn't calculated as the active seal's judgement") end
+    -- The Judgement spell itself (as on the action bar or in the spell book) shows the active seal's judgement
+    local judgementLines = tooltipFor(A.CONST.JUDGEMENT_ID) and table.concat(GameTooltip.__lines, "\n") or ""
+    local judgedLines = tooltipFor(judged) and table.concat(GameTooltip.__lines, "\n") or ""
+    emit(("paladin: Judgement's tooltip with Seal of Righteousness up: %d lines, %s the judgement's"):format(select(2, judgementLines:gsub("\n", "")) + 1,
+        judgementLines == judgedLines and "the same as" or "not"))
+    if judgementLines == "" or judgementLines ~= judgedLines then emit("FAIL Judgement's tooltip doesn't show the active seal's judgement") end
     __INVENTORY = { [15] = 21397, [16] = 21395, [11] = 21396 }
     __FireEvent("UNIT_INVENTORY_CHANGED", "player")
     settle()
@@ -1260,6 +1266,22 @@ if __CLASS == "PALADIN" then
         tostring(judgementCost), tostring(judgementSet)))
     if judged == A.CONST.JUDGEMENT_ID or not judgementCost or not near(judgementSet, judgementCost - 20) or not near(judgementAfter, judgementCost) then
         emit("FAIL Battlegear of Eternal Justice 3 pieces doesn't lower Judgement's effective cost by 20% of 100 mana")
+    end
+
+    -- Illumination 5/5: a critical heal (and Holy Shock) gives back 70% of the spell's base mana cost (14% per rank)
+    local function costs(id)
+        local status, cs = checkSpell(id)
+        return status == "ok" and { cost = cs.effectiveCost, crit = cs.critChance } or { }
+    end
+    local lightCost, exorcismCost = costs(HOLY_LIGHT), costs(EXORCISM)
+    talents({ [20210] = 5 })
+    local lightIllumination, exorcismIllumination = costs(HOLY_LIGHT), costs(EXORCISM)
+    talents({})
+    local lightRefund = A.spellInfo[HOLY_LIGHT].baseCost * 0.70 * (lightIllumination.crit or 0) / 100
+    emit(("paladin: Holy Light effective cost %s, %s with Illumination 5/5 (crit %s%%); Exorcism %s, %s"):format(tostring(lightCost.cost),
+        tostring(lightIllumination.cost), tostring(lightIllumination.crit), tostring(exorcismCost.cost), tostring(exorcismIllumination.cost)))
+    if not lightCost.cost or not near(lightIllumination.cost, lightCost.cost - lightRefund) or not near(exorcismIllumination.cost, exorcismCost.cost) then
+        emit("FAIL Illumination 5/5 doesn't give back 70% of a heal's base cost on a crit, or gives mana for damage")
     end
 
     -- Divine Precision 2/2: 4% hit per rank for the Holy spells in its class mask, Holy Strike (melee) included
@@ -2859,6 +2881,44 @@ for id, v in pairs(talented) do
 end
 emit(("talents changed the average of %d spells"):format(changed))
 
+-- Every talent at once leaves a cost to pay with almost no mana regeneration (no Spirit: 3 mana per second while
+-- casting) and each spell's own mana cost from the data (refunds such as Master of Elements' are a share of it):
+-- a mana cost the talents' refunds cover completely (a chance of 100% where the talent says 10%) or a negative per
+-- mana or until out of mana value is a wrong talent value.
+do
+    local manaRegen, unitStat = GetManaRegen, UnitStat
+    GetManaRegen = function() return 0, 0 end
+    UnitStat = function(unit, i) if i == 5 then return 0, 0, 0, 0 end return unitStat(unit, i) end
+    for _, id in ipairs(spellIds) do
+        local info = A.spellInfo[id]
+        local cost = info.baseCost or (info.baseCostPct and A.stats.baseMana * info.baseCostPct / 100)
+        if cost and cost > 0 then __POWER_COSTS[id] = { { type = Enum.PowerType.Mana, cost = cost } } end
+    end
+    A:UpdateManaRegen()
+    A:TriggerUpdate()
+    settle()
+    local free = {}
+    for _, id in ipairs(spellIds) do
+        local status, cs = checkSpell(id)
+        if status == "ok" and cs.costType == Enum.PowerType.Mana and (cs.baseCost or 0) > 0 then
+            local negative = false
+            for _, e in ipairs(cs.effects) do
+                if (e.perResource or 0) < 0 or (e.doneToOom or 0) < 0 then negative = true end
+            end
+            if cs.effectiveCost <= 0 or negative then
+                free[#free + 1] = ("%s (%s of %s)"):format(name(id), tostring(cs.effectiveCost), tostring(cs.baseCost))
+            end
+        end
+    end
+    GetManaRegen, UnitStat = manaRegen, unitStat
+    __POWER_COSTS = {}
+    A:UpdateManaRegen()
+    A:TriggerUpdate()
+    settle()
+    emit(("all talents: %d spells with a mana cost the talents cover completely without regeneration"):format(#free))
+    if #free > 0 then emit("FAIL talents cover the whole mana cost or give negative per mana values: " .. table.concat(free, ", ", 1, math.min(#free, 6))) end
+end
+
 local talentSamples = {}
 for _, id in ipairs(sampleIds) do talentSamples[id] = sampleLine(id) end
 
@@ -2935,6 +2995,56 @@ for id, v in pairs(cleared) do
     if talented[id] and math.abs(talented[id] - v) > 1e-6 then notRestored = notRestored + 1 end
 end
 if notRestored > 0 then emit(("FAIL %d spells differ after clearing the target auras"):format(notRestored)) end
+
+---The numbers of every spell (crit, hit, effective cost, each effect's average with crits and after mitigation),
+---one string per spell, to tell whether anything changed.
+local function fingerprint()
+    local fp = {}
+    for _, id in ipairs(spellIds) do
+        local status, cs = checkSpell(id)
+        if status == "ok" then
+            local parts = { cs.critChance or 0, cs.hitChance or 0, cs.effectiveCost or 0 }
+            for _, e in ipairs(cs.effects) do
+                parts[#parts + 1] = e.avgCombined or 0
+                parts[#parts + 1] = e.avgAfterMitigation or 0
+            end
+            for i, v in ipairs(parts) do parts[i] = ("%.6f"):format(v) end
+            fp[id] = table.concat(parts, ",")
+        end
+    end
+    return fp
+end
+
+-- Each target aura offered on its own (with every talent learned): it changes some number of some spell of the
+-- class, or it has no use in the list. Other classes' debuffs are offered to every class (README): Judgement of
+-- the Crusader's Holy spell power changes no spell of a druid, mage, shaman or warlock.
+do
+    local OFFERED_WITHOUT_USE = { [20303] = { DRUID = true, MAGE = true, SHAMAN = true, WARLOCK = true } }
+    local plain = fingerprint()
+    local useless, checked = {}, 0
+    for _, group in pairs(settingsArgs) do
+        if type(group) == "table" and group.type == "group" then
+            for key, option in pairs(group.args) do
+                local exempt = OFFERED_WITHOUT_USE[tonumber(key:match("^aura(%d+)$"))]
+                if option.set and not (exempt and exempt[__CLASS]) then
+                    if option.type == "range" then option.set(nil, option.max) else option.set(nil, true) end
+                    settle()
+                    local changedSpells = 0
+                    for id, v in pairs(fingerprint()) do
+                        if plain[id] ~= v then changedSpells = changedSpells + 1 end
+                    end
+                    checked = checked + 1
+                    if changedSpells == 0 then useless[#useless + 1] = tostring(option.name) end
+                    settingsArgs.clearAll.func()
+                    settle()
+                end
+            end
+        end
+    end
+    table.sort(useless)
+    emit(("target auras one at a time: %d checked, %d change no spell of the class"):format(checked, #useless))
+    if #useless > 0 then emit("FAIL target auras that change no spell of the class on their own: " .. table.concat(useless, ", ")) end
+end
 
 -- A target aura whose spell the client doesn't know (removed by a patch or hotfix): neither offered nor applied
 do
