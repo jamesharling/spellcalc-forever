@@ -297,6 +297,25 @@ local function runAll(phase)
     return snapshot
 end
 
+---The numbers of every spell (crit, hit, effective cost, each effect's average with crits and after mitigation),
+---one string per spell, to tell whether anything changed.
+local function fingerprint()
+    local fp = {}
+    for _, id in ipairs(spellIds) do
+        local status, cs = checkSpell(id)
+        if status == "ok" then
+            local parts = { cs.critChance or 0, cs.hitChance or 0, cs.effectiveCost or 0 }
+            for _, e in ipairs(cs.effects) do
+                parts[#parts + 1] = e.avgCombined or 0
+                parts[#parts + 1] = e.avgAfterMitigation or 0
+            end
+            for i, v in ipairs(parts) do parts[i] = ("%.6f"):format(v) end
+            fp[id] = table.concat(parts, ",")
+        end
+    end
+    return fp
+end
+
 -- Highest-level ranks of a few signature spells per class, for a readable sample.
 local SAMPLES = {
     MAGE = { "Fireball", "Frostbolt", "Arcane Missiles" },
@@ -3004,6 +3023,57 @@ do
     if #free > 0 then emit("FAIL talents cover the whole mana cost or give negative per mana values: " .. table.concat(free, ", ", 1, math.min(#free, 6))) end
 end
 
+-- Each talent on its own at its highest rank: it changes some number of some spell, or its effect doesn't reach
+-- the calculation. Except the talents below, which need a state the class checks set up themselves, or change
+-- nothing the addon shows.
+do
+    local NEEDS_STATE = {
+        DRUID = { [16940] = "Brutal Impact: stun duration" },
+        MAGE = { [11210] = "Arcane Subtlety: a target with resistances", [11124] = "Fire Power: your Fire effects on the target",
+            [11170] = "Shatter: a frozen target" },
+        PALADIN = { [20111] = "Two-Handed Weapon Specialization: a two-hander" },
+        PRIEST = { [1310076] = "Early Demise: a target at or below 20% health", [14747] = "Improved Inner Fire: Inner Fire's charges",
+            [1309969] = "Power in Light: your Holy Fire or Shadow Word: Pain on the target", [425280] = "Renewed Hope: Weakened Soul on the target" },
+        WARLOCK = { [440870] = "Decimation: a target below 35% health", [1293695] = "Demonic Brand: charges",
+            [17793] = "Improved Shadow Bolt: Shadow Vulnerability on the target", [23785] = "Master Demonologist: a demon",
+            [427712] = "Pandemic: periodic damage never crits (README)", [426316] = "Shadow and Flame: after Conflagrate",
+            [437032] = "Soul Harvest: a target below 35% health", [17804] = "Soul Siphon: your afflictions on the target" },
+    }
+    local allTree = {}
+    for i, t in ipairs(__TALENT_TREE) do allTree[i] = t end
+    local function learn(tree)
+        for i = #__TALENT_TREE, 1, -1 do __TALENT_TREE[i] = nil end
+        for k in pairs(__TALENT_RANKS) do __TALENT_RANKS[k] = nil end
+        for i, t in ipairs(tree) do
+            __TALENT_TREE[i] = t
+            __TALENT_RANKS[t.spellId] = t.maxRanks
+        end
+        __FireEvent("TRAIT_CONFIG_UPDATED", 4001)
+        settle()
+    end
+    local before = fingerprint()
+    learn({})
+    local plain = fingerprint()
+    local useless = {}
+    for _, t in ipairs(allTree) do
+        learn({ t })
+        local changedSpells = 0
+        for id, v in pairs(fingerprint()) do
+            if plain[id] ~= v then changedSpells = changedSpells + 1 end
+        end
+        if changedSpells == 0 and not (NEEDS_STATE[__CLASS] or {})[t.spellId] then
+            useless[#useless + 1] = ("%s %d"):format(name(t.spellId), t.spellId)
+        end
+    end
+    learn(allTree)
+    local differ = 0
+    for id, v in pairs(fingerprint()) do if before[id] ~= v then differ = differ + 1 end end
+    table.sort(useless)
+    emit(("talents one at a time: %d checked, %d change no spell without a state"):format(#allTree, #useless))
+    if #useless > 0 then emit("FAIL talents whose effect changes no spell: " .. table.concat(useless, ", ")) end
+    if differ > 0 then emit(("FAIL %d spells differ after learning the talents one at a time and all again"):format(differ)) end
+end
+
 local talentSamples = {}
 for _, id in ipairs(sampleIds) do talentSamples[id] = sampleLine(id) end
 
@@ -3080,25 +3150,6 @@ for id, v in pairs(cleared) do
     if talented[id] and math.abs(talented[id] - v) > 1e-6 then notRestored = notRestored + 1 end
 end
 if notRestored > 0 then emit(("FAIL %d spells differ after clearing the target auras"):format(notRestored)) end
-
----The numbers of every spell (crit, hit, effective cost, each effect's average with crits and after mitigation),
----one string per spell, to tell whether anything changed.
-local function fingerprint()
-    local fp = {}
-    for _, id in ipairs(spellIds) do
-        local status, cs = checkSpell(id)
-        if status == "ok" then
-            local parts = { cs.critChance or 0, cs.hitChance or 0, cs.effectiveCost or 0 }
-            for _, e in ipairs(cs.effects) do
-                parts[#parts + 1] = e.avgCombined or 0
-                parts[#parts + 1] = e.avgAfterMitigation or 0
-            end
-            for i, v in ipairs(parts) do parts[i] = ("%.6f"):format(v) end
-            fp[id] = table.concat(parts, ",")
-        end
-    end
-    return fp
-end
 
 -- Each target aura offered on its own (with every talent learned): it changes some number of some spell of the
 -- class, or it has no use in the list. Other classes' debuffs are offered to every class (README): Judgement of
