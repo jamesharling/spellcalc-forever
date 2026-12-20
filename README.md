@@ -81,7 +81,8 @@ from upstream SpellCalc in more than the TOC:
   it without spell power and talents until the restriction lifted: Renew rank 9 showed its base value, 670.)
   `/sc secrets` prints what the game hides at the moment.
   Target identity that comes back secret (inside instances, and in combat) is treated as unknown: no class or
-  creature type, and the default level difference instead of the target's level.
+  creature type, and the default level difference instead of the target's level. A target that came back
+  secret in combat is read again when combat ends.
 - **Low ranks get less from spell power.** Forever's spell data carries the full coefficient on every rank
   (Classic's cut for spells learned below level 20 is gone; Renew rank 1 has 20% per tick where Classic Era's
   data had 11%), and the client cuts the bonus of a rank you have outleveled instead. The addon uses Wrath's

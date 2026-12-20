@@ -77,23 +77,35 @@ function Target:GetEffectiveResistance(school)
     return r;
 end
 
+---The target's identity came back secret in combat: read it again when combat ends (see system/combat.lua).
+local identityStale = false;
+
 --- Update currently selected target.
 -- Unit identity (name, GUID, creature type, class, level) can be a secret value inside instances and in
 -- combat; such values are treated as unknown rather than compared or used as table keys.
-function Target:Update()
-    local Unsecret = _addon.api.Unsecret;
+---@param playerLevel integer|nil The player's new level on PLAYER_LEVEL_UP, which UnitLevel may not report yet.
+function Target:Update(playerLevel)
+    local Unsecret, IsSecret = _addon.api.Unsecret, _addon.api.IsSecret;
     local rawName = UnitName("target");
-    local pLevel = UnitLevel("player");
+    local pLevel = playerLevel or UnitLevel("player");
     local _, class = UnitClass("target");
     -- Second return: the CreatureType ID (1 Beast ... 7 Humanoid ... 11 Totem), so no localized names.
     local _, creatureTypeId = UnitCreatureType("target");
     local level = UnitLevel("target");
     local tLevel = Unsecret(level);
+    local isPlayer = UnitIsPlayer("target");
 
     self.class = Unsecret(class);
     self.isSelf = Unsecret(UnitIsUnit("player", "target"), false) == true;
-    self.isPlayer = Unsecret(UnitIsPlayer("target"), false) == true;
+    self.isPlayer = Unsecret(isPlayer, false) == true;
     self.exists = rawName ~= nil;
+
+    -- Out of combat a target stays secret (inside instances): retrying it then would never end.
+    identityStale = self.exists and InCombatLockdown() == true
+        and (IsSecret(level) or IsSecret(class) or IsSecret(creatureTypeId) or IsSecret(isPlayer));
+    if identityStale then
+        _addon.combat.MarkStale();
+    end
 
     -- An unknown (secret) level gets the default level difference, not the skull level (-1).
     if not self.exists or not SpellCalc_settings.useCurrentTarget or tLevel == nil then
@@ -137,4 +149,12 @@ _addon.Target = Target;
 
 _addon.events.Register("PLAYER_ENTERING_WORLD", function() Target:Update() end);
 _addon.events.Register("PLAYER_TARGET_CHANGED", function () Target:Update() end);
+-- The level difference and the default target level follow the player's level. The event's level, because
+-- UnitLevel("player") can still report the old one while it fires.
+_addon.events.Register("PLAYER_LEVEL_UP", function (level) Target:Update(level) end);
+_addon.combat.OnResync(function()
+    if identityStale then
+        Target:Update();
+    end
+end);
 

@@ -516,6 +516,8 @@ end
 
 --- Update weapon attack skill
 local function UpdateWeaponAttack()
+    -- A druid's form decides the skill line (GetEquippedWeaponSkillLine) and can't be compared while secret.
+    if AnySecret(GetShapeshiftForm()) then return end
     local mh, mhMod = GetWeaponSkill(SLOT_MAINHAND);
     local oh, ohMod = GetWeaponSkill(SLOT_OFFHAND);
     local r, rMod = GetWeaponSkill(SLOT_RANGED);

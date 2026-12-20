@@ -566,17 +566,31 @@ local function StanceAuraUpdate(apply, name, effectBase, value, auraId, personal
     end
 end
 
-_addon.events.Register("UPDATE_SHAPESHIFT_FORM", function ()
+---Read the current stance. A secret form (combat restrictions, see system/combat.lua) keeps the last one
+---until it can be read again.
+local function UpdateStance()
+    local IsSecret = _addon.api.IsSecret;
     local index = GetShapeshiftForm();
+    if IsSecret(index) then
+        _addon.combat.MarkStale();
+        return;
+    end
     if index > 0 then
         local stanceSpells = _addon.CONST.STANCE_SPELLS;
         local _, _, _, spellId = GetShapeshiftFormInfo(index);
+        if IsSecret(spellId) then
+            _addon.combat.MarkStale();
+            return;
+        end
         currentStance = stanceSpells[spellId] and stanceSpells[spellId] or 0;
     else
         currentStance = 0;
     end
     UpdateStanceRestrictedAuras();
-end);
+end
+
+_addon.events.Register("UPDATE_SHAPESHIFT_FORM", UpdateStance);
+_addon.combat.OnResync(UpdateStance);
 
 ---------------------------------------------------------------
 -- Aura application/removal

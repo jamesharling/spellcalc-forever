@@ -2527,7 +2527,61 @@ local defaultLevel = UnitLevel("player") + SpellCalc_settings.defaultTargetLvlOf
 if A.Target.level ~= defaultLevel or A.Target.creatureType ~= nil or A.Target.class ~= nil then
     emit("FAIL secret target not treated as unknown: " .. targetState())
 end
-selectTarget(nil)
+
+-- The same target selected in combat, where its identity is secret: once combat ends with it still selected
+-- and readable, it is read again.
+do
+    local inCombat = InCombatLockdown
+    InCombatLockdown = function() return true end
+    selectTarget(dummy)
+    local during = targetState()
+    dummy.secret = false
+    InCombatLockdown = inCombat
+    __FireEvent("PLAYER_REGEN_ENABLED")
+    settle()
+    emit(("secret target selected in combat: %s; after combat %s"):format(during, targetState()))
+    if A.Target.level ~= 62 or A.Target.levelDiff ~= 2 or A.Target.creatureType ~= 6 or A.Target.class ~= "WARRIOR" then
+        emit("FAIL a target selected in combat while secret is not read again after combat: " .. targetState())
+    end
+end
+
+-- A level-up moves the level difference to the target and the default target level, with the event's level:
+-- UnitLevel("player") can still report the old one while the event fires (here it stays 59).
+do
+    __PLAYER_LEVEL = 59
+    __FireEvent("PLAYER_LEVEL_UP", 59)
+    selectTarget(dummy)
+    __FireEvent("PLAYER_LEVEL_UP", 60)
+    settle()
+    local withTarget = targetState()
+    local targetOk = A.Target.level == 62 and A.Target.levelDiff == 2
+    selectTarget(nil)
+    __FireEvent("PLAYER_LEVEL_UP", 60)
+    settle()
+    local noTarget = targetState()
+    local offset = SpellCalc_settings.defaultTargetLvlOffset
+    local noTargetOk = A.Target.level == 60 + offset and A.Target.levelDiff == offset
+    __PLAYER_LEVEL = 60
+    emit(("level-up from 59 to 60: level 62 target %s; no target %s"):format(withTarget, noTarget))
+    if not targetOk then emit("FAIL the level difference to the target doesn't follow a level-up: " .. withTarget) end
+    if not noTargetOk then emit("FAIL the default target level doesn't follow a level-up: " .. noTarget) end
+    if A.Target.level ~= 60 + offset then emit("FAIL the default target level isn't back at 60 after the level checks") end
+end
+
+-- A secret shapeshift form (combat restrictions): no error, and the stance is read again after combat.
+do
+    local form = GetShapeshiftForm
+    local errorsBefore = #__ERRORS
+    GetShapeshiftForm = function() return __Secret(0) end
+    __FireEvent("UPDATE_SHAPESHIFT_FORM")
+    settle()
+    local newErrors = #__ERRORS - errorsBefore
+    GetShapeshiftForm = form
+    __FireEvent("PLAYER_REGEN_ENABLED")
+    settle()
+    emit(("secret shapeshift form: %d Lua errors"):format(newErrors))
+    if newErrors > 0 then emit("FAIL a secret shapeshift form raises an error: " .. (tostring(__ERRORS[errorsBefore + 1]):gsub("\n.*", ""))) end
+end
 
 -- A Mythic+ run: an addon restriction outside combat. Auras and stats turn secret and the aura API raises
 -- an error. The addon must keep its last snapshot, then resync when the restriction lifts, without
