@@ -38,13 +38,14 @@ local function FillBaseValues(calcedSpell, calcedEffect, spellId, spellInfo, spe
 
     local baseLow = effectData.valueBase + flat + LevelBonus(spellInfo, effectData);
 
+    -- Less spell power from the target (Dampen Magic, Wound Poison) can take a value below its base, not below 0.
     if spellInfo.useScalingFormula then
         local min, max = _addon.ApplyScalingFormula(spellInfo.useScalingFormula, baseLow, baseLow + effectData.valueRange);
-        calcedEffect.min = min * mod + add;
-        calcedEffect.max = max * mod + add;
+        calcedEffect.min = math.max(0, min * mod + add);
+        calcedEffect.max = math.max(0, max * mod + add);
     else
-        calcedEffect.min = baseLow * mod + add;
-        calcedEffect.max = (baseLow + effectData.valueRange) * mod + add;
+        calcedEffect.min = math.max(0, baseLow * mod + add);
+        calcedEffect.max = math.max(0, (baseLow + effectData.valueRange) * mod + add);
     end
 
     calcedEffect.avg = (calcedEffect.min + calcedEffect.max) * 0.5;

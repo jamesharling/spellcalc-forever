@@ -1024,6 +1024,47 @@ if __CLASS == "PRIEST" then
     end
     if #shieldCoefs > 0 then emit("FAIL Power Word: Shield ranks without 10% of healing power: " .. table.concat(shieldCoefs, ", ")) end
 
+    -- Auras on the heal target count for heals, not for absorbs: Mortal Strike halves Contingency Plan's heal, not its
+    -- absorb; Amplify Magic (+225 healing taken), Dampen Magic (-270) and Wound Poison (-165 per application) change
+    -- the healing power of Flash Heal, not of Power Word: Shield. Dampen Magic's -135 spell damage taken lowers Smite
+    -- like Amplify Magic's +113 raises it. Less healing power takes a heal below its base, never below 0.
+    local MORTAL_STRIKE, AMPLIFY, DAMPEN, WOUND_POISON, RENEW9 = 27580, 10170, 10174, 13224, 10929
+    local flashCoef, smiteCoef = A.spellInfo[FLASH].effects[1].coef, A.spellInfo[SMITE].effects[1].coef
+    local flashPlain, smitePlain = fx(FLASH), fx(SMITE)
+    assume(MORTAL_STRIKE, 1)
+    local planHealMs, planAbsorbMs = fx(PLAN, 1), fx(PLAN, 2)
+    assume(MORTAL_STRIKE, nil)
+    assume(AMPLIFY, 1)
+    local flashAmplify, shieldAmplify = fx(FLASH), fx(SHIELD)
+    assume(AMPLIFY, nil)
+    assume(DAMPEN, 1)
+    local flashDampen, smiteDampen, shieldDampen = fx(FLASH), fx(SMITE), fx(SHIELD)
+    assume(DAMPEN, nil)
+    assume(WOUND_POISON, 5)
+    local flashWound = fx(FLASH)
+    __SPELL_HEALING = 0
+    __FireEvent("PLAYER_DAMAGE_DONE_MODS", "player")
+    settle()
+    local renewWound = fx(RENEW9)
+    __SPELL_HEALING = 700
+    __FireEvent("PLAYER_DAMAGE_DONE_MODS", "player")
+    assume(WOUND_POISON, nil)
+    emit(("priest: Mortal Strike on the target: Contingency Plan heals %s and absorbs %s; Flash Heal %s, %s with Amplify Magic, %s with Dampen Magic, %s with 5 Wound Poisons; Power Word: Shield %s / %s"):format(
+        tostring(planHealMs.avg), tostring(planAbsorbMs.avg), tostring(flashPlain.avg), tostring(flashAmplify.avg), tostring(flashDampen.avg),
+        tostring(flashWound.avg), tostring(shieldAmplify.avg), tostring(shieldDampen.avg)))
+    if not near(planHealMs.avg, (planHeal.avg or 0) * 0.5) or not near(planAbsorbMs.avg, planAbsorb.avg) then
+        emit("FAIL Mortal Strike on the target doesn't halve Contingency Plan's heal only, not its absorb")
+    end
+    if not near(shieldAmplify.avg, shield.avg) or not near(shieldDampen.avg, shield.avg) then
+        emit("FAIL Amplify Magic or Dampen Magic on the target changes Power Word: Shield")
+    end
+    if not near(flashAmplify.avg, (flashPlain.avg or 0) + 225 * flashCoef) or not near(flashDampen.avg, (flashPlain.avg or 0) - 270 * flashCoef)
+        or not near(flashWound.avg, (flashPlain.avg or 0) - 825 * flashCoef) then
+        emit("FAIL Amplify Magic, Dampen Magic and Wound Poison x5 don't change Flash Heal's healing power by +225, -270 and -825")
+    end
+    if not near(smiteDampen.avg, (smitePlain.avg or 0) - 135 * smiteCoef) then emit("FAIL Dampen Magic doesn't lower Smite's spell power by 135") end
+    if renewWound.avg ~= 0 then emit("FAIL Renew rank 9 with 5 Wound Poisons and no healing power ticks for " .. tostring(renewWound.avg) .. ", expected 0") end
+
     -- Twin Disciplines 5/5: its class mask names the heal Prayer of Mending jumps with (the client's tooltip of the
     -- cast spell multiplies by it); the addon calculates the cast spell.
     local POM = 1240827

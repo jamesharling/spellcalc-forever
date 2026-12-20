@@ -679,12 +679,11 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
         calcedSpell:AddToBuffList(stats.versusModFlatSpellpower[_addon.Target.creatureType].buffs);
     end
 
-    if stats.targetModHealPower.val > 0 then
-        extraHealPower = extraHealPower + stats.targetModHealPower.val;
-        calcedSpell:AddToBuffList(stats.targetModHealPower.buffs);
-    end
+    -- Flat healing the target takes (Amplify Magic, or less with Dampen Magic and Wound Poison): heals only, not
+    -- absorbs. A negative value can take a heal below its base, not below 0 (FillBaseValues).
+    local targetHealPower = stats.targetModHealPower.val;
 
-    if stats.targetSchoolModSpellPower[spellInfo.school].val > 0 then
+    if stats.targetSchoolModSpellPower[spellInfo.school].val ~= 0 then
         extraSpellPower = extraSpellPower + stats.targetSchoolModSpellPower[spellInfo.school].val;
         calcedSpell:AddToBuffList(stats.targetSchoolModSpellPower[spellInfo.school].buffs);
     end
@@ -768,9 +767,10 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
             --------------------------
             -- Effect specific modifier
 
-            local isHeal = bit.band(calcedSpell.effects[1].effectFlags, ADDON_EFFECT_FLAGS.HEAL) > 0;
+            -- Each effect for itself: Contingency Plan's absorb is no heal, though its first effect is.
+            local isHeal = bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.HEAL) > 0;
             local isDuration = bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.DURATION) > 0;
-            local isNotHealLike = not isHeal and bit.band(calcedSpell.effects[1].effectFlags, ADDON_EFFECT_FLAGS.ABSORB) == 0;
+            local isNotHealLike = not isHeal and bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.ABSORB) == 0;
             SetBaseModifiers(isNotHealLike, isHeal, spellId, calcedSpell, isDuration, spellInfo, calcedEffect, effectData, spellName);
 
             --------------------------
@@ -779,8 +779,14 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
             calcedEffect.effectivePower = 0;
             calcedEffect.flatMod = flatMod;
 
-            -- Spell power. Power Word: Shield (forceScaleWithHeal) scales with healing power like a heal.
-            if isHeal or effectData.forceScaleWithHeal then
+            -- Spell power. Power Word: Shield (forceScaleWithHeal) scales with healing power like a heal, but
+            -- without what the target's auras add to the healing it takes.
+            if isHeal then
+                calcedEffect.spellPower = stats.spellHealing + extraHealPower + targetHealPower;
+                if targetHealPower ~= 0 then
+                    calcedSpell:AddToBuffList(stats.targetModHealPower.buffs);
+                end
+            elseif effectData.forceScaleWithHeal then
                 calcedEffect.spellPower = stats.spellHealing + extraHealPower;
             else
                 calcedEffect.spellPower = stats.spellPower[spellInfo.school] + extraSpellPower;

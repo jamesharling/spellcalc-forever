@@ -270,7 +270,8 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     the critical heal that made it. Dark Sacrifice's mana against 5 ticks plus Spirit. Penance at rank 2 and
     above against the combat log. Power Infusion cast on yourself: the hotfixed spell gives its 20% to the
     target and to the priest as separate effects, and the addon counts it once; check whether the game gives
-    44% then.
+    44% then. Contingency Plan's absorb with and without Spiritual Healing and Twin Disciplines: the addon
+    gives it neither talent's percentage, as for Power Word: Shield.
 16. Shaman: a Healing Stream Totem tick in the combat log against the addon, with and without Restorative
     Totems (the data gives 10% per rank for Healing Stream, 5% for Mana Spring). Fire Nova against the combat
     log. Whether Riptide's bonus applies to every jump of a Chain Heal cast on its target, as assumed, or only
