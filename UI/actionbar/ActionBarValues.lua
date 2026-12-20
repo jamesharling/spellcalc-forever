@@ -64,7 +64,7 @@ local function GetBasicValue(calcedSpell, critChance, valueKey)
 
     if valueKey == "allTicks" then
         if bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.DMG_SHIELD) > 0 then
-            if calcedSpell.charges > 1 then
+            if calcedSpell.charges and calcedSpell.charges > 1 then
                 return calcedEffect.avgCombined * calcedSpell.charges;
             end
             return calcedEffect.avgCombined;
@@ -89,7 +89,8 @@ local function GetBasicValue(calcedSpell, critChance, valueKey)
         return calcedSpell.castingData.timeToOom - 0.5;
     end
 
-    if valueKey == "avgCrit" and critChance == 0 then
+    -- Also for effects that can't crit (absorbs): their crit value is 0 whatever the crit chance.
+    if valueKey == "avgCrit" and (critChance == 0 or not calcedEffect.avgCrit or calcedEffect.avgCrit == 0) then
         valueKey = "avg";
     end
 
@@ -124,6 +125,9 @@ do
 
         for slot, _ in pairs(needsUpdate) do
             _addon.util.PrintDebug("Update button slot " .. slot);
+            -- Done before calculating: should the calculation raise an error, the other buttons still update
+            -- and the error isn't repeated every frame.
+            needsUpdate[slot] = nil;
             local spellId = spellsInBar[slot];
             local calcedSpell = _addon:GetCalcedSpell(spellId);
 
@@ -149,7 +153,13 @@ do
 
                 if bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.DUMMY_AURA) > 0 then
                     local spellName = GetSpellInfo(spellId);
-                    showValue = GetDummyValue(calcedEffect, spellName);
+                    local directKey = SpellCalc_settings.abDirectValue;
+                    if spellName == PRAYER_OF_MENDING and (directKey == "casts" or directKey == "castsTime") then
+                        -- Casts and time to OOM come from the spell's casting data, not from the effect.
+                        showValue = GetBasicValue(calcedSpell, calcedSpell.critChance, directKey);
+                    else
+                        showValue = GetDummyValue(calcedEffect, spellName);
+                    end
                 elseif calcedSpell.dualWield then
                     local key = SpellCalc_settings.abDirectValue;
                     if key == "avgCrit" then
@@ -178,7 +188,6 @@ do
                 buttonText.SetButtonText(slot, "");
             end
 
-            needsUpdate[slot] = nil;
             return;
         end
     end

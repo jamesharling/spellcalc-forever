@@ -2439,6 +2439,110 @@ do
     end
 end
 
+-- Every choice of Settings > Actionbar > Shown values, on up to two spells of each kind (damage shields like
+-- Thorns, absorbs, Prayer of Mending, periodic, mana, direct): a value on every button, no placeholder text
+-- (DMY!, ERR!), no Lua error; "Avg. crit" shows an absorb's normal value, it can't crit. Then a spell whose
+-- calculation fails: one error, and the other buttons still update.
+do
+    local abv = A.ActionBarValues
+    local F = A.CONST.ADDON_EFFECT_FLAGS
+    local registry = LibStub("AceConfigRegistry-3.0")
+    local okOptions, options = pcall(registry.GetOptionsTable, registry, ADDON, "dialog", "AceConfigDialog-3.0")
+    local valueArgs = okOptions and options.args.actionbarGroup.args.valueSettings.args
+    local function kindOf(cs)
+        local e = cs.effects[1]
+        local flags = e.effectFlags
+        if bit.band(flags, F.TRIGGERED_SPELL) > 0 and not cs.dualWield and e.spellData then flags = e.spellData.effects[1].effectFlags end
+        for _, kind in ipairs({ "DUMMY_AURA", "DMG_SHIELD", "ABSORB", "MANA_RESTORE", "DURATION" }) do
+            if bit.band(flags, F[kind]) > 0 then return kind end
+        end
+        return "DIRECT"
+    end
+    local picked, pickedKind, perKind, saved = {}, {}, {}, {}
+    local candidates = { 401859, 8914, 13033, 10193 } -- Prayer of Mending, Thorns, Ice Barrier, Mana Shield
+    for _, id in ipairs(spellIds) do candidates[#candidates + 1] = id end
+    for _, id in ipairs(candidates) do
+        if #picked == 12 then break end
+        local status, cs = "nil", nil
+        if A.spellInfo[id] and id ~= 6603 then status, cs = checkSpell(id) end
+        if status == "ok" and not pickedKind[id] then
+            local kind = kindOf(cs)
+            if (perKind[kind] or 0) < 2 then
+                perKind[kind] = (perKind[kind] or 0) + 1
+                pickedKind[id] = kind
+                picked[#picked + 1] = id
+            end
+        end
+    end
+    for slot = 1, 12 do saved[slot] = __ACTION_SLOTS[slot]; __ACTION_SLOTS[slot] = picked[slot] end
+    __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
+    __TickOnUpdate(30, 0.1)
+
+    local bad, combinations = {}, 0
+    local errorsBefore = #__ERRORS
+    if not valueArgs then
+        emit("FAIL shown values: no options table: " .. tostring(options))
+    else
+        for _, key in ipairs({ "abDirectValue", "abDurationValue", "abDmgShieldValue", "abManaRestoreValue" }) do
+            local original, choices = SpellCalc_settings[key], {}
+            for value in pairs(valueArgs[key].values) do choices[#choices + 1] = value end
+            table.sort(choices)
+            for _, value in ipairs(choices) do
+                combinations = combinations + 1
+                SpellCalc_settings[key] = value
+                A:TriggerUpdate()
+                settle()
+                __TickOnUpdate(30, 0.1)
+                for slot, id in ipairs(picked) do
+                    local text = abv:GetSlotText(slot)
+                    if not text or text == "" or text == "DMY!" or text == "ERR!"
+                        or (key == "abDirectValue" and value == "avgCrit" and pickedKind[id] == "ABSORB" and text == "0") then
+                        if #bad < 6 then bad[#bad + 1] = ("%s=%s: %s %q"):format(key, value, name(id), tostring(text)) end
+                    end
+                end
+            end
+            SpellCalc_settings[key] = original
+        end
+    end
+    local newErrors = #__ERRORS - errorsBefore
+    local kinds = {}
+    for kind, n in pairs(perKind) do kinds[#kinds + 1] = kind .. " " .. n end
+    table.sort(kinds)
+    emit(("shown values: %d choices on %d spells (%s), %d wrong, %d Lua errors"):format(combinations, #picked, table.concat(kinds, ", "), #bad, newErrors))
+    if #bad > 0 then emit("FAIL shown values: a button shows no value or a placeholder: " .. table.concat(bad, "; ")) end
+    if newErrors > 0 then emit("FAIL shown values raise a Lua error: " .. (tostring(__ERRORS[errorsBefore + 1]):gsub("\n.*", ""))) end
+
+    -- A calculation that raises an error on one button
+    A:TriggerUpdate()
+    settle()
+    __TickOnUpdate(30, 0.1)
+    local failing, getCalced = picked[1], A.GetCalcedSpell
+    A.GetCalcedSpell = function(self, id, ...)
+        if id == failing then error("planted calculation error") end
+        return getCalced(self, id, ...)
+    end
+    abv:Clear()
+    errorsBefore = #__ERRORS
+    A:TriggerUpdate()
+    settle()
+    __TickOnUpdate(30, 0.1)
+    local plantedErrors, refilled = #__ERRORS - errorsBefore, 0
+    for slot = 2, #picked do
+        local text = abv:GetSlotText(slot)
+        if text and text ~= "" then refilled = refilled + 1 end
+    end
+    A.GetCalcedSpell = getCalced
+    for i = errorsBefore + 1, #__ERRORS do __ERRORS[i] = nil end
+    emit(("bar update with a failing calculation: %d errors, %d of %d other buttons updated"):format(plantedErrors, refilled, #picked - 1))
+    if plantedErrors ~= 1 or refilled ~= #picked - 1 then emit("FAIL one failing calculation repeats its error or stops the other buttons from updating") end
+
+    for slot = 1, 12 do __ACTION_SLOTS[slot] = saved[slot] end
+    A:TriggerUpdate()
+    settle()
+    __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
+    __TickOnUpdate(30, 0.1)
+end
+
 local baseSamples = {}
 for _, id in ipairs(sampleIds) do baseSamples[id] = sampleLine(id) end
 
