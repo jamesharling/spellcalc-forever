@@ -391,6 +391,7 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
     local hasteMult;
     do
         local _, _, _, cast2000msBase = GetSpellInfo(31);
+        cast2000msBase = Unsecret(cast2000msBase);
         hasteMult = cast2000msBase and cast2000msBase / 2000 or 1;
     end
 
@@ -661,8 +662,18 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
             ---@type SpellPowerEntry
             local entry = costs[1];
             -- Resource values can be secret in combat on Forever; a secret cost would break the arithmetic below.
-            spellCost = Unsecret(entry.cost, 0);
-            calcedSpell.costType = Unsecret(entry.type, 0);
+            -- The spell keeps the cost last read then, or the first time gets its rank's mana cost from the data
+            -- (not a feral ability's: the data doesn't tell energy from rage).
+            local cost, costType = Unsecret(entry.cost), Unsecret(entry.type);
+            if cost == nil or costType == nil then
+                if calcedSpell.updated > 0 then
+                    cost, costType = calcedSpell.baseCost, calcedSpell.costType;
+                elseif spellInfo.school ~= SCHOOL.PHYSICAL then
+                    cost, costType = spellInfo.baseCost or stats.baseMana * (spellInfo.baseCostPct or 0) / 100, Enum.PowerType.Mana;
+                end
+            end
+            spellCost = cost or 0;
+            calcedSpell.costType = costType or 0;
         end
 
         calcedSpell.baseCost = spellCost;

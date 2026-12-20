@@ -2376,6 +2376,57 @@ do
     __FireEvent("SPELL_POWER_CHANGED")
     settle()
 end
+
+-- Spell costs and cast times that come back secret (resource values may be hidden in combat): a spell keeps the
+-- cost it was last calculated with, one calculated for the first time gets its rank's mana cost from the data, and
+-- a secret cast time raises no error.
+do
+    local probe
+    for _, id in ipairs(sampleIds) do
+        local info = A.spellInfo[id]
+        if not probe and info.baseCost and info.school ~= A.CONST.SCHOOL.PHYSICAL then probe = id end
+    end
+    local function costs(id)
+        local status, cs = checkSpell(id)
+        if status ~= "ok" then return { status = status .. ": " .. (tostring(cs):gsub("\n.*", "")) } end
+        return { status = status, baseCost = cs.baseCost, cost = cs.effectiveCost, casts = cs.castingData.castsToOom, costType = cs.costType }
+    end
+    local getCost, getInfo = C_Spell.GetSpellPowerCost, C_Spell.GetSpellInfo
+    local before = costs(probe)
+    C_Spell.GetSpellPowerCost = function(...)
+        local list = getCost(...)
+        for _, entry in ipairs(list or {}) do entry.cost, entry.type = __Secret(entry.cost), __Secret(entry.type) end
+        return list
+    end
+    A:TriggerUpdate()
+    settle()
+    local secretCost = costs(probe)
+    local FRESH = 99999903 -- a copy of the probe's data, calculated for the first time
+    A.spellInfo[FRESH] = A.spellInfo[probe]
+    local fresh = costs(FRESH)
+    A.spellInfo[FRESH] = nil
+    C_Spell.GetSpellPowerCost = getCost
+    C_Spell.GetSpellInfo = function(...)
+        local info = getInfo(...)
+        if info then info.castTime = __Secret(info.castTime) end
+        return info
+    end
+    A:TriggerUpdate()
+    settle()
+    local secretCast = costs(probe)
+    C_Spell.GetSpellInfo = getInfo
+    A:TriggerUpdate()
+    settle()
+    emit(("secret spell costs: %s costs %s (%s casts), %s while its cost is secret, %s calculated for the first time; %s with a secret cast time"):format(
+        name(probe), tostring(before.cost), tostring(before.casts), tostring(secretCost.cost), tostring(fresh.baseCost), secretCast.status))
+    if not before.cost or before.cost <= 0 or secretCost.cost ~= before.cost or secretCost.casts ~= before.casts then
+        emit("FAIL a spell doesn't keep its last cost while the cost is secret: " .. tostring(secretCost.cost or secretCost.status))
+    end
+    if fresh.baseCost ~= A.spellInfo[probe].baseCost or fresh.costType ~= Enum.PowerType.Mana then
+        emit("FAIL a spell calculated while its cost is secret doesn't get its rank's mana cost from the data: " .. tostring(fresh.baseCost or fresh.status))
+    end
+    if secretCast.status ~= "ok" then emit("FAIL a secret cast time breaks the calculation: " .. secretCast.status) end
+end
 __AURAS.player = auraList
 
 return table.concat(out, "\n")
