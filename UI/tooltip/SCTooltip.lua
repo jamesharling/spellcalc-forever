@@ -356,15 +356,26 @@ local function TooltipHandlerUnsafe(toolTipFrame, spellID)
     end
 
     if SpellCalc_settings.ttShowBuffs then
-        toolTipFrame:AddLine(L["Considered buffs:"], 0.5, 1, 0.5);
-        if #calcedSpell.buffs > 0 then
-            toolTipFrame:AddLine(TTC_DEFAULT .. table.concat(calcedSpell.buffs, ", "));
+        -- The spell's buffs and those of the spells its effects trigger, each once; nothing when there are none.
+        local buffs, listed = {}, {};
+        local function AddBuffs(list)
+            for _, buffName in ipairs(list) do
+                if not listed[buffName] then
+                    listed[buffName] = true;
+                    buffs[#buffs + 1] = buffName;
+                end
+            end
         end
-        if calcedSpell.effects[1].spellData and #calcedSpell.effects[1].spellData.buffs then
-            toolTipFrame:AddLine(TTC_DEFAULT .. table.concat(calcedSpell.effects[1].spellData.buffs, ", "));
+        AddBuffs(calcedSpell.buffs);
+        for i = 1, 2 do
+            local calcedEffect = calcedSpell.effects[i];
+            if calcedEffect and calcedEffect.spellData then
+                AddBuffs(calcedEffect.spellData.buffs);
+            end
         end
-        if calcedSpell.effects[2] and calcedSpell.effects[2].spellData and #calcedSpell.effects[2].spellData.buffs then
-            toolTipFrame:AddLine(TTC_DEFAULT .. table.concat(calcedSpell.effects[2].spellData.buffs, ", "));
+        if #buffs > 0 then
+            toolTipFrame:AddLine(L["Considered buffs:"], 0.5, 1, 0.5);
+            toolTipFrame:AddLine(TTC_DEFAULT .. table.concat(buffs, ", "));
         end
     end
 end

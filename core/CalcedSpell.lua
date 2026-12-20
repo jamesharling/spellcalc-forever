@@ -86,6 +86,7 @@ local AuraStackData = {
 ---@field critExtraAvg number|nil If effect has added extra value on crit then this is the avg. done extra.
 ---@field hitExtra HitExtraData|nil If effect has added extra value on hit this holds the data.
 ---@field consumed ConsumedEffectData[]|nil The value for each effect this one can consume (Swiftmend); min and max span them.
+---@field ignoresArmor true|nil A bleed: its mitigation leaves out armor.
 ---@field avgCombined number Average combined value.
 ---@field avgAfterMitigation number Combined average done after all mitigation sources.
 ---@field perSec number Done per second. DPSC for non-channel duration spells.

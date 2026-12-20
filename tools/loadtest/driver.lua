@@ -581,6 +581,20 @@ if __CLASS == "DRUID" then
     local lines = table.concat(GameTooltip.__lines, " / ")
     if not lines:find(__SPELL_NAMES[25299], 1, true) or not lines:find(__SPELL_NAMES[9858], 1, true) then emit("FAIL Swiftmend's tooltip doesn't name Rejuvenation and Regrowth") end
 
+    -- Bleeds ignore armor, so their tooltips have no armor line: Rip, Pounce and Pounce Bleed. Claw and Rake's
+    -- direct hit keep it.
+    do
+        local withArmor = {}
+        for _, id in ipairs({ 1079, 9005, 9007, 1082, 1822 }) do
+            tooltipFor(id)
+            withArmor[id] = table.concat(GameTooltip.__lines, " / "):find("Avg. resisted", 1, true) ~= nil
+        end
+        emit(("druid armor lines: Rip %s, Pounce %s, Pounce Bleed %s, Claw %s, Rake %s"):format(tostring(withArmor[1079]),
+            tostring(withArmor[9005]), tostring(withArmor[9007]), tostring(withArmor[1082]), tostring(withArmor[1822])))
+        if withArmor[1079] or withArmor[9005] or withArmor[9007] then emit("FAIL a bleed's tooltip shows an armor reduction its numbers don't apply") end
+        if not withArmor[1082] or not withArmor[1822] then emit("FAIL Claw or Rake has no armor line") end
+    end
+
     -- The target's healing taken counts once: Mortal Strike halves the periodic heals and Swiftmend alike; Amplify
     -- Magic's healing taken adds nothing to Swiftmend, which has no healing power coefficient of its own.
     local function assume(spellId, stacks)
@@ -1712,6 +1726,51 @@ if __CLASS == "SHAMAN" then
         if not near(during, 1.6) or not near(after, before) then emit("FAIL Lightning Bolt's cast time doesn't follow the Lightning Mastery buff") end
     end
 
+    -- Dual wield with a lower off-hand weapon skill (a mace at 300, an axe at 285): Attack's Offhand part shows
+    -- the off-hand's own hit chance.
+    do
+        local itemInstant, skillInfo, unitDamage = C_Item.GetItemInfoInstant, C_SkillInfo.GetSkillLineInfoByID, UnitDamage
+        local function dualWield(on)
+            if on then
+                __WEAPONS[90003] = { subclass = Enum.ItemWeaponSubclass.Mace1H, low = 50, high = 90, speed = 2.6 }
+                __WEAPONS[90004] = { subclass = Enum.ItemWeaponSubclass.Axe1H, low = 40, high = 70, speed = 2.0 }
+                C_Item.GetItemInfoInstant = function(id)
+                    local weapon = __WEAPONS[id]
+                    if weapon then return id, nil, nil, nil, nil, Enum.ItemClass.Weapon, weapon.subclass end
+                end
+                C_SkillInfo.GetSkillLineInfoByID = function(id)
+                    local info = skillInfo(id)
+                    if id == 44 then info.rank = 285 end -- one-handed axes
+                    return info
+                end
+                UnitDamage = function() return 100, 150, 50, 80, 0, 0, 1 end
+            else
+                C_Item.GetItemInfoInstant, C_SkillInfo.GetSkillLineInfoByID, UnitDamage = itemInstant, skillInfo, unitDamage
+            end
+            __INVENTORY[16], __INVENTORY[17] = on and 90003 or nil, on and 90004 or nil
+            __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+            __FireEvent("UNIT_DAMAGE", "player")
+            settle()
+        end
+        dualWield(true)
+        local status, cs = checkSpell(6603)
+        local ohd = status == "ok" and cs.effects[1].offhandAttack or nil
+        local mhHit, ohHit = status == "ok" and cs.hitChance or nil, ohd and ohd.hitChance or nil
+        tooltipFor(6603)
+        local offhandHit
+        local afterOffhand = false
+        for _, l in ipairs(GameTooltip.__lines) do
+            local plain = l:gsub("|c%x%x%x%x%x%x%x%x", "")
+            if plain:find("^Offhand:") then afterOffhand = true end
+            if afterOffhand and not offhandHit then offhandHit = plain:match("^Hit chance: (.*)") end
+        end
+        dualWield(false)
+        local expected = ohd and A.SCTooltip:FormatNoTrailing0("%.2f%%", ohd.hitChance) .. A.SCTooltip:FormatNoTrailing0(" (%.2f%% + %.2f%%)", ohd.hitChanceBase, ohd.hitChanceBonus)
+        emit(("shaman: dual wield hit chance %s main hand, %s off hand; the tooltip's Offhand part says %s"):format(tostring(mhHit), tostring(ohHit), tostring(offhandHit)))
+        if not mhHit or not ohHit or mhHit == ohHit then emit("FAIL dual wield with a lower off-hand skill doesn't lower the off-hand's hit chance")
+        elseif offhandHit ~= expected then emit(("FAIL the Offhand part of Attack shows %s, not the off-hand's hit chance %s"):format(tostring(offhandHit), tostring(expected))) end
+    end
+
     local differ, examples = 0, {}
     for id, v in pairs(runAll("shaman checked")) do
         if base[id] and math.abs(base[id] - v) > 1e-6 then
@@ -2581,6 +2640,90 @@ do
     __TickOnUpdate(30, 0.1)
 end
 
+-- Every tooltip of the class, its lines without colour codes; and the number of line halves (a double line has
+-- two) matching a pattern, with an example.
+local function allTooltips()
+    local result = {}
+    for _, id in ipairs(spellIds) do
+        if tooltipFor(id) then
+            local copy = {}
+            for i, l in ipairs(GameTooltip.__lines) do copy[i] = (l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+            result[id] = copy
+        end
+    end
+    return result
+end
+local function countLines(tips, pattern)
+    local n, example = 0, nil
+    for id, lines in pairs(tips) do
+        for _, l in ipairs(lines) do
+            for part in (l .. " || "):gmatch("(.-) || ") do
+                if part:find(pattern) then
+                    n = n + 1
+                    example = example or (name(id) .. ": " .. l)
+                end
+            end
+        end
+    end
+    return n, example
+end
+
+-- Tooltip settings: a line shows only with the toggle that names it. With every toggle off only the effect titles
+-- are left: no Total or On Hit (Hit value), On Crit (Critical), Dodge, Parry, Glancing or Block (Hit chance). The
+-- combined block's "DOOM (spam)" follows Done until oom, not Per mana, and no per mana value is negative. Line
+-- labels are words, not locale keys ("HEAL").
+do
+    local TOGGLES = { "ttHit", "ttCrit", "ttAverages", "ttPower", "ttHitChance", "ttHitDetail", "ttResist", "ttPerSecond",
+        "ttEffCost", "ttPerMana", "ttToOom", "ttCombined", "ttShowBuffs" }
+    local saved = {}
+    for _, key in ipairs(TOGGLES) do saved[key] = SpellCalc_settings[key] end
+    local ACRONYMS = { DPS = true, HPS = true, DPSC = true, HPSC = true, DPM = true, HPM = true, DPMC = true, HPMC = true,
+        DOOM = true, HOOM = true, DPR = true, DPE = true }
+    local GATED = { "^Total:", "^On Hit:", "^On Crit:", "^Extra DoT:", "^Dodge:", "^Parry:", "^Glancing:", "^Block:", "^Hit chance:" }
+
+    local defaults = allTooltips()
+    local totals, dodges = countLines(defaults, "^Total:"), countLines(defaults, "^Dodge:")
+    local keys = {}
+    for _, lines in pairs(defaults) do
+        for _, l in ipairs(lines) do
+            for part in (l .. " || "):gmatch("(.-) || ") do
+                local label = part:match("^([%u_]+): ")
+                if label and not ACRONYMS[label] and #keys < 3 then keys[#keys + 1] = l end
+            end
+        end
+    end
+
+    for _, key in ipairs(TOGGLES) do SpellCalc_settings[key] = false end
+    local off = allTooltips()
+    local left, leftExample = 0, nil
+    for _, pattern in ipairs(GATED) do
+        local n, example = countLines(off, pattern)
+        left = left + n
+        leftExample = leftExample or example
+    end
+
+    for _, key in ipairs(TOGGLES) do SpellCalc_settings[key] = saved[key] end
+    SpellCalc_settings.ttCombined = true
+    local function spamOom() return countLines(allTooltips(), "^[DH]OOM %(spam%):") end
+    local withBoth = spamOom()
+    SpellCalc_settings.ttToOom = false
+    local withoutToOom, example = spamOom()
+    SpellCalc_settings.ttToOom, SpellCalc_settings.ttPerMana = true, false
+    local withoutPerMana = spamOom()
+    SpellCalc_settings.ttPerMana = true
+    local negative, negativeExample = countLines(allTooltips(), "^[DH][PO][MO]M?C?[^:]*: %-")
+    for _, key in ipairs(TOGGLES) do SpellCalc_settings[key] = saved[key] end
+
+    emit(("tooltip toggles: %d Total and %d Dodge lines by default, %d gated lines with every toggle off; combined DOOM (spam) %d, %d without Done until oom, %d without Per mana; %d negative per mana values"):format(
+        totals, dodges, left, withBoth, withoutToOom, withoutPerMana, negative))
+    if totals == 0 or dodges == 0 then emit("FAIL tooltips show no Total or Dodge line with the default settings") end
+    if left > 0 then emit("FAIL a tooltip line shows with its toggle off: " .. leftExample) end
+    if withoutToOom > 0 then emit("FAIL the combined DOOM (spam) line shows with Done until oom off: " .. tostring(example)) end
+    if withBoth > 0 and withoutPerMana == 0 then emit("FAIL the combined DOOM (spam) line needs Per mana") end
+    if negative > 0 then emit("FAIL a tooltip shows a negative per mana value: " .. negativeExample) end
+    if #keys > 0 then emit("FAIL a tooltip line is labelled with a locale key: " .. table.concat(keys, "; ")) end
+end
+
 local baseSamples = {}
 for _, id in ipairs(sampleIds) do baseSamples[id] = sampleLine(id) end
 
@@ -2610,6 +2753,37 @@ emit(("talents changed the average of %d spells"):format(changed))
 
 local talentSamples = {}
 for _, id in ipairs(sampleIds) do talentSamples[id] = sampleLine(id) end
+
+-- Tooltip > Show buffs: the talents and buffs a spell's numbers use, under one heading; none for a spell that
+-- uses none, and never an empty line.
+do
+    SpellCalc_settings.ttShowBuffs = true
+    local tips = allTooltips()
+    SpellCalc_settings.ttShowBuffs = false
+    local listed, bare, example = 0, 0, nil
+    for id, lines in pairs(tips) do
+        for i, l in ipairs(lines) do
+            if l == "Considered buffs:" then
+                local nextLine = lines[i + 1]
+                if nextLine and nextLine ~= "" and i + 1 == #lines then
+                    listed = listed + 1
+                else
+                    bare = bare + 1
+                    example = example or name(id)
+                end
+            end
+        end
+        for _, l in ipairs(lines) do
+            if l == "" then
+                bare = bare + 1
+                example = example or name(id)
+            end
+        end
+    end
+    emit(("show buffs: %d tooltips list buffs, %d with an empty list or line"):format(listed, bare))
+    if listed == 0 then emit("FAIL no tooltip lists the talents it uses") end
+    if bare > 0 then emit("FAIL a tooltip shows an empty buff list or line: " .. example) end
+end
 
 -- Assumed target auras, set through the generated settings options like a player would
 local settingsArgs = A.AssumedTargetAuraSettings and A.AssumedTargetAuraSettings() or {}

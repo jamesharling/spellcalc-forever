@@ -12,14 +12,16 @@ local function PoM(calcedSpell, effectNum, spellId)
     local calcedEffect = calcedSpell.effects[effectNum];
 
     if SpellCalc_settings.ttHit then
-        SCT:SingleLine(L.HEAL, ("%dx %d | %d total"):format(calcedSpell.charges, SCT:Round(calcedEffect.avg), SCT:Round(calcedEffect.avg * calcedSpell.charges)));
+        SCT:SingleLine(L["Heal"],("%dx %d | %d total"):format(calcedSpell.charges, SCT:Round(calcedEffect.avg), SCT:Round(calcedEffect.avg * calcedSpell.charges)));
     end
 
     if SpellCalc_settings.ttCrit and calcedSpell.critChance > 0 then
         SCT:AppendMinMaxAvgLine(L["Critical"], calcedEffect.minCrit, calcedEffect.maxCrit, calcedEffect.avgCrit, nil, nil, SCT:CritStr(calcedSpell.critChance));
     end
 
-    SCT:AppendCritExtra(spellId, calcedEffect);
+    if SpellCalc_settings.ttCrit and calcedSpell.critChance > 0 then
+        SCT:AppendCritExtra(spellId, calcedEffect);
+    end
 
     SCT:AppendCoefData(calcedSpell, calcedEffect);
 

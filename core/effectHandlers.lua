@@ -104,6 +104,8 @@ local function Mitigate(spellName, calcedSpell, calcedEffect, mustBeMelee, isBle
     end
 
     calcedEffect.avgAfterMitigation = combined * usedHit;
+    -- A bleed ignores armor: its tooltip has no resisted line.
+    calcedEffect.ignoresArmor = isBleed and true or nil;
 
     if calcedSpell.hitChanceBinaryLoss == nil and not isBleed then
         calcedEffect.avgAfterMitigation = calcedEffect.avgAfterMitigation * (1 - calcedSpell.avgResist);

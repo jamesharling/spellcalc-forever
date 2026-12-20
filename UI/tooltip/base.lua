@@ -7,7 +7,8 @@ local GetSpellInfo = _addon.api.GetSpellInfo;
 
 --- Append mitigation data
 ---@param calcedSpell CalcedSpell
-local function AppendMitigation(calcedSpell)
+---@param noArmor boolean|nil The effect ignores armor (a bleed): no resisted line.
+local function AppendMitigation(calcedSpell, noArmor)
     if SpellCalc_settings.ttHitChance then
         local outstr = SCT:FormatNoTrailing0("%.2f%%", calcedSpell.hitChance);
         if SpellCalc_settings.ttHitDetail then
@@ -20,7 +21,7 @@ local function AppendMitigation(calcedSpell)
     end
 
     local mmit = calcedSpell.meleeMitigation;
-    if mmit then
+    if mmit and SpellCalc_settings.ttHitChance then
         if mmit.dodge > 0 then
             SCT:SingleLine(L["Dodge"], ("%.1f%%"):format(mmit.dodge));
         end
@@ -35,7 +36,7 @@ local function AppendMitigation(calcedSpell)
         end
     end
 
-    if SpellCalc_settings.ttResist and calcedSpell.avgResist > 0 
+    if SpellCalc_settings.ttResist and calcedSpell.avgResist > 0 and not noArmor
     and (calcedSpell.hitChanceBinaryLoss == nil or calcedSpell.hitChanceBinaryLoss == 0) then
         local effRes = math.max(0, calcedSpell.resistance - calcedSpell.resistancePen) + calcedSpell.resistanceFromLevel;
         local strUsed;
@@ -57,19 +58,16 @@ local function AppendOffhandMitigation(calcedSpell, effNum)
     assert(ohd, "Offhand data missing for tooltip handler!");
 
     if SpellCalc_settings.ttHitChance and calcedSpell.hitChance ~= ohd.hitChance then
-        local outstr = ("%.1f%%"):format(calcedSpell.hitChance);
+        local outstr = SCT:FormatNoTrailing0("%.2f%%", ohd.hitChance);
         if SpellCalc_settings.ttHitDetail then
-            outstr = outstr..(" (%d%% + %d%%)"):format(calcedSpell.hitChanceBase, calcedSpell.hitChanceBonus)
-            if calcedSpell.hitChanceBinaryLoss and calcedSpell.hitChanceBinaryLoss > 0 then
-                outstr = outstr .. (" (-%.1f%% %s)"):format(calcedSpell.hitChanceBinaryLoss, L["binary resist"]);
-            end
+            outstr = outstr..SCT:FormatNoTrailing0(" (%.2f%% + %.2f%%)", ohd.hitChanceBase, ohd.hitChanceBonus);
         end
         SCT:SingleLine(L["Hit chance"], outstr);
     end
 
     local mmit = calcedSpell.meleeMitigation;
     local ohmit = ohd.meleeMitigation;
-    if mmit and ohmit then
+    if mmit and ohmit and SpellCalc_settings.ttHitChance then
         if ohmit.dodge > 0 and ohmit.dodge ~= mmit.dodge then
             SCT:SingleLine(L["Dodge"], ("%.1f%%"):format(ohmit.dodge));
         end
@@ -155,7 +153,7 @@ local function AppendDirectEffect(calcedSpell, effectNum, isHeal, spellId)
         SCT:AppendMinMaxAvgLine(L["Critical"], calcedEffect.minCrit, calcedEffect.maxCrit, calcedEffect.avgCrit, nil, nil, SCT:CritStr(calcedSpell.critChance), true);
     end
 
-    if calcedEffect.critExtraAvg then
+    if SpellCalc_settings.ttCrit and calcedSpell.critChance > 0 and calcedEffect.critExtraAvg then
         SCT:AppendCritExtra(spellId, calcedEffect);
     end
 
@@ -230,19 +228,23 @@ local function AppendDurationEffect(calcedSpell, effectNum, isHeal, spellId)
     end
 
     -- Penance: the Divine Aegis shield of a critical volley (in the Total)
-    SCT:AppendCritExtra(spellId, calcedEffect);
+    if SpellCalc_settings.ttCrit and critChance > 0 then
+        SCT:AppendCritExtra(spellId, calcedEffect);
+    end
 
-    SCT:AppendHitExtra(spellId, calcedEffect);
+    if SpellCalc_settings.ttHit then
+        SCT:AppendHitExtra(spellId, calcedEffect);
 
-    local total = calcedEffect.ticks * avgCombined;
-    if calcedEffect.hitExtra then total = total + calcedEffect.hitExtra.avg end
-    SCT:SingleLine(L["Total"], SCT:Round(total));
+        local total = calcedEffect.ticks * avgCombined;
+        if calcedEffect.hitExtra then total = total + calcedEffect.hitExtra.avg end
+        SCT:SingleLine(L["Total"], SCT:Round(total));
+    end
 
     SCT:AppendCoefData(coefMitSpell, coefEffect, nil, calcedEffect.ticks);
 
     if not isHeal then
         if effectNum == 1 then
-            AppendMitigation(coefMitSpell);
+            AppendMitigation(coefMitSpell, coefEffect.ignoresArmor);
         else
             local eff1 = calcedSpell.effects[1];
             local eff1Flags = eff1.effectFlags;
@@ -250,7 +252,7 @@ local function AppendDurationEffect(calcedSpell, effectNum, isHeal, spellId)
                 eff1Flags = eff1.spellData.effects[1].effectFlags;
             end
             if bit.band(eff1Flags, ADDON_EFFECT_FLAGS.HEAL) > 0 then
-                AppendMitigation(coefMitSpell);
+                AppendMitigation(coefMitSpell, coefEffect.ignoresArmor);
             end
         end
     end
@@ -325,7 +327,8 @@ local function AppendCombinedEffect(calcedSpellss)
         end
     end
 
-    if SpellCalc_settings.ttPerMana then
+    -- Not when regeneration covers the cost (the per mana values are negative then), as for the other effects.
+    if SpellCalc_settings.ttPerMana and combDur.perResource > 0 then
         local spermanacast = isHeal and L["HPMC"] or L["DPMC"];
         if combSpam.ticksUsed > 0 then
             local spermana = isHeal and L["HPM"] or L["DPM"];
@@ -335,7 +338,7 @@ local function AppendCombinedEffect(calcedSpellss)
         end
     end
 
-    if combSpam.ticksUsed > 0 and SpellCalc_settings.ttPerMana then
+    if combSpam.ticksUsed > 0 and SpellCalc_settings.ttToOom and combSpam.doneToOom > 0 then
         SCT:DoubleLine(nil, nil, (isHeal and L["HOOM"] or L["DOOM"])..L[" (spam)"], SCT:Round(combSpam.doneToOom));
     end
 end
@@ -375,9 +378,8 @@ local function AppendAbsorbEffect(calcedSpell, effectNum, spellId)
 
     if SpellCalc_settings.ttHit then
         SCT:SingleLine(L["Absorb"], SCT:Round(calcedEffect.avg));
+        SCT:AppendHitExtra(spellId, calcedEffect);
     end
-
-    SCT:AppendHitExtra(spellId, calcedEffect);
 
     SCT:AppendCoefData(calcedSpell, calcedEffect);
 
@@ -465,7 +467,7 @@ local function ManaRestoreEffect(calcedSpell, effectNum)
         end
     end
 
-    if calcedSpell.duration and calcedSpell.duration > 0 then
+    if SpellCalc_settings.ttHit and calcedSpell.duration and calcedSpell.duration > 0 then
         SCT:SingleLine(L["Total"], SCT:Round(calcedEffect.ticks * avgCombined));
     end
 
