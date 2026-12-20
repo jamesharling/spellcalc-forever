@@ -1,4 +1,5 @@
 import { ClassSpellSets } from "../ClassSpellSets";
+import { ClassSpellLists } from "../ClassSpellLists";
 import { SpellData } from "../SpellData";
 
 /**
@@ -26,10 +27,12 @@ export interface TalentDummyDef
 
 type TalentDummyList = { [talentName: string]: TalentDummyDef[] }
 
-function addMageTalents(list: TalentDummyList, spellData: SpellData, classSpellSets: ClassSpellSets)
+function addMageTalents(list: TalentDummyList, spellData: SpellData, classSpellSets: ClassSpellSets, classSpellLists: ClassSpellLists)
 {
-    // Ignite: extra damage on crit for all fire spells. Each class mask bit is set once if any
-    // fire spell uses it (upstream added the bit once per spell, producing values above 32 bits).
+    // Ignite: extra damage on crit for all fire spells. A class mask bit is set once (upstream added the bit once
+    // per spell, producing values above 32 bits) if a handled fire spell uses it and no handled spell without Fire
+    // does: Forever's bits are shared, Frostbolt and Arcane Blast have Fireball's 0x40000000, Ice Lance has Fire
+    // Blast's 0x20000. Frostfire Bolt (Fire and Frost) counts as fire and keeps the bits only it has.
     const affectedSpellSets = [0, 0, 0, 0];
     const mageSet = classSpellSets.getClassSets(SpellClassSetId.MAGE);
     for (let set = 0; set < 4; set++)
@@ -37,15 +40,16 @@ function addMageTalents(list: TalentDummyList, spellData: SpellData, classSpellS
         const page = mageSet[set];
         for (let bit in page)
         {
+            let fire = false;
+            let other = false;
             for (let spellId in page[bit])
             {
+                if (!classSpellLists.isHandledSpell(parseInt(spellId))) continue;
                 const misc = spellData.getSpellMisc(parseInt(spellId), true);
-                if (misc && (misc.SchoolMask & SCHOOL_MASK.FIRE) !== 0)
-                {
-                    affectedSpellSets[set] = (affectedSpellSets[set] | parseInt(bit)) >>> 0;
-                    break;
-                }
+                if (misc && (misc.SchoolMask & SCHOOL_MASK.FIRE) !== 0) fire = true;
+                else other = true;
             }
+            if (fire && !other) affectedSpellSets[set] = (affectedSpellSets[set] | parseInt(bit)) >>> 0;
         }
     }
     // "burn for an additional $m1% of your spell's damage"
@@ -339,11 +343,11 @@ function addWarlockTalents(list: TalentDummyList, spellData: SpellData)
 
 function addShamanTalents(list: TalentDummyList, spellData: SpellData)
 {
-    // "Gives you a $h% chance to enter a Clearcasting state after casting any Fire, Frost, or Nature damage spell"
-    // $h is the proc chance of the aura.
+    // "Gives you a $s1% chance to enter a Clearcasting state after casting any Fire, Frost, or Nature damage spell"
+    // (the aura's own proc chance is 100 on Forever)
     list["Elemental Focus"] = [{
         type: ADDON_EFFECT_TYPE.CLEARCAST_CHANCE_DMG,
-        valueForRank: (_v, _rank, spellId) => spellData.getSpellAuraOptions(spellId)?.ProcChance ?? 10,
+        valueForRank: v => v[0],
     }];
 
     // "Gives your Lightning Bolt and Chain Lightning spells a $m1% chance to cast a second, similar spell on the
@@ -363,11 +367,11 @@ function addShamanTalents(list: TalentDummyList, spellData: SpellData)
     }
 }
 
-export function getTalentDummies(spellData: SpellData, classSpellSets: ClassSpellSets)
+export function getTalentDummies(spellData: SpellData, classSpellSets: ClassSpellSets, classSpellLists: ClassSpellLists)
 {
     const list: TalentDummyList = {};
 
-    addMageTalents(list, spellData, classSpellSets);
+    addMageTalents(list, spellData, classSpellSets, classSpellLists);
     addPaladinTalents(list, spellData);
     addPriestTalents(list, spellData);
     addWarlockTalents(list, spellData);

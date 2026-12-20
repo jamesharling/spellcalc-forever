@@ -2,6 +2,7 @@ import { AuraHandlers, USELESS_AURAS } from "../ItemAuraHandlers";
 import { SpellData, SpellEffect } from "../SpellData";
 import { createEffectLua, createFileHead } from "../itemFunctions";
 import { ClassSpellSets } from "../ClassSpellSets";
+import { ClassSpellLists } from "../ClassSpellLists";
 import { getTalentDummies, TalentDummyDef } from "./talentDummies";
 import { TraitData, TraitTalent } from "./TraitData";
 import { report, reportSection } from "../report";
@@ -43,12 +44,12 @@ export class TalentsCreator
     private readonly traitData: TraitData;
     private readonly dummyTalents: { [talentName: string]: TalentDummyDef[] };
 
-    constructor(spellData: SpellData, auraHandlers: AuraHandlers, classSpellSets: ClassSpellSets, traitData: TraitData)
+    constructor(spellData: SpellData, auraHandlers: AuraHandlers, classSpellSets: ClassSpellSets, traitData: TraitData, classSpellLists: ClassSpellLists)
     {
         this.spellData = spellData;
         this.auraHandlers = auraHandlers;
         this.traitData = traitData;
-        this.dummyTalents = getTalentDummies(spellData, classSpellSets);
+        this.dummyTalents = getTalentDummies(spellData, classSpellSets, classSpellLists);
     }
 
     /**

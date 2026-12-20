@@ -124,7 +124,7 @@ _addon.talentDataRaw = {
         effects = {
             {
                 type = _addon.CONST.EFFECT_TYPE.SPELLMOD_EXTRA_ON_CRIT,
-                affectSpell = {3369469983, 67309576, 262408, 536887304},
+                affectSpell = {12582943, 4096, 8, 8},
                 perPoint = 8,
             },
         }

@@ -681,6 +681,27 @@ if __CLASS == "MAGE" then
         emit("FAIL Winter's Chill x5 doesn't double Cone of Cold and add 35% of spell power")
     end
 
+    -- Ignite 5/5: "critical strikes from Fire damage spells" burn for 40% more. Forever's class mask bits are
+    -- shared (Frostbolt and Arcane Blast have Fireball's bit, Ice Lance Fire Blast's): Frost and Arcane spells get
+    -- nothing, Frostfire Bolt (Fire and Frost) does.
+    local function critExtra(id)
+        local status, cs = checkSpell(id)
+        return status == "ok" and cs.effects[1].critExtraAvg or nil
+    end
+    talents({ [11119] = 5 })
+    local igniteFire, igniteOther = {}, {}
+    for _, id in ipairs({ FIREBALL, 10207, 10199, 18809, 10216, 1237313 }) do
+        local extra = critExtra(id)
+        if not extra or extra <= 0 then igniteFire[#igniteFire + 1] = name(id) end
+    end
+    for _, id in ipairs({ FROSTBOLT, CONE_OF_COLD, ICE_LANCE, 400574, 10202, 25345, WRATH }) do
+        if critExtra(id) then igniteOther[#igniteOther + 1] = name(id) end
+    end
+    talents({})
+    emit(("mage: Ignite 5/5 missing on %d Fire spells, on %d other spells"):format(#igniteFire, #igniteOther))
+    if #igniteFire > 0 then emit("FAIL Ignite 5/5 doesn't burn after a critical strike of " .. table.concat(igniteFire, ", ")) end
+    if #igniteOther > 0 then emit("FAIL Ignite 5/5 burns after a critical strike of spells without Fire: " .. table.concat(igniteOther, ", ")) end
+
     local differ, examples = 0, {}
     for id, v in pairs(runAll("mage checked")) do
         if base[id] and math.abs(base[id] - v) > 1e-6 then
@@ -1141,6 +1162,23 @@ if __CLASS == "SHAMAN" then
         emit("FAIL Lightning Overload 3/3 doesn't add 30% of half a Lightning Bolt and Chain Lightning")
     end
     if not near(shockOverload.after, shock.after) then emit("FAIL Lightning Overload changes Earth Shock") end
+
+    -- Elemental Focus: "a $s1% chance to enter a Clearcasting state" (10%; the aura's proc chance is 100 on
+    -- Forever): a damage spell saves 10% of its cost on average, a heal nothing.
+    local function costs(id)
+        local status, cs = checkSpell(id)
+        if status ~= "ok" then return {} end
+        return { cost = cs.effectiveCost, baseCost = cs.baseCost }
+    end
+    local boltCost, waveCost = costs(BOLT), costs(HEALING_WAVE)
+    talents({ [16164] = 1 })
+    local boltFocus, waveFocus, focusChance = costs(BOLT), costs(HEALING_WAVE), A.stats.clearCastChanceDmg.val
+    talents({})
+    emit(("shaman: Lightning Bolt effective cost %s, %s with Elemental Focus (%s%%)"):format(tostring(boltCost.cost), tostring(boltFocus.cost), tostring(focusChance)))
+    if focusChance ~= 10 or not boltCost.baseCost or not near(boltFocus.cost, boltCost.cost - 0.1 * boltCost.baseCost)
+        or not near(waveFocus.cost, waveCost.cost) then
+        emit("FAIL Elemental Focus doesn't save 10% of a damage spell's cost")
+    end
 
     -- The shaman's Riptide on the heal target
     local chainHeal = fx(CHAIN_HEAL)

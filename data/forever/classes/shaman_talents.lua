@@ -56,7 +56,7 @@ _addon.talentDataRaw = {
         effects = {
             {
                 type = _addon.CONST.EFFECT_TYPE.CLEARCAST_CHANCE_DMG,
-                perPoint = 100,
+                perPoint = 10,
             },
         }
     },
