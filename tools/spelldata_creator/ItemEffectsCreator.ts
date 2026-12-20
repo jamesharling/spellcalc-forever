@@ -3,7 +3,7 @@ import { ClassSpellSets } from "./ClassSpellSets";
 import { cfg } from "./config";
 import { readDBCSVtoMap } from "./CSVReader";
 import { AuraHandlers, USELESS_AURAS } from "./ItemAuraHandlers";
-import { classFromSpells, createEffectLua, createFileHead, DbRow, getItemDbData, orderItemsByClass } from "./itemFunctions";
+import { classFromSpells, createEffectLua, createFileHead, DbRow, equipEffectSkipReason, getItemDbData, orderItemsByClass } from "./itemFunctions";
 import { SpellData } from "./SpellData";
 import { report } from "./report";
 
@@ -141,6 +141,12 @@ export class ItemEffectsCreator
             if (itemIds.length === 0) continue;
             const effects = this.processSpell(ie.SpellID);
             if (effects.length === 0) continue;
+            const skipReason = equipEffectSkipReason(this.spellData, ie.SpellID);
+            if (skipReason)
+            {
+                report(`Item effect spell ${ie.SpellID} (items ${itemIds.join(", ")}) ${skipReason}, skipped`);
+                continue;
+            }
 
             for (const itemId of itemIds)
             {

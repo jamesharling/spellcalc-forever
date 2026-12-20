@@ -1802,6 +1802,26 @@ do
     if #withoutAura > 0 then emit("FAIL spells with charges but no aura: " .. table.concat(withoutAura, ", ")) end
 end
 
+-- Equip effects that can't apply are not in the item data: the ranged weapon hit of Forever's hunter items (none
+-- of the classes can use a bow, gun or crossbow), and the parts that only work in some zones ("In a Forest or
+-- Grassland area", "in Haunted areas"; the zones are server data). An item's unconditional part stays.
+do
+    local ET = A.CONST.EFFECT_TYPE
+    local function total(itemId, effectType)
+        local sum = 0
+        for _, e in ipairs(A.itemEffects[itemId] or {}) do
+            if e.type == effectType then sum = sum + e.value end
+        end
+        return sum
+    end
+    local hit = total(13255, ET.GLOBAL_FLAT_HIT_CHANCE) + total(22207, ET.GLOBAL_FLAT_HIT_CHANCE)
+    local zoneMp5, sealMp5, runePen = total(18472, ET.MOD_MANA_PER_5) + total(279892, ET.MOD_MANA_PER_5), total(271905, ET.MOD_MANA_PER_5),
+        total(21565, ET.SCHOOLMOD_RESISTANCE_PENETRATION)
+    emit(("item effects: ranged hit %s, zone-only mp5 %s, Enriched Seal mp5 %s, Rune of Perfection penetration %s"):format(hit, zoneMp5, sealMp5, runePen))
+    if hit ~= 0 then emit("FAIL Trueaim Gauntlets or Sash of the Grand Hunt add their ranged weapon hit to every attack") end
+    if zoneMp5 ~= 0 or sealMp5 ~= 3 or runePen ~= 3 then emit("FAIL equip effects that only work in some zones are counted everywhere") end
+end
+
 -- Items that restore mana: a potion (direct) and a drink or periodic one
 do
     local abv = A.ActionBarValues

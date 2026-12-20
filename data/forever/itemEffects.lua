@@ -12,24 +12,6 @@ _addon.itemEffects = {
             value = 50,
         },
     },
-    [22207] = { -- Sash of the Grand Hunt
-        {
-            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
-            value = 1,
-        },
-    },
-    [13255] = { -- Trueaim Gauntlets
-        {
-            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
-            value = 3,
-        },
-    },
-    [279892] = { -- Wisdom of Ursol
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 4,
-        },
-    },
     [280604] = { -- Rage of the Storm
         {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,
@@ -57,30 +39,17 @@ _addon.itemEffects = {
             affectMask = 126,
             value = 2,
         },
-        {
-            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_RESISTANCE_PENETRATION,
-            affectMask = 126,
-            value = 4,
-        },
     },
     [271905] = { -- Enriched Seal
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 3,
         },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 6,
-        },
     },
     [272059] = { -- Darkspear Voodoo Seal
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 3,
-        },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 6,
         },
     },
     [21565] = { -- Rune of Perfection
@@ -89,20 +58,11 @@ _addon.itemEffects = {
             affectMask = 126,
             value = 3,
         },
-        {
-            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_RESISTANCE_PENETRATION,
-            affectMask = 126,
-            value = 7,
-        },
     },
     [272061] = { -- Darkspear Voodoo Seal
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 5,
-        },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 10,
         },
     },
     [271903] = { -- Enriched Seal
@@ -110,22 +70,12 @@ _addon.itemEffects = {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 5,
         },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 10,
-        },
     },
     [18471] = { -- Royal Seal of Eldre'Thalas
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
             affectMask = 4,
             value = 18,
-        },
-    },
-    [18472] = { -- Royal Seal of Eldre'Thalas
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 9,
         },
     },
     [18467] = { -- Royal Seal of Eldre'Thalas
@@ -176,24 +126,6 @@ _addon.itemEffects = {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
             affectMask = 32,
             value = 46,
-        },
-    },
-    [18388] = { -- Stoneshatter
-        {
-            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
-            value = 1,
-        },
-    },
-    [18296] = { -- Marksman Bands
-        {
-            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
-            value = 1,
-        },
-    },
-    [17754] = { -- Infernal Trickster Leggings
-        {
-            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
-            value = 1,
         },
     },
 }

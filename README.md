@@ -148,8 +148,10 @@ from upstream SpellCalc in more than the TOC:
   "Stunned or incapacitated target" doubles Judgement of Command; "One of the first enemies in your
   Consecration" gives Holy damage the Consecrated Ground bonus (Consecration itself always has it).
   Not calculated: Seal of Light, Judgement of Light and Lay on Hands (their tooltips already give the amount,
-  nothing scales), Seal of Fury's absorb shield, and the mana returns of Sanctified Judgement and Shield
-  Specialization. The Vengeance buff counts 3% per application, the value of 3/3.
+  nothing scales), Seal of Fury's absorb shield, the mana returns of Sanctified Judgement and Shield
+  Specialization, and the items that raise Judgement of the Crusader's Holy damage (Libram of Fervor,
+  Knight-Lieutenant's Lamellar Gauntlets, Marshal's Lamellar Gloves): the assumed "Judgement of the Crusader"
+  is the spell's own +161. The Vengeance buff counts 3% per application, the value of 3/3.
 - **Priest.** Every rank of Penance is calculated (upstream's table only knew rank 1): 3 volleys of the heal
   or the damage its tooltip names. Power Word: Shield scales with healing power again (the generated flag for
   it was no longer read). Contingency Plan shows the periodic heal and the absorb it sets off, and Dark
@@ -169,7 +171,8 @@ from upstream SpellCalc in more than the TOC:
   under Settings > Target Auras (your own, on the heal target) adds its 50% to Chain Heal. The Improved
   Stormstrike buff lets half the mana regeneration continue while casting. Not calculated: the weapon imbues
   (Rockbiter, Flametongue, Frostbrand, Windfury) and Elemental Weapons, and Mana Spring and Mana Tide Totem
-  (their tooltips give the amounts). Water Shield's mana is an estimate of one globe every 50 seconds.
+  (their tooltips give the amounts). Water Shield's mana is an estimate of one globe every 50 seconds, whatever
+  the number of globes, so Totem of Sustaining's extra globe changes nothing.
 - **Warlock.** Life Tap shows the mana it gives: its base value plus your Spirit, more with Improved Life Tap.
   Health Funnel no longer lists its health cost as a second damage effect. Several talents put a buff or debuff
   with one spell for every rank, so the aura data only knows one value; these now use the rank's own value:
@@ -342,7 +345,9 @@ What the generator does differently from upstream, because of the Forever (Mainl
   Innervate's 400% more regeneration is not in the aura data.
 - **Item effects** are linked through `ItemXItemEffect`. Forever turned most "Equip: +X" spell bonuses into
   plain item stats (which the addon reads from the API), so `itemEffects.lua` only lists the remaining spell
-  modifiers and procs.
+  modifiers and procs. Left out: effects that need a bow, gun or crossbow (Forever's ranged hit on hunter items)
+  and effects that only work in some zones ("In a Forest or Grassland area", Royal Seal of Eldre'Thalas in
+  Haunted areas), because the export has no zone data; they are not calculated even in those zones.
 - **Items and sets from hotfixes.** An item counts when it has a detail row in the export or in the hotfix
   snapshot; the rest of `Item.csv` (removed items, most of them Season of Discovery leftovers) is skipped. A
   hotfix row has no usable allowed-class mask, so the class file a hotfix-only item or set goes to comes from

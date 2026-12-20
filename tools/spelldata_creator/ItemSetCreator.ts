@@ -3,7 +3,7 @@ import { ClassSpellSets } from "./ClassSpellSets";
 import { cfg } from "./config";
 import { readDBCSVtoMap } from "./CSVReader";
 import { AuraHandlers, USELESS_AURAS } from "./ItemAuraHandlers";
-import { classFromSpells, createEffectLua, createFileHead, getItemDbData, orderItemsByClass } from "./itemFunctions";
+import { classFromSpells, createEffectLua, createFileHead, equipEffectSkipReason, getItemDbData, orderItemsByClass } from "./itemFunctions";
 import { SpellData } from "./SpellData";
 import { report } from "./report";
 
@@ -211,6 +211,12 @@ export class ItemSetCreator
         for (let setSpellEntry of setSpells)
         {
             const aedarr = this.processSpell(setSpellEntry.SpellID);
+            const skipReason = aedarr.length > 0 ? equipEffectSkipReason(this.spellData, setSpellEntry.SpellID) : undefined;
+            if (skipReason)
+            {
+                report(`Item set bonus spell ${setSpellEntry.SpellID} (${setDataEntry.Name_lang}) ${skipReason}, skipped`);
+                continue;
+            }
             for (let aed of aedarr)
             {
                 setAddonData.effects.push({

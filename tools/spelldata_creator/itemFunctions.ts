@@ -157,8 +157,34 @@ export function classFromSpells(spellData: SpellData, spellIds: number[]): keyof
     return classes.size === 1 ? classes.values().next().value : undefined;
 }
 
+/** Weapon subclasses none of the supported classes can equip: bow, gun, thrown, crossbow. */
+const UNUSABLE_WEAPON_SUBCLASSES = (1 << 2) | (1 << 3) | (1 << 16) | (1 << 18);
+
 /**
- * Order item data by classes that can use it. 
+ * Why an equip effect spell can't apply for the supported classes, or undefined if it can. Forever made some
+ * hunter items "chance to hit with ranged weapons" (a bow, gun or crossbow requirement in SpellEquippedItems),
+ * and some effects work only in a kind of zone ("In a Forest or Grassland area, ..."); the zones are server data
+ * the export doesn't have, so such effects are left out rather than counted everywhere.
+ */
+export function equipEffectSkipReason(spellData: SpellData, spellId: number): string | undefined
+{
+    const equipped = spellData.getSpellEquipeedItems(spellId);
+    if (equipped && equipped.EquippedItemClass === ItemClass.ITEM_CLASS_WEAPON && equipped.EquippedItemSubclass
+        && (equipped.EquippedItemSubclass & ~UNUSABLE_WEAPON_SUBCLASSES) === 0)
+    {
+        return "needs a bow, gun, thrown weapon or crossbow";
+    }
+    const spell = spellData.getSpell(spellId, true);
+    if (spell && (/^In an? [A-Z][A-Za-z ]*,/.test(spell.AuraDescription_lang ?? "")
+        || /^[^.]*\$[sw]1[^.]* in [A-Z][A-Za-z ]* areas\./.test(spell.Description_lang ?? "")))
+    {
+        return "only works in some zones";
+    }
+    return undefined;
+}
+
+/**
+ * Order item data by classes that can use it.
  * @param itemMap Item data mapped by itemId
  * @param classHints Class for items without a detail row (no AllowableClass); others go to GENERAL.
  * @returns Object containing maps of the same type for each class

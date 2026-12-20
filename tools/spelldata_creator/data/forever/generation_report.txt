@@ -1,6 +1,6 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-12-20T12:22:45.388Z
+Generated: 2026-12-20T12:25:53.985Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
 
@@ -764,7 +764,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set 2142 (Cenarion Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2143 (The Earthfury): none of its items exist in Forever (no exported or hotfix detail row), skipped
 
-== Item effects (105)
+== Item effects (111)
   Item effect spell 14825 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29417 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29415 effect 0: aura type 557 is not handled, skipped
@@ -820,22 +820,29 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item effect spell 1300667 effect 0: SPELL_AURA_DUMMY spell not handled! 1300667
   Item effect spell 1300668 effect 0: SPELL_AURA_DUMMY spell not handled! 1300668
   Item effect spell 1300740 effect 0: SPELL_AURA_DUMMY spell not handled! 1300740
+  Item effect spell 1294769 (items 22207) needs a bow, gun, thrown weapon or crossbow, skipped
+  Item effect spell 1301127 (items 13255) needs a bow, gun, thrown weapon or crossbow, skipped
   Item effect spell 1302345 effect 0: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 16 not handled: 1302345 // Increases the chance your Pick Pocket and Distract abilities are successful by $s1%.
   Item effect spell 1302968 effect 0: SPELL_AURA_DUMMY spell not handled! 1302968
   Item effect spell 1302968 effect 1: aura type 470 is not handled, skipped
   Item effect spell 1306433 effect 0: SPELL_AURA_DUMMY spell not handled! 1306433
   Item effect spell 1306483 effect 0: SPELL_AURA_DUMMY spell not handled! 1306483
+  Item effect spell 1308531 (items 279892) only works in some zones, skipped
   Item effect spell 1309550 effect 0: SPELL_AURA_DUMMY spell not handled! 1309550
   Item effect spell 1299095 effect 0: SPELL_AURA_DUMMY spell not handled! 1299095
   Item effect spell 1311505 effect 0: SPELL_AURA_DUMMY spell not handled! 1311505
   Item effect spell 1311505 effect 1: SPELL_AURA_DUMMY spell not handled! 1311505
   Item effect spell 1326019 effect 0 doesn't apply an aura (effect 3), skipped
   Item effect spell 1315339 effect 0: SPELL_AURA_DUMMY spell not handled! 1315339
+  Item effect spell 1315971 (items 21566) only works in some zones, skipped
   Item effect spell 1316049 effect 0: SPELL_AURA_DUMMY spell not handled! 1316049
+  Item effect spell 1316054 (items 271905) only works in some zones, skipped
+  Item effect spell 1316056 (items 272059) only works in some zones, skipped
   Item effect spell 23076 effect 0: SPELL_AURA_DUMMY spell not handled! 23076
   Item effect spell 1316928 effect 0: aura type 155 is not handled, skipped
   Item effect spell 1317283 effect 0: SPELL_AURA_DUMMY spell not handled! 1317283
   Item effect spell 1317286 effect 0: SPELL_AURA_DUMMY spell not handled! 1317286
+  Item effect spell 1317444 (items 21565) only works in some zones, skipped
   Item effect spell 1317446 effect 0: SPELL_AURA_DUMMY spell not handled! 1317446
   Item effect spell 1317479 effect 0: SPELL_AURA_DUMMY spell not handled! 1317479
   Item effect spell 1317480 effect 0: SPELL_AURA_DUMMY spell not handled! 1317480
@@ -844,32 +851,31 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item effect spell 1318073 effect 0: SPELL_AURA_DUMMY spell not handled! 1318073
   Item effect spell 1318108 effect 0: SPELL_AURA_DUMMY spell not handled! 1318108
   Item effect spell 1318104 effect 0: SPELL_AURA_DUMMY spell not handled! 1318104
+  Item effect spell 1318125 (items 272061) only works in some zones, skipped
+  Item effect spell 1318132 (items 271903) only works in some zones, skipped
   Item effect spell 1318317 effect 0: SPELL_AURA_DUMMY spell not handled! 1318317
   Item effect spell 1318325 effect 0: SPELL_AURA_DUMMY spell not handled! 1318325
   Item effect spell 1301707 effect 0: aura type 120 is not handled, skipped
   Item effect spell 1318470 effect 0: SPELL_AURA_DUMMY spell not handled! 1318470
+  Item effect spell 1318477 (items 18472) only works in some zones, skipped
   Item effect spell 1318514 effect 0: SPELL_AURA_DUMMY spell not handled! 1318514
   Item effect spell 1318945 effect 0: SPELL_AURA_DUMMY spell not handled! 1318945
   Item effect spell 1318846 effect 0: SPELL_AURA_DUMMY spell not handled! 1318846
   Item effect spell 1322312 effect 0: SPELL_AURA_DUMMY spell not handled! 1322312
   Item effect spell 1324752 effect 0: aura type 155 is not handled, skipped
   Item effect spell 1324981 effect 0: wtf?
+  Item effect spell 1294769 (items 18388) needs a bow, gun, thrown weapon or crossbow, skipped
+  Item effect spell 1294769 (items 18296) needs a bow, gun, thrown weapon or crossbow, skipped
+  Item effect spell 1294769 (items 17754) needs a bow, gun, thrown weapon or crossbow, skipped
   Item 22401: no detail row (hotfix-only), class paladin inferred from its effect spells
   Item 22395: no detail row (hotfix-only), class shaman inferred from its effect spells
   Item 23200: no detail row (hotfix-only), class shaman inferred from its effect spells
-  Item 22207: no detail row (hotfix-only), placed in the class-neutral file
-  Item 13255: no detail row (hotfix-only), placed in the class-neutral file
-  Item 279892: no detail row (hotfix-only), placed in the class-neutral file
   Item 18471: no detail row (hotfix-only), placed in the class-neutral file
-  Item 18472: no detail row (hotfix-only), placed in the class-neutral file
   Item 18467: no detail row (hotfix-only), placed in the class-neutral file
   Item 18537: no detail row (hotfix-only), placed in the class-neutral file
   Item 273817: no detail row (hotfix-only), placed in the class-neutral file
   Item 13209: no detail row (hotfix-only), placed in the class-neutral file
   Item 19812: no detail row (hotfix-only), placed in the class-neutral file
-  Item 18388: no detail row (hotfix-only), placed in the class-neutral file
-  Item 18296: no detail row (hotfix-only), placed in the class-neutral file
-  Item 17754: no detail row (hotfix-only), placed in the class-neutral file
 
 == Player auras (26)
   Nature's Grace [16886] effect 1 skipped: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 21 not handled: 16886 // 
