@@ -17,6 +17,14 @@ _addon.aurasPlayer[16188] = {
     }
 };
 
+-- Lightning Mastery's buff dummy: shorter cast times, which come from the game
+_addon.aurasPlayer[16166] = {
+    {
+        type = _addon.CONST.EFFECT_TYPE.TRIGGER_UPDATE,
+        value = 0
+    }
+};
+
 -- Water Shield
 _addon.aurasPlayer[408510] = {
     {

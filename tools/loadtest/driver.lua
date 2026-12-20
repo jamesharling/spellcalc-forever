@@ -1648,6 +1648,32 @@ if __CLASS == "SHAMAN" then
         emit("FAIL the Improved Stormstrike buff doesn't let 50% of the mana regeneration continue while casting")
     end
 
+    -- Lightning Mastery's buff only shortens Lightning Bolt's cast time, which comes from the game: the numbers follow it.
+    do
+        local getInfo, buffed = C_Spell.GetSpellInfo, false
+        C_Spell.GetSpellInfo = function(...)
+            local info = getInfo(...)
+            if info and buffed and info.spellID == BOLT then info.castTime = 1600 end
+            return info
+        end
+        local function castOf() local status, cs = checkSpell(BOLT); return status == "ok" and cs.effCastTime or nil end
+        local before = castOf()
+        local function buff(on)
+            buffed = on
+            __AURAS.player = on and { { name = __SPELL_NAMES[16166] or "Lightning Mastery", spellId = 16166, applications = 0, sourceUnit = "player",
+                auraInstanceID = 904, duration = 15, expirationTime = 0, isHelpful = true } } or {}
+            __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+            settle()
+        end
+        buff(true)
+        local during = castOf()
+        buff(false)
+        local after = castOf()
+        C_Spell.GetSpellInfo = getInfo
+        emit(("shaman: Lightning Bolt cast time %s, %s with Lightning Mastery (1.6 from the game), %s after it"):format(tostring(before), tostring(during), tostring(after)))
+        if not near(during, 1.6) or not near(after, before) then emit("FAIL Lightning Bolt's cast time doesn't follow the Lightning Mastery buff") end
+    end
+
     local differ, examples = 0, {}
     for id, v in pairs(runAll("shaman checked")) do
         if base[id] and math.abs(base[id] - v) > 1e-6 then
