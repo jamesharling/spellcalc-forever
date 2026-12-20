@@ -1625,7 +1625,13 @@ if #spellIds > 0 then
     local at60 = cutRanks()
     setLevel(1)
     local at1 = cutRanks()
+    -- Below a spell's level its per-level part is 0, not negative: Scroll of Cryoblast (spell level 16, 43-57 plus
+    -- 8 per level above it)
+    local cryoStatus, cryo = checkSpell(440212)
+    local cryoMin, cryoMax = cryoStatus == "ok" and cryo.effects[1].min, cryoStatus == "ok" and cryo.effects[1].max
     setLevel(60)
+    emit(("low levels: Scroll of Cryoblast deals %s-%s at level 1"):format(tostring(cryoMin), tostring(cryoMax)))
+    if not near(cryoMin, 43) or not near(cryoMax, 57) then emit("FAIL Scroll of Cryoblast doesn't deal its base 43-57 below its spell level") end
     emit(("low ranks: %d spells get less from spell power at level 60, %d at level 1"):format(at60, at1))
     if at60 == 0 then emit("FAIL no rank gets less from spell power at level 60") end
     if at1 ~= 0 then emit("FAIL " .. at1 .. " ranks get less from spell power at level 1") end

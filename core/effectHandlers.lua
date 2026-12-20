@@ -18,6 +18,10 @@ local function LevelBonus(spellInfo, effectData)
     if spellInfo.maxLevel and spellInfo.maxLevel > 0 and spellInfo.maxLevel < refLevel then
         refLevel = spellInfo.maxLevel;
     end
+    -- Below the spell's level (an item's spell, a rank not learned yet) nothing is taken off the base value.
+    if refLevel < spellInfo.spellLevel then
+        refLevel = spellInfo.spellLevel;
+    end
     return (refLevel - spellInfo.spellLevel) * effectData.valuePerLevel;
 end
 
