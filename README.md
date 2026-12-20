@@ -109,13 +109,14 @@ from upstream SpellCalc in more than the TOC:
   actions on the bars resolve to that spell, and Item tooltips show the same lines as a spell tooltip. One effect
   per use spell is calculated (a heal before a mana restore before damage); per-second values of off-GCD items
   are per 1.5 s. Drinks are shown per 2-second regen tick.
-- **Paladin seals** follow Forever's tooltips, per swing and without crits. Seal of Righteousness deals the
-  rank's base points / 100 × the weapon's own speed × 0.85 with a one-hander (× 1.2 with a two-hander), plus
-  7.65% (12%) of spell power. Upstream used Wrath's formula, which has no base damage and showed 0 without spell
-  power. Seal of Fury, Forever's tanking seal, deals its proc's base damage plus 8.2% of spell power on every
-  swing, whatever the weapon, and Judgement with it up is Judgement of Fury. Seal of Command adds its proc's
-  29% spell power bonus to 70% of a weapon hit. Improved Seals applies to the Seal of Righteousness and Seal of
-  Fury procs, which deal the damage.
+- **Paladin seals** follow Forever's tooltips, per swing; Seal of Righteousness and Seal of Fury without crits.
+  Seal of Righteousness deals the rank's base points / 100 × the weapon's own speed × 0.85 with a one-hander
+  (× 1.2 with a two-hander), plus 7.65% (12%) of spell power. Upstream used Wrath's formula, which has no base
+  damage and showed 0 without spell power. Seal of Fury, Forever's tanking seal, deals its proc's base damage
+  plus 8.2% of spell power on every swing, whatever the weapon, and Judgement with it up is Judgement of Fury.
+  Seal of Command adds its proc's 29% spell power bonus to 70% of a weapon hit and shows its critical strike
+  range and chance. Improved Seals applies to the Seal of Righteousness and Seal of Fury procs, which deal the
+  damage.
 - **Druid.** Feral abilities don't add spell power: the client data carries a default coefficient of 1 on
   every physical ability, which the generator drops. Ferocious Bite gets 3% of attack power per combo point and
   Rip 1% per tick, as in Classic Era. Lacerate's bleed ignores armor, and its weapon damage (20% per
@@ -271,7 +272,10 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     Judgement of Command on a stunned and an unstunned target: the addon halves the spell power part too.
     Holy Light on an Oath of Light target with and without Healing Light: the addon adds the Oath's amount
     before the talent's percentage. A critical heal with Holy Power (175% at 5/5 assumed). Templar's Bulwark's
-    tooltip against the addon.
+    tooltip against the addon. Illumination names Light's Vigil, but the addon gives it no mana back: the heal
+    that can crit is a triggered spell with no cost of its own. With Illumination 5/5, set Light's Vigil off
+    with Holy Shock and look in the combat log for Illumination's mana after a critical party heal: none, a
+    share of Light's Vigil's cost or of something else, and once per critical heal or once per cast.
 15. Priest: Power Word: Shield's tooltip against the addon in gear with more healing than spell damage (the
     addon uses healing power). The three ticks of Mind Flay with Improved Mind Flay in the combat log: the addon
     assumes each is 18% or 35% larger than the one before, compounding. A Divine Aegis shield against 15% of
