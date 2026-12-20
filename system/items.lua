@@ -221,6 +221,20 @@ end
 
 --- Update all item slots
 local function UpdateItems()
+    -- A secret item ID, durability or link (combat restrictions, see system/combat.lua; not known to happen) can't
+    -- be compared or looked up: keep the current items and read again once the restriction lifts.
+    local IsSecret = _addon.api.IsSecret;
+    for slot in pairs(ITEM_SLOTS) do
+        if IsSecret(GetInventoryItemID("player", slot)) or IsSecret(GetInventoryItemDurability(slot)) then
+            _addon.combat.MarkStale();
+            return;
+        end
+    end
+    if IsSecret(GetInventoryItemLink("player", 1)) then
+        _addon.combat.MarkStale();
+        return;
+    end
+
     _addon.util.PrintDebug("Update items");
     for slot, slotName in pairs(ITEM_SLOTS) do
         local itemId = GetInventoryItemID("player", slot);
@@ -290,6 +304,7 @@ end
 _addon.events.Register("UPDATE_INVENTORY_DURABILITY", function () UpdateItems() end);
 _addon.events.Register("PLAYER_ENTERING_WORLD", function() UpdateItems() end);
 _addon.events.Register("UNIT_INVENTORY_CHANGED", function(unit) if unit == "player" then UpdateItems() end end);
+_addon.combat.OnResync(UpdateItems);
 ---Handle item update after received item data. The event fires for every item whose data arrives, and
 ---again for the same item when something queried it meanwhile; only the first arrival of an item still
 ---waited for counts, or _count would go negative and never reach 0 again.

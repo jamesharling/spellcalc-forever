@@ -205,7 +205,8 @@ Nothing here has run on a live Forever client (the beta closed before this port 
 1. Secret values: which stat and aura APIs are secret, and only in combat or also elsewhere. Known so far:
    `GetAuraDataByIndex` raises an error for addons while auras are secret, which happened at least once
    outside `InCombatLockdown()`. Target identity (`UnitCreatureType`, `UnitLevel`, ...) is secret in combat.
-   Whether `GetWeaponEnchantInfo` and `GetActionInfo` ever are is unknown; both are guarded. So are spell costs
+   Whether `GetWeaponEnchantInfo`, `GetActionInfo` and the equipment reads (`GetInventoryItemID`, its link and
+   durability) ever are is unknown; all are guarded. So are spell costs
    (`C_Spell.GetSpellPowerCost`: a secret cost keeps the one last read) and cast times (`C_Spell.GetSpellInfo`).
    `/sc secrets` prints the active restrictions and whether spell power, healing, crit, mana, buffs and
    talents can be read: run it in a raid out of combat, in a boss fight, and in combat in the open world.
