@@ -3229,6 +3229,31 @@ do
     __FireEvent("SPELL_POWER_CHANGED")
     __FireEvent("SKILL_LINES_CHANGED")
     settle()
+
+    -- The same, but no restriction state changes and no fight ends: the retry every 5 seconds reads it again.
+    local probe = sampleIds[1] or spellIds[1]
+    local function avgOf(id)
+        local status, cs = checkSpell(id)
+        return status == "ok" and cs.effects[1].avgCombined or nil
+    end
+    local avgBefore, healingBefore = avgOf(probe), __SPELL_HEALING
+    __STATS_SECRET = true
+    __SPELL_POWER, __SPELL_HEALING = 460, healingBefore + 60
+    __FireEvent("SPELL_POWER_CHANGED")
+    settle()
+    local spSecret = A.stats.spellPower[2]
+    __STATS_SECRET = false
+    __TickOnUpdate(60, 0.1)
+    settle()
+    local spRetried, avgRetried = A.stats.spellPower[2], avgOf(probe)
+    emit(("secret stats, no event afterwards: spell power %s while secret, %s after the retry (460 meanwhile); %s %s -> %s"):format(
+        tostring(spSecret), tostring(spRetried), name(probe), tostring(avgBefore), tostring(avgRetried)))
+    if spSecret ~= 400 or spRetried ~= 460 or not avgBefore or avgRetried == avgBefore then
+        emit("FAIL the retry every few seconds doesn't read stats that came back secret without a restriction")
+    end
+    __SPELL_POWER, __SPELL_HEALING = 400, healingBefore
+    __FireEvent("SPELL_POWER_CHANGED")
+    settle()
 end
 
 -- Spell costs and cast times that come back secret (resource values may be hidden in combat): a spell keeps the

@@ -407,7 +407,7 @@ end
 -- C_Timer
 ----------------------------------------------------------------------------------------------
 local function addTimer(seconds, fn, iterations)
-    local t = { due = __NOW + (seconds or 0), fn = fn, cancelled = false, left = iterations or 1 }
+    local t = { due = __NOW + (seconds or 0), interval = seconds or 0, fn = fn, cancelled = false, left = iterations or 1 }
     t.Cancel = function(self) self.cancelled = true end
     t.IsCancelled = function(self) return self.cancelled end
     __TIMERS[#__TIMERS + 1] = t
@@ -416,25 +416,40 @@ end
 C_Timer = namespace("C_Timer", {
     After = function(s, fn) addTimer(s, fn, 1) end,
     NewTimer = function(s, fn) return addTimer(s, fn, 1) end,
-    NewTicker = function(s, fn, n) return addTimer(s, fn, n or 1) end,
+    -- Without an iteration count a ticker repeats until it is cancelled, as on the client.
+    NewTicker = function(s, fn, n) return addTimer(s, fn, n or math.huge) end,
 })
 
---- Run due timers, advancing the clock. Repeating tickers run at most `n` times in total.
+--- Run timers: the clock jumps to the latest timer that runs a limited number of times, then every timer that is
+--- due runs, until none of those is left. A ticker without an end runs whenever the clock has passed its next
+--- time (the clock also moves with __TickOnUpdate); it never keeps this loop going on its own.
 function __RunTimers(maxRounds)
     for _ = 1, maxRounds or 50 do
-        if #__TIMERS == 0 then return end
+        local latest
+        for _, t in ipairs(__TIMERS) do
+            if not t.cancelled and t.left ~= math.huge and (not latest or t.due > latest) then latest = t.due end
+        end
+        if latest and latest > __NOW then __NOW = latest end
         local pending = __TIMERS
         __TIMERS = {}
-        local latest = __NOW
-        for _, t in ipairs(pending) do if t.due > latest then latest = t.due end end
-        __NOW = latest
+        local again = {}
         for _, t in ipairs(pending) do
-            if not t.cancelled then
+            if t.cancelled then
+                -- dropped
+            elseif t.due <= __NOW then
                 local ok, err = xpcall(t.fn, debug.traceback, t)
                 if not ok then recordError("timer: " .. tostring(err)) end
                 t.left = t.left - 1
+                if t.left > 0 and not t.cancelled then
+                    t.due = __NOW + math.max(t.interval, 0.01)
+                    again[#again + 1] = t
+                end
+            else
+                again[#again + 1] = t
             end
         end
+        for _, t in ipairs(again) do __TIMERS[#__TIMERS + 1] = t end
+        if not latest then return end
     end
 end
 
