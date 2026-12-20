@@ -254,7 +254,7 @@ end
 ---@param ... integer Spell IDs of the buffs
 ---@return number
 function _addon:GetCastingRegenWithout(...)
-    local regen = stats.manaRegCasting;
+    local pct = stats.fsrRegenMult.val;
     for i = 1, select("#", ...) do
         local auraId = select(i, ...);
         -- The name an applied buff effect is listed under ends with its spell ID (system/unitAuras.lua).
@@ -263,14 +263,16 @@ function _addon:GetCastingRegenWithout(...)
             if effect.type == EFFECT_TYPE.FSR_SPIRIT_REGEN and effect.value then
                 for _, buffName in ipairs(stats.fsrRegenMult.buffs) do
                     if buffName:sub(-#suffix) == suffix then
-                        regen = regen - stats.manaRegBase * effect.value / 100;
+                        pct = pct - effect.value;
                         break;
                     end
                 end
             end
         end
     end
-    return math.max(0, regen);
+    -- The buffs' share is taken off before the 100% the regeneration while casting stops at (system/stats.lua):
+    -- with Innervate up, a talent that keeps 15% of it still counts as the 15% the player has without Innervate.
+    return stats.manaRegBase * math.max(0, math.min(100, pct)) / 100;
 end
 
 --- Get effective mana pool

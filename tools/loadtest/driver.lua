@@ -823,6 +823,33 @@ if __CLASS == "DRUID" then
     if not innervateTick or innervateTick <= 0 or not near(innervateTickBuffed, innervateTick) or not near(innervatePoolBuffed, innervatePool) then
         emit("FAIL Innervate's own buff counts against the mana Innervate gives")
     end
+
+    -- Dreamstate (50%) and Innervate (100%) together: no more than all of the regeneration continues while casting,
+    -- and Innervate's mana still counts against the 50% the druid has without Innervate.
+    local function withBuffs(spellIds, read)
+        __AURAS.player = {}
+        for n, spellId in ipairs(spellIds) do
+            __AURAS.player[n] = { name = __SPELL_NAMES[spellId] or ("spell " .. spellId), spellId = spellId, applications = 1,
+                sourceUnit = "player", auraInstanceID = 903 + n, duration = 10, expirationTime = 0, isHelpful = true }
+        end
+        __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+        settle()
+        local a, b = read()
+        __AURAS.player = {}
+        __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+        settle()
+        return a, b
+    end
+    local function tickAndCasting() return (innervate()), A.stats.manaRegCasting end
+    local tickDreamstate = withBuffs({ 408261 }, tickAndCasting)
+    local tickBoth, castingBoth = withBuffs({ 408261, 29166 }, tickAndCasting)
+    emit(("druid: regeneration while casting %s of %s with Dreamstate and Innervate; Innervate %s mana per tick with Dreamstate, %s with both"):format(
+        tostring(castingBoth), tostring(regen), tostring(tickDreamstate), tostring(tickBoth)))
+    if not near(castingBoth, regen) then emit("FAIL Dreamstate and Innervate together let more than all of the regeneration continue while casting") end
+    if not tickDreamstate or not near(tickBoth, tickDreamstate) or near(tickDreamstate, innervateTick) then
+        emit("FAIL with Dreamstate and Innervate up, Innervate's mana doesn't count against Dreamstate's 50% alone")
+    end
+    if not near(A.stats.manaRegCasting, casting) then emit("FAIL the regeneration while casting isn't back after Dreamstate and Innervate") end
 end
 
 -- Mage. Arcane Wrath gains 5% of maximum mana as spell power; Flamestrike burns for 4 more ticks (an area trigger

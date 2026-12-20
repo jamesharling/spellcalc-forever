@@ -407,7 +407,8 @@ function _addon:UpdateManaRegen()
 
     local spiritRegen = (12.5 + spirit / 4) / 2;
 
-    local newmanaRegCasting = spiritRegen * (stats.fsrRegenMult.val / 100);
+    -- Never more than all of it: Innervate (100%) with a talent or buff that keeps a part (Reflection, Dreamstate).
+    local newmanaRegCasting = spiritRegen * (math.min(100, stats.fsrRegenMult.val) / 100);
     local newmanaRegAura = math.max(0, Num(apiRegen) - spiritRegen);
     -- Remove minor errors in spirit regen calculation if mp5 should be 0.
     if newmanaRegAura < 0.1 then newmanaRegAura = 0 end
