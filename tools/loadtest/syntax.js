@@ -1,8 +1,9 @@
 // Syntax check of every addon Lua file (libraries included, generator tools excluded).
 //
 // luaparse's Lua 5.1 mode wrongly rejects `break;` (valid in 5.1 and used by the addon), so files
-// are parsed as Lua 5.2 and the one 5.2 feature WoW's Lua 5.1 lacks, goto/labels, is rejected
-// separately.
+// are parsed as Lua 5.2 and what 5.2 accepts but WoW's Lua 5.1 doesn't is rejected separately:
+// goto/labels, a `break` that is not the last statement of its block, and empty statements (`;;`,
+// a `;` at the start of a block). Lua 5.1 allows one `;` after each statement only.
 //
 // It also flags `Unsecret(f(...))` in the addon's own files: with a call as the only argument, the
 // call's second return value becomes Unsecret's fallback, which is just as secret as the first
@@ -47,6 +48,55 @@ function multiValueUnsecret(ast) {
     return lines;
 }
 
+/** Lua 5.2 syntax that Lua 5.1 rejects, besides goto: a break followed by another statement in its
+ * block, and a `;` that doesn't end a statement. Returns { line, what } for each. */
+function lua51Problems(src, ast) {
+    const problems = [];
+    const statementEnds = new Set(); // and table fields, which `;` may separate too
+    (function visit(node) {
+        if (Array.isArray(node)) { node.forEach(visit); return; }
+        if (!node || typeof node !== "object") return;
+        if (node.type === "TableKey" || node.type === "TableKeyString" || node.type === "TableValue") statementEnds.add(node.range[1]);
+        if (Array.isArray(node.body)) {
+            node.body.forEach((stat, i) => {
+                statementEnds.add(stat.range[1]);
+                if (stat.type === "BreakStatement" && i < node.body.length - 1) {
+                    problems.push({ line: stat.loc.start.line, what: "break is not the last statement of its block" });
+                }
+            });
+        }
+        for (const key in node) if (key !== "loc" && key !== "range") visit(node[key]);
+    })(ast);
+    // luaparse leaves `;` out of the tree (a return statement's range includes it): find them among the tokens
+    luaparse.parse(src, { wait: true, luaVersion: "5.2" });
+    let previous = null;
+    for (;;) {
+        const token = luaparse.lex();
+        if (token.type === luaparse.tokenTypes.EOF) break;
+        if (token.type === luaparse.tokenTypes.Punctuator && token.value === ";" && !statementEnds.has(token.range[1])
+            && (!previous || !statementEnds.has(previous.range[1]))) {
+            problems.push({ line: token.line, what: "empty statement (a ; that doesn't end a statement)" });
+        }
+        previous = token;
+    }
+    return problems;
+}
+
+function parse(src) {
+    return luaparse.parse(src, { luaVersion: "5.2", comments: false, locations: true, ranges: true });
+}
+
+// The check itself: what Lua 5.1 rejects must be found, what it accepts must not.
+for (const [snippet, expected] of [["while true do break; local x = 1 end", 1], ["local x = 1;; local y = 2", 1], ["; local x = 1", 1],
+    ["do ; end", 1], ["local t = { 1; 2, x = 3; [4] = 5; }", 0], ["local t = { f = function() ; end }", 1],
+    ["while true do local x = 1; break; end; f(); return", 0], ["local function f() return 1; end; repeat until f();", 0]]) {
+    const found = lua51Problems(snippet, parse(snippet)).length;
+    if (found !== expected) {
+        console.log(`SELF-TEST the Lua 5.1 check finds ${found} problems in "${snippet}", expected ${expected}`);
+        process.exit(1);
+    }
+}
+
 let bad = 0;
 for (const f of files) {
     const rel = path.relative(REPO, f);
@@ -56,7 +106,11 @@ for (const f of files) {
         console.log(`GOTO (not Lua 5.1) ${rel}`);
     }
     try {
-        const ast = luaparse.parse(src, { luaVersion: "5.2", comments: false, locations: true });
+        const ast = parse(src);
+        for (const p of lua51Problems(src, ast)) {
+            bad++;
+            console.log(`NOT LUA 5.1 ${rel}:${p.line}: ${p.what}`);
+        }
         if (!rel.startsWith("libs" + path.sep)) {
             for (const line of multiValueUnsecret(ast)) {
                 bad++;
