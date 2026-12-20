@@ -250,7 +250,7 @@ local function SealOfRighteousness(calcedSpell, effNum, spellInfo, spellName)
 end
 
 -- Seal of Fury per swing: the same Holy damage on every swing whatever the weapon, the proc spell's base value
--- plus 10% of spell power (the generator puts the proc's values on the seal).
+-- plus 8.2% of spell power (the generator puts the proc's values on the seal).
 ---@param calcedSpell CalcedSpell
 ---@param effNum integer
 ---@param spellInfo SpellInfo

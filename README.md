@@ -256,7 +256,12 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     set's bonus shows up (`/sc debug` prints "Add set bonus" when the pieces go on), and a spell the server
     changed against its tooltip (Holy Shock, Penance, Power Word: Shield and Riptide all differ from the
     table export). The spell and talent snapshot is from client build 71542, the tables from 1.60.1.71037: a
-    spell the server did not hotfix has the older build's values wherever the two builds differ.
+    spell the server did not hotfix has the older build's values wherever the two builds differ. Sayge's Dark
+    Fortune of Damage (Darkmoon Faire): the hotfix turned its 10% damage into a dummy effect and flagged the
+    buff as having no effect in raid instances, while its text still says "Increases damage by 10%", so the
+    addon leaves it out everywhere. Outside a raid, compare a hit with and without the buff: if it deals 10%
+    more, the generator should keep the 10% (`spellDataFixes.ts`), and the addon does not tell a raid instance
+    from the open world.
 11. Seal of Righteousness: the per-swing formula combines Forever's tooltip (its range runs from a fast one-hander
     to a slow two-hander) with Classic Era's weapon speed formula. The bar value matched combat log hits at low
     level without spell power. Still to check: the spell power part (7.65% with a one-hander, 12% with a

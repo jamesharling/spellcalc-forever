@@ -61,7 +61,7 @@ end);
 
 -- Oath of Light on the heal target, assumed in the settings: "increasing the healing of your Holy Light on them by
 -- up to $s1, your Flash of Light by up to $s2, and your Holy Shock by up to $s3". The three values grow with the
--- paladin's level (400 / 115 / 230 at level 60); each script's value is the amount per level. Added to the heal's
+-- paladin's level (600 / 350 / 600 at level 60); each script's value is the amount per level. Added to the heal's
 -- base value, so talents that increase the heal apply to it.
 ---@param perLevel number|nil
 ---@param calcedSpell CalcedSpell
