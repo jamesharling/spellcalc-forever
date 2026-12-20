@@ -27,7 +27,7 @@
         { "class": "SHAMAN", "name": "Riptide", "note": "on the heal target: the shaman's own Chain Heal cast on it heals for more" },
 
         { "class": "WARLOCK", "name": "Curse of the Elements" },
-        { "class": "WARLOCK", "name": "Curse of Recklessness", "note": "armor" },
+        { "class": "WARLOCK", "name": "Curse of Recklessness", "id": 11717, "note": "armor; rank 4, the learnable one (1225841 has its level, the old attack power part and no skill line)" },
         { "class": "WARLOCK", "name": "Shadow Vulnerability", "id": 17794, "note": "Improved Shadow Bolt, from caster; the value is the talent's rank" },
         { "class": "WARLOCK", "name": "Immolate", "note": "the warlock's own: Incinerate deals more damage" },
         { "class": "WARLOCK", "name": "Soul Siphon", "id": 17804, "label": "Your Corruption, Siphon Life and Bane of Agony on the target", "maxStacks": 3, "note": "the talent: Drain Life, Drain Soul and Wrack damage per such effect" },

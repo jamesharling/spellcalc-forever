@@ -1012,6 +1012,24 @@ if __CLASS == "PRIEST" then
         or not near(shield.avg, shieldBase + shieldData.coef * A.stats.spellHealing) then
         emit("FAIL Power Word: Shield doesn't scale with healing power")
     end
+    -- 10% of healing power on every rank in Forever's data, no Classic cut below level 20 (the outleveled-rank rule
+    -- cuts the bonus of low ranks instead)
+    local shieldCoefs = {}
+    for _, id in ipairs({ 17, 592, 600, SHIELD }) do
+        local e = A.spellInfo[id] and A.spellInfo[id].effects[1]
+        if not e or not near(e.coef, 0.1) then shieldCoefs[#shieldCoefs + 1] = name(id) .. " " .. tostring(e and e.coef) end
+    end
+    if #shieldCoefs > 0 then emit("FAIL Power Word: Shield ranks without 10% of healing power: " .. table.concat(shieldCoefs, ", ")) end
+
+    -- Twin Disciplines 5/5: its class mask names the heal Prayer of Mending jumps with (the client's tooltip of the
+    -- cast spell multiplies by it); the addon calculates the cast spell.
+    local POM = 1240827
+    local pom = fx(POM)
+    talents({ [1225132] = 5 })
+    local pomTwin = fx(POM)
+    talents({})
+    emit(("priest: Prayer of Mending heals %s, %s with Twin Disciplines 5/5"):format(tostring(pom.avg), tostring(pomTwin.avg)))
+    if not pom.avg or not near(pomTwin.avg, pom.avg * 1.05) then emit("FAIL Twin Disciplines 5/5 doesn't add 5% to Prayer of Mending") end
 
     -- Divine Aegis 3/3: 15% of a critical heal on top
     local flash, smite = fx(FLASH), fx(SMITE)
@@ -1402,6 +1420,16 @@ if __CLASS == "WARLOCK" then
         emit("FAIL Amplify Curse doesn't add 50% to Bane of Agony only")
     end
 
+    -- Curse of Recklessness: the learnable rank 4 (11717, 505 armor), not the unlearnable spell of the same name and
+    -- level with the old attack power part and 640 armor (1225841)
+    local recklessness
+    for _, entry in ipairs(A.assumableTargetAuras or {}) do
+        if entry.spellId == 11717 or entry.spellId == 1225841 then recklessness = entry.spellId end
+    end
+    local recklessnessEffect = A.aurasTarget[11717] and A.aurasTarget[11717][1] or {}
+    emit(("warlock: assumed Curse of Recklessness [%s] reduces armor by %s"):format(tostring(recklessness), tostring(recklessnessEffect.value)))
+    if recklessness ~= 11717 or recklessnessEffect.value ~= 505 then emit("FAIL the assumed Curse of Recklessness isn't rank 4's 505 armor") end
+
     for spellId, label in pairs({ [SOUL_SIPHON] = "Your Corruption, Siphon Life and Bane of Agony on the target", [DECIMATION] = "Target below 35% health" }) do
         local option
         for _, group in pairs(A.AssumedTargetAuraSettings()) do
@@ -1750,6 +1778,28 @@ do
         __ACTION_SLOTS[27], __ACTION_SLOTS[28] = nil, nil
         __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
     end
+end
+
+-- Explosives hit once: a bomb's 2 aura charges belong to its stun, which damage breaks, not to the damage. Charges
+-- only come with an aura the spell applies (Lightning Shield's orbs, Prayer of Mending's jumps).
+do
+    local AURA_EFFECTS = { [6] = true, [27] = true, [35] = true, [65] = true }
+    local doubled, withoutAura = {}, {}
+    for _, id in ipairs({ 4067, 19769 }) do
+        local status, cs = checkSpell(id)
+        local e = status == "ok" and cs.effects[1] or nil
+        if not e or (cs.charges or 0) > 1 or not e.avgAfterMitigation or e.avgAfterMitigation > e.avgCombined + 1e-6 then
+            doubled[#doubled + 1] = name(id)
+        end
+    end
+    for id, info in pairs(A.spellInfo) do
+        local aura = false
+        for _, e in pairs(info.effects) do aura = aura or AURA_EFFECTS[e.effectType] or false end
+        if (info.charges or 0) > 1 and not aura and #withoutAura < 5 then withoutAura[#withoutAura + 1] = name(id) end
+    end
+    emit(("explosives: %d of Big Bronze Bomb and Thorium Grenade hit more than once"):format(#doubled))
+    if #doubled > 0 then emit("FAIL explosives hit more than once: " .. table.concat(doubled, ", ")) end
+    if #withoutAura > 0 then emit("FAIL spells with charges but no aura: " .. table.concat(withoutAura, ", ")) end
 end
 
 -- Items that restore mana: a potion (direct) and a drink or periodic one

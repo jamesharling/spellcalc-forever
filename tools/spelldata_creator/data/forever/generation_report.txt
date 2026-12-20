@@ -1,6 +1,6 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-12-20T12:19:59.817Z
+Generated: 2026-12-20T12:22:45.388Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
 
@@ -929,7 +929,7 @@ The act of shapeshifting frees the caster of Polymorph and Movement Impairing ef
   SHAMAN: Stormstrike [17364], caster's own damage only
   SHAMAN: Riptide (Rank 3) [1239243], caster's own damage only
   WARLOCK: Curse of the Elements (Rank 4) [1311680]
-  WARLOCK: Curse of Recklessness (Rank 4) [1225841]
+  WARLOCK: Curse of Recklessness (Rank 4) [11717]
   WARLOCK: Shadow Vulnerability [17794], caster's own damage only
   WARLOCK: Immolate (Rank 8) [25309], caster's own damage only
   WARLOCK: Soul Siphon [17804] as "Your Corruption, Siphon Life and Bane of Agony on the target", up to 3 stacks, caster's own damage only

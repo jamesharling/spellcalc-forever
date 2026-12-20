@@ -52,6 +52,14 @@ const USEFUL_SPELL_MECHANICS: {[sm: number]: boolean} = {
     [SpellMechanic.INFECTED]: true
 }
 
+/** Effects that put an aura on a unit, which aura charges (SpellAuraOptions.ProcCharges) can belong to. */
+const AURA_APPLYING_EFFECTS = new Set<number>([
+    EFFECT_TYPE.SPELL_EFFECT_APPLY_AURA,
+    EFFECT_TYPE.SPELL_EFFECT_PERSISTENT_AREA_AURA,
+    EFFECT_TYPE.SPELL_EFFECT_APPLY_AREA_AURA_PARTY,
+    EFFECT_TYPE.SPELL_EFFECT_HEALTH_FUNNEL,
+]);
+
 const spellData = new SpellData();
 applyHotfixes(spellData);
 const skillData = new SkillData();
@@ -538,7 +546,10 @@ function buildRankInfo(spellId: number, effects: SpellEffect[]): RankInfo
         equippedWeaponMask: (spellEquippedItems && spellEquippedItems.EquippedItemClass === ItemClass.ITEM_CLASS_WEAPON) ? spellEquippedItems.EquippedItemSubclass : 0,
         noCrit: (spellMisc["Attributes_2"] & SPELL_ATTR2.SPELL_ATTR_EX2_CANT_CRIT) === SPELL_ATTR2.SPELL_ATTR_EX2_CANT_CRIT,
         forceHeal: false,
-        charges: (spellAuraOptions && spellAuraOptions.ProcCharges > 0) ? spellAuraOptions.ProcCharges : 0,
+        // Charges of an aura the spell applies (Lightning Shield's orbs). A spell whose aura is not kept has none
+        // that count: a bomb's 2 belong to its stun, which damage breaks, and it hits once.
+        charges: (spellAuraOptions && spellAuraOptions.ProcCharges > 0 && effects.some(e => AURA_APPLYING_EFFECTS.has(e.Effect)))
+            ? spellAuraOptions.ProcCharges : 0,
         spellnamecomment: nameWithRank,
         spellLevel: spellLevel.SpellLevel,
         maxLevel: spellLevel.MaxLevel,

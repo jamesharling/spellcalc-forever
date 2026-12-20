@@ -95,6 +95,28 @@ function priestFix(sd: SpellData)
 
     // Prayer of Mending: make the jump effect a dummy aura the addon handles
     const pomSpells = sd.getSpellsByName("Prayer of Mending", true) ?? [];
+    // The heal it jumps with has class mask bits of its own (word 3), which modifiers of the heal name (Twin
+    // Disciplines); the cast spell, which the addon calculates as the heal, gets them too.
+    const priestOptions = (spellId: number) =>
+    {
+        const options = sd.getSpellClassOption(spellId, true);
+        return options && options.SpellClassSet === SpellClassSetId.PRIEST ? options : undefined;
+    };
+    const firstEffect = (spellId: number) => sd.getSpellEffects(spellId, true)?.find(e => e.EffectIndex === 0)?.Effect;
+    const pomHeals = pomSpells.filter(id => priestOptions(id) && firstEffect(id) === EFFECT_TYPE.SPELL_EFFECT_HEAL);
+    for (const pomId of pomSpells)
+    {
+        const options = priestOptions(pomId);
+        if (!options || firstEffect(pomId) !== EFFECT_TYPE.SPELL_EFFECT_DUMMY) continue;
+        for (const healId of pomHeals)
+        {
+            const heal = priestOptions(healId)!;
+            options.SpellClassMask_0 = (options.SpellClassMask_0 | heal.SpellClassMask_0) >>> 0;
+            options.SpellClassMask_1 = (options.SpellClassMask_1 | heal.SpellClassMask_1) >>> 0;
+            options.SpellClassMask_2 = (options.SpellClassMask_2 | heal.SpellClassMask_2) >>> 0;
+            options.SpellClassMask_3 = (options.SpellClassMask_3 | heal.SpellClassMask_3) >>> 0;
+        }
+    }
     for (const pomId of pomSpells)
     {
         const effects = sd.getSpellEffects(pomId, true);

@@ -198,11 +198,11 @@ _addon.aurasTarget = {
             value = 10,
         },
     },
-    [1225841] = { -- Curse of Recklessness (Rank 4)
+    [11717] = { -- Curse of Recklessness (Rank 4)
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_RESISTANCE_PENETRATION,
             affectMask = 1,
-            value = 640,
+            value = 505,
         },
     },
     [17794] = { -- Shadow Vulnerability
@@ -282,7 +282,7 @@ _addon.assumableTargetAuras = {
     { spellId = 17364, class = "SHAMAN", maxStacks = 1, fromCaster = true }, -- Stormstrike
     { spellId = 1239243, class = "SHAMAN", maxStacks = 1, fromCaster = true }, -- Riptide (Rank 3)
     { spellId = 1311680, class = "WARLOCK", maxStacks = 1 }, -- Curse of the Elements (Rank 4)
-    { spellId = 1225841, class = "WARLOCK", maxStacks = 1 }, -- Curse of Recklessness (Rank 4)
+    { spellId = 11717, class = "WARLOCK", maxStacks = 1 }, -- Curse of Recklessness (Rank 4)
     { spellId = 17794, class = "WARLOCK", maxStacks = 1, fromCaster = true }, -- Shadow Vulnerability
     { spellId = 25309, class = "WARLOCK", maxStacks = 1, fromCaster = true }, -- Immolate (Rank 8)
     { spellId = 17804, class = "WARLOCK", maxStacks = 3, fromCaster = true, label = "Your Corruption, Siphon Life and Bane of Agony on the target" }, -- Soul Siphon

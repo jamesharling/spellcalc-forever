@@ -25,7 +25,7 @@ _addon.spellInfo = {
                 valueBase = 57,
                 valueRange = 0,
                 valuePerLevel = 1,
-                coef = 0.0475,
+                coef = 0.1,
                 coefAP = 0,
             },
         }
@@ -122,7 +122,7 @@ _addon.spellInfo = {
                 valueBase = 112,
                 valueRange = 0,
                 valuePerLevel = 1.60000002384,
-                coef = 0.07,
+                coef = 0.1,
                 coefAP = 0,
             },
         }
@@ -199,7 +199,7 @@ _addon.spellInfo = {
                 valueBase = 200,
                 valueRange = 0,
                 valuePerLevel = 2.09999990463,
-                coef = 0.0925,
+                coef = 0.1,
                 coefAP = 0,
             },
         }
@@ -4394,7 +4394,13 @@ _addon.spellClassSet = {
             20770, -- Resurrection (Rank 5)
         },
         [2097152] = {
+            401859, -- Prayer of Mending (Rank 1)
             401863, -- Prayer of Mending
+            401880, -- Prayer of Mending (Rank 1)
+            1240826, -- Prayer of Mending (Rank 2)
+            1240827, -- Prayer of Mending (Rank 3)
+            1240918, -- Prayer of Mending (Rank 2)
+            1240919, -- Prayer of Mending (Rank 3)
             1313379, -- Prayer of Mending
             1313381, -- Prayer of Mending
         },
