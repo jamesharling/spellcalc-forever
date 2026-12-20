@@ -133,7 +133,8 @@ from upstream SpellCalc in more than the TOC:
   every spell; "Your Fire effects on the target" (0–4) gives Fire spells the Fire Power talent's bonus per
   effect. Fingers of Frost procs are not tracked; select "Frozen target" to see those numbers. Ice Lance has no
   spell power coefficient in the client data, so none is added. Missile Barrage's shorter channel is not
-  calculated.
+  calculated. Frostfire Bolt counts as Fire and Frost: it gets the larger spell power, damage bonus and damage
+  taken (Fire Vulnerability, for one) of the two schools, and the lower resistance.
 - **Paladin.** Consecration is shown for one of the first 4 enemies that enter it: its tick has a part every
   enemy takes (12 at rank 5, no spell power) and a part only those first enemies take (27 plus 4.2% of spell
   power), added together. Later enemies take the first part only. Templar's Bulwark absorbs your maximum health.
@@ -258,7 +259,8 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     multiplies with other damage bonuses, as assumed. Its text says "Effects which mix multiple schools of magic
     do not qualify": the addon gives Frostfire Bolt (Fire and Frost) the bonus; compare Frostfire Bolt hits with
     4 of your Fire effects on a target dummy against hits with none, and check whether a Frostfire Bolt on the
-    target counts as one of the Fire effects for Fireball. Frost Ward's and Ice Barrier's tooltips against the
+    target counts as one of the Fire effects for Fireball. Whether a Fire-only and a Frost-only bonus both count
+    on Frostfire Bolt (the addon takes the larger). Frost Ward's and Ice Barrier's tooltips against the
     addon with and without Frost Warding. A Flamestrike burn tick against the tooltip's "over 8 sec" total / 4.
 14. Paladin: does Exorcism show the addon's lines at all, and with which base damage (the Exorcist ranks have
     more than the plain ones; `/sc debug` prints the spell ID that is calculated)? A Consecration tick on a

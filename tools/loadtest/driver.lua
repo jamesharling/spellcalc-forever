@@ -769,6 +769,44 @@ if __CLASS == "MAGE" then
     if #igniteFire > 0 then emit("FAIL Ignite 5/5 doesn't burn after a critical strike of " .. table.concat(igniteFire, ", ")) end
     if #igniteOther > 0 then emit("FAIL Ignite 5/5 burns after a critical strike of spells without Fire: " .. table.concat(igniteOther, ", ")) end
 
+    -- Frostfire Bolt counts as Fire and Frost: Fire Vulnerability (5 x 3% Fire damage taken) raises it like Fireball,
+    -- it gets the larger spell power of the two schools, and the lower resistance counts.
+    local FROSTFIRE, VULNERABILITY = 1237313, 22959
+    local function resistOf(id)
+        local status, cs = checkSpell(id)
+        return status == "ok" and cs.avgResist or nil
+    end
+    local frostfire = fx(FROSTFIRE)
+    assume(VULNERABILITY, 5)
+    local frostfireVuln, fireballVuln, boltVuln = fx(FROSTFIRE), fx(FIREBALL), fx(FROSTBOLT)
+    assume(VULNERABILITY, nil)
+    local spellBonus = GetSpellBonusDamage
+    GetSpellBonusDamage = function(school) if school == 3 then return 500 end return spellBonus(school) end
+    __FireEvent("SPELL_POWER_CHANGED")
+    settle()
+    local frostfireFire = fx(FROSTFIRE)
+    GetSpellBonusDamage = spellBonus
+    __FireEvent("SPELL_POWER_CHANGED")
+    SpellCalc_settings.resOverrideFrost = 300
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    local resistFrostfire, resistFrostbolt, resistFireball = resistOf(FROSTFIRE), resistOf(FROSTBOLT), resistOf(FIREBALL)
+    SpellCalc_settings.resOverrideFrost = 0
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    local frostfireCoef = A.spellInfo[FROSTFIRE].effects[1].coef
+    emit(("mage: Frostfire Bolt %s, %s with Fire Vulnerability x5, %s with 500 Fire spell power; resisted %s against 300 Frost resistance (Frostbolt %s)"):format(
+        tostring(frostfire.avg), tostring(frostfireVuln.avg), tostring(frostfireFire.avg), tostring(resistFrostfire), tostring(resistFrostbolt)))
+    if not frostfire.avg or not near(frostfireVuln.avg, frostfire.avg * 1.15) or not near(fireballVuln.avg, (fireball.avg or 0) * 1.15) or not near(boltVuln.avg, bolt.avg) then
+        emit("FAIL Fire Vulnerability x5 doesn't add 15% to Frostfire Bolt and Fireball only")
+    end
+    if frostfireFire.spellPower ~= 500 or not near(frostfireFire.avg, (frostfire.avg or 0) + 100 * frostfireCoef) then
+        emit("FAIL Frostfire Bolt doesn't use the larger spell power of Fire and Frost")
+    end
+    if not resistFrostfire or not near(resistFrostfire, resistFireball) or not (resistFrostbolt and resistFrostbolt > resistFrostfire) then
+        emit("FAIL Frostfire Bolt isn't checked against the lower of Fire and Frost resistance")
+    end
+
     local differ, examples = 0, {}
     for id, v in pairs(runAll("mage checked")) do
         if base[id] and math.abs(base[id] - v) > 1e-6 then

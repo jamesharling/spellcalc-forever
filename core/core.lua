@@ -127,6 +127,31 @@ local function LowRankShare(spellInfo)
 end
 _addon.LowRankShare = LowRankShare;
 
+---@type table<integer, SpellSchool[]>
+local schoolsByMask = {};
+
+---The schools of a spell's school mask. Frostfire Bolt counts as Fire and Frost: it gets the larger spell power,
+---damage bonus and damage taken of the two, and the lower resistance (MagicCalc).
+---@param spellInfo SpellInfo
+---@return SpellSchool[]
+local function SpellSchools(spellInfo)
+    local mask = spellInfo.schoolMask or 0;
+    local schools = schoolsByMask[mask];
+    if not schools then
+        schools = {};
+        local maskBit = 1;
+        for school = SCHOOL.PHYSICAL, SCHOOL.ARCANE do
+            if bit.band(mask, maskBit) > 0 then
+                table.insert(schools, school);
+            end
+            maskBit = maskBit * 2;
+        end
+        schoolsByMask[mask] = schools;
+    end
+    return schools;
+end
+_addon.SpellSchools = SpellSchools;
+
 local function SetBaseModifiers(isDmg, isHeal, spellId, calcedSpell, isDuration, si, calcedEffect, effectData, spellName)
     local bonusMod = 1;
     local baseMod = 1;
@@ -149,19 +174,30 @@ local function SetBaseModifiers(isDmg, isHeal, spellId, calcedSpell, isDuration,
             end
         end
 
+        -- The larger of each school's for a spell of two (Frostfire Bolt)
+        local damageDone, damageTaken = stats.schoolModPctDamageMult[si.school], stats.targetSchoolModDamageTaken[si.school];
+        for _, school in ipairs(SpellSchools(si)) do
+            if stats.schoolModPctDamageMult[school].currentMult > damageDone.currentMult then
+                damageDone = stats.schoolModPctDamageMult[school];
+            end
+            if stats.targetSchoolModDamageTaken[school].val > damageTaken.val then
+                damageTaken = stats.targetSchoolModDamageTaken[school];
+            end
+        end
+
         --bonusMod = bonusMod * PctMult(stats.schoolModPctDamage[school].val);
         --calcedSpell:AddToBuffList(stats.schoolModPctDamage[school].buffs);
-        bonusMod = bonusMod * stats.schoolModPctDamageMult[si.school].currentMult;
-        calcedSpell:AddToBuffList(stats.schoolModPctDamageMult[si.school].buffs);
+        bonusMod = bonusMod * damageDone.currentMult;
+        calcedSpell:AddToBuffList(damageDone.buffs);
 
         if stats.versusModPctDamage[_addon.Target.creatureType] then
             bonusMod = bonusMod * PctMult(stats.versusModPctDamage[_addon.Target.creatureType].val);
             calcedSpell:AddToBuffList(stats.versusModPctDamage[_addon.Target.creatureType].buffs);
         end
 
-        if stats.targetSchoolModDamageTaken[si.school].val ~= 0 then
-            bonusMod = bonusMod * PctMult(stats.targetSchoolModDamageTaken[si.school].val);
-            calcedSpell:AddToBuffList(stats.targetSchoolModDamageTaken[si.school].buffs);
+        if damageTaken.val ~= 0 then
+            bonusMod = bonusMod * PctMult(damageTaken.val);
+            calcedSpell:AddToBuffList(damageTaken.buffs);
         end
 
         if stats.targetSpellModDmgTakenPersonal[spellId] ~= nil then
@@ -789,7 +825,11 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
             elseif effectData.forceScaleWithHeal then
                 calcedEffect.spellPower = stats.spellHealing + extraHealPower;
             else
-                calcedEffect.spellPower = stats.spellPower[spellInfo.school] + extraSpellPower;
+                local schoolPower = stats.spellPower[spellInfo.school];
+                for _, school in ipairs(SpellSchools(spellInfo)) do
+                    schoolPower = math.max(schoolPower, stats.spellPower[school]);
+                end
+                calcedEffect.spellPower = schoolPower + extraSpellPower;
             end
 
             -- "This spell gains additional Spell Damage equal to 5% of your maximum Mana" (Arcane Wrath).

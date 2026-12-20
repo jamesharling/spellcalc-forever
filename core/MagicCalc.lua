@@ -50,9 +50,20 @@ end
 function MagicCalc:GetAvgResist()
     local tData = _addon.Target;
     local pLevel = UnitLevel("player");
-    local baseRes = tData:GetEffectiveResistance(self.spellInfo.school);
+    -- A spell of two schools (Frostfire Bolt) is checked against the lower resistance.
+    local school = self.spellInfo.school;
+    local function Remaining(s)
+        local res = tData:GetEffectiveResistance(s);
+        return res - math.min(res, stats.schoolModSpellPen[s].val);
+    end
+    for _, other in ipairs(_addon.SpellSchools(self.spellInfo)) do
+        if Remaining(other) < Remaining(school) then
+            school = other;
+        end
+    end
+    local baseRes = tData:GetEffectiveResistance(school);
     local resistanceFromLevel = math.max(tData.levelDiff * 8, 0);
-    local penetration = stats.schoolModSpellPen[self.spellInfo.school].val;
+    local penetration = stats.schoolModSpellPen[school].val;
     local effectiveRes = baseRes + resistanceFromLevel - math.min(baseRes, penetration);
     local avgResisted = math.min(0.75 * (effectiveRes / math.max(pLevel * 5, 100)), 0.75);
     return avgResisted, baseRes, penetration, resistanceFromLevel;
