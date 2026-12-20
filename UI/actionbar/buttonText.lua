@@ -168,9 +168,13 @@ end
 
 --- Add strings to ElvUI buttons.
 local function CreateElvUIButtonFS()
-    for bar = 1, 10 do
+    -- Bars 13-15 are Blizzard's action bars 6-8 (action pages 13-15).
+    for _, bar in ipairs({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 }) do
         for button = 1, 12 do
-            buttonFontStrings[(bar - 1) * 12 + button] = CreateActionButtonFS(_G["ElvUI_Bar"..bar.."Button"..button]);
+            local buttonFrame = _G["ElvUI_Bar"..bar.."Button"..button];
+            if buttonFrame then
+                buttonFontStrings[(bar - 1) * 12 + button] = CreateActionButtonFS(buttonFrame);
+            end
         end
     end
 end
@@ -178,7 +182,7 @@ end
 --- Add strings to Bartender4 buttons.
 local function CreateBT4ButtonFS()
     -- BT4 doesn't even create disabled bars and buttons, only add created ones now
-    for i = 1, 120 do
+    for i = 1, 180 do
         if _G["BT4Button"..i] then
             buttonFontStrings[i] = CreateActionButtonFS(_G["BT4Button"..i]);
         end

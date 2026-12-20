@@ -366,6 +366,18 @@ for i = 1, 12 do
         newObject("CheckButton", bar .. i, UIParent)
     end
 end
+-- The ElvUI run of run.js: ElvUI's bars 1-10 and 13-15 (action pages 13-15, Blizzard's bars 6-8), 12 buttons each.
+__BARS = __BARS or false -- set by run.js (driver.lua)
+if __BARS == "ELVUI" then
+    for _, barNum in ipairs({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 }) do
+        local bar = newObject("Frame", "ElvUI_Bar" .. barNum, UIParent)
+        bar:SetAttribute("state-page", barNum)
+        for i = 1, 12 do
+            local button = newObject("CheckButton", "ElvUI_Bar" .. barNum .. "Button" .. i, bar)
+            button.cooldown = newObject("Cooldown", nil, button)
+        end
+    end
+end
 
 --- Fire an event to every frame that registered it.
 function __FireEvent(event, ...)

@@ -188,6 +188,44 @@ if __BOOT then
     return table.concat(out, "\n")
 end
 
+-- The run with __BARS = "ELVUI" (see wow_env.lua): ElvUI's bars 1-10 and 13-15 instead of the stock bars. Bars
+-- 13-15 are action pages 13-15 (slots 145-180); bar 1 pages through ElvUI's state-page attribute (a druid's forms).
+if __BARS == "ELVUI" then
+    local abv = A.ActionBarValues
+    local spells = {}
+    for _, id in ipairs(spellIds) do
+        if #spells == 3 then break end
+        if id ~= 6603 and checkSpell(id) == "ok" then spells[#spells + 1] = id end
+    end
+    local slots = { 1, 13, 109, 145, 156, 157, 168, 169, 180 }
+    for _, slot in ipairs(slots) do __ACTION_SLOTS[slot] = spells[1] end
+    __ACTION_SLOTS[73], __ACTION_SLOTS[97] = spells[2], spells[3]
+    __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
+    __TickOnUpdate(50, 0.1)
+    local text, missing = abv:GetSlotText(1), {}
+    for _, slot in ipairs(slots) do
+        if not abv:GetSlotText(slot) or abv:GetSlotText(slot) == "" or abv:GetSlotText(slot) ~= text then missing[#missing + 1] = slot end
+    end
+    emit(("ElvUI bars: %d of %d slots show their spell's value (%s)"):format(#slots - #missing, #slots, tostring(text)))
+    if not text or text == "" then emit("FAIL ElvUI bar 1 shows no value") end
+    if #missing > 0 then emit("FAIL ElvUI slots without a value: " .. table.concat(missing, ", ")) end
+
+    -- Bar 1 to page 7 (cat form), page 9 (bear form), 7 and back to 1. Bars 7 and 9 show those slots themselves.
+    local expected = { [7] = abv:GetSlotText(73), [9] = abv:GetSlotText(97), [1] = text }
+    local steps, wrong = {}, false
+    for _, page in ipairs({ 7, 9, 7, 1 }) do
+        ElvUI_Bar1:SetAttribute("state-page", page)
+        __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
+        __TickOnUpdate(20, 0.1)
+        local shownText = abv:GetSlotText(1)
+        steps[#steps + 1] = ("%d:%s"):format(page, tostring(shownText))
+        if not shownText or shownText == "" or shownText ~= expected[page] then wrong = true end
+    end
+    emit(("ElvUI paging: bar 1 shows %s (pages 7 and 9 hold %s and %s)"):format(table.concat(steps, " "), tostring(expected[7]), tostring(expected[9])))
+    if wrong then emit("FAIL ElvUI bar 1 doesn't show the spells of its pages") end
+    return table.concat(out, "\n")
+end
+
 ---Calculate all spells; returns counts and a value snapshot per spell.
 local function runAll(phase)
     local counts = { ok = 0, ["nil"] = 0, error = 0, bad = 0, tooltipLines = 0, tooltipErrors = 0, noTooltip = 0 }

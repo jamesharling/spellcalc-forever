@@ -323,8 +323,10 @@ do
             return true;
         elseif actionbarSupport == "ELVUI" then
             pageAttribute = "state-page";
-            for i = 1, 10 do
-                AddPagingBar("ElvUI_Bar" .. i, i);
+            for _, i in ipairs({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 }) do
+                if _G["ElvUI_Bar" .. i] then
+                    AddPagingBar("ElvUI_Bar" .. i, i);
+                end
             end
             return true;
         elseif actionbarSupport == "DOMINOS" then
@@ -336,7 +338,7 @@ do
         elseif actionbarSupport == "BT4" then
             pageAttribute = "state-page";
             -- BT4 creates bars on-demand only
-            for i = 1, 10 do
+            for i = 1, 15 do
                 if _G["BT4Bar" .. i] then
                     AddPagingBar("BT4Bar" .. i, i);
                 end

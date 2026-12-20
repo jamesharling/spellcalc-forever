@@ -59,7 +59,8 @@ from upstream SpellCalc in more than the TOC:
 - **Action bar text** sits on its own overlay frame above the button's cooldown swipe (text drawn on the
   button itself is hidden by the swipe), and Settings > Actionbar adds an anchor point with x/y pixel
   offsets, thick outline styles and a drop shadow. The old "percent of button height" position migrates to
-  the bottom anchor with a matching offset. The stock action bars 6–8 (slots 145–180) get values too.
+  the bottom anchor with a matching offset. The stock action bars 6–8 (slots 145–180) get values too, and so
+  do ElvUI's bars 13–15, which use the same slots.
 - **Talents** are read from the trait system (`C_SpecializationInfo` / `C_ClassTalents` + `C_Traits`), which is how
   Forever stores its classic-style trees. Talent data is keyed by the rank-1 spell ID of each talent
   (`spellId` in `data/forever/classes/*_talents.lua`) instead of tree/tier/column.
