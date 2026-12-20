@@ -14,8 +14,9 @@ local function settle()
     __RunTimers(60)
 end
 
--- Saved settings from before the action bar text rework (version 3, percent position): must migrate.
-if not __UNSUPPORTED then
+-- Saved settings from before the action bar text rework (version 3, percent position): must migrate. The run
+-- with __FRESH (run.js) starts without saved settings, as a new installation.
+if not __UNSUPPORTED and not __FRESH then
     SpellCalc_settings = { version = 3, abPosition = 50, firstStart = false }
 end
 
@@ -185,6 +186,45 @@ if __BOOT then
         end
         if afterWarned then emit("FAIL the tooltip still says something was not read") end
     end
+    return table.concat(out, "\n")
+end
+
+-- The run with __FRESH: no saved settings. The defaults are written, every spell is calculated and has a
+-- tooltip, a button shows its spell's value and /sc opens the settings.
+if __FRESH then
+    local sv = SpellCalc_settings
+    local errors, lines, slotted = 0, 0, nil
+    for _, id in ipairs(spellIds) do
+        local status, detail = checkSpell(id)
+        if status == "error" or status == "bad" then
+            errors = errors + 1
+            if errors <= 3 then emit(("FAIL fresh install: %s %s: %s"):format(status, name(id), (tostring(detail):gsub("\n.*", "")))) end
+        end
+        if status == "ok" and not slotted and id ~= 6603 then slotted = id end
+        local n, err = tooltipFor(id)
+        if err then
+            errors = errors + 1
+            if errors <= 3 then emit(("FAIL fresh install: tooltip error %s: %s"):format(name(id), (tostring(err):gsub("\n.*", "")))) end
+        else
+            lines = lines + n
+        end
+    end
+    __ACTION_SLOTS[1] = slotted
+    __FireEvent("ACTIONBAR_SLOT_CHANGED", 1)
+    __TickOnUpdate(50, 0.1)
+    local text = A.ActionBarValues:GetSlotText(1)
+    local opened = 0
+    local openToCategory = Settings.OpenToCategory
+    Settings.OpenToCategory = function() opened = opened + 1 end
+    local ok, err = xpcall(SlashCmdList.SPELLCALC, debug.traceback, "")
+    Settings.OpenToCategory = openToCategory
+    emit(("fresh install: settings version %s, %d spells with %d tooltip lines, %s shows %s on a button, /sc opened the settings %d times"):format(
+        tostring(type(sv) == "table" and sv.version), #spellIds, lines, name(slotted or 0), tostring(text), opened))
+    if type(sv) ~= "table" or type(sv.version) ~= "number" or sv.version < 4 or sv.abAnchor == nil or type(sv.assumedTargetAuras) ~= "table" then
+        emit("FAIL fresh install: the default settings are not written")
+    end
+    if lines == 0 or not text or text == "" then emit("FAIL fresh install: no tooltip lines or no value on the button") end
+    if not ok or opened ~= 1 then emit("FAIL fresh install: /sc doesn't open the settings: " .. (tostring(err):gsub("\n.*", ""))) end
     return table.concat(out, "\n")
 end
 
@@ -2211,6 +2251,51 @@ do
     if shown == 0 or negative > 0 then emit("FAIL a cost the regeneration covers isn't an effective cost of 0: " .. tostring(example)) end
 end
 
+-- Settings > Calculation > Effective Mana Pool: every choice adds its mana to the pool the casts until out of mana
+-- come from (a rune 1200, a potion its own amount, Innervate the regeneration it gives); none adds nothing.
+do
+    local registry = LibStub("AceConfigRegistry-3.0")
+    local okOptions, options = pcall(registry.GetOptionsTable, registry, ADDON, "dialog", "AceConfigDialog-3.0")
+    local poolArgs = okOptions and options.args.calcGroup.args.effManaGroup.args
+    local probe = sampleIds[1]
+    local function casts()
+        A:TriggerUpdate()
+        settle()
+        local status, cs = checkSpell(probe)
+        return status == "ok" and cs.castingData.castsToOom or nil
+    end
+    local manaMax, baseCasts = A.stats.manaMax, casts()
+    local wrong = {}
+    local function expect(what, more)
+        local pool, n = A:GetEffectiveManaPool(), casts()
+        if not (pool > manaMax) or (more and pool ~= manaMax + more) or not (n and baseCasts and n > baseCasts) then
+            wrong[#wrong + 1] = ("%s: pool %s, %s casts"):format(what, tostring(pool), tostring(n))
+        end
+    end
+    SpellCalc_settings.calcEffManaRune = true
+    expect("rune", 1200)
+    SpellCalc_settings.calcEffManaRune = false
+    SpellCalc_settings.calcEffManaInnervate = true
+    expect("Innervate")
+    SpellCalc_settings.calcEffManaInnervate = false
+    local choices = {}
+    for value in pairs(poolArgs and poolArgs.calcEffManaPotionTypeNew.values or {}) do choices[#choices + 1] = value end
+    table.sort(choices)
+    for _, value in ipairs(choices) do
+        SpellCalc_settings.calcEffManaPotionTypeNew = value
+        if value == "NONE" then
+            if A:GetEffectiveManaPool() ~= manaMax or casts() ~= baseCasts then wrong[#wrong + 1] = "no potion adds mana" end
+        else
+            expect(value)
+        end
+    end
+    SpellCalc_settings.calcEffManaPotionTypeNew = "NONE"
+    casts()
+    emit(("effective mana pool: %d potion choices, rune and Innervate on %s (%s casts until out of mana without them)"):format(#choices,
+        name(probe), tostring(baseCasts)))
+    if #choices < 2 or #wrong > 0 then emit("FAIL effective mana pool choices: " .. (#choices < 2 and "no potion choices" or table.concat(wrong, "; "))) end
+end
+
 -- Cast times and costs as the client reports them for other spells than a 2 s cast for 100 mana: an instant
 -- takes the global cooldown, a long cast its cast time; a spell without a cost has no effective cost and no per
 -- mana or until out of mana values; rage, energy and health costs are labelled by their resource.
@@ -3275,6 +3360,33 @@ do
     if not targetOk then emit("FAIL the level difference to the target doesn't follow a level-up: " .. withTarget) end
     if not noTargetOk then emit("FAIL the default target level doesn't follow a level-up: " .. noTarget) end
     if A.Target.level ~= 60 + offset then emit("FAIL the default target level isn't back at 60 after the level checks") end
+end
+
+-- Spell hit by level difference: 96% against an equal target, 83% three levels above, 11% less per level after
+-- that against a creature (6% at +10), 7% less per level against a player (73% at +5), 100% four levels below
+-- (the hit chance with the bonus is at most 99%).
+do
+    local NUKES = { DRUID = "Starfire", MAGE = "Fireball", PALADIN = "Exorcism", PRIEST = "Mind Blast", SHAMAN = "Lightning Bolt", WARLOCK = "Shadow Bolt" }
+    local nuke, nukeLevel
+    for _, id in ipairs(spellIds) do
+        if __SPELL_NAMES[id] == NUKES[__CLASS] and (not nukeLevel or A.spellInfo[id].spellLevel > nukeLevel) then nuke, nukeLevel = id, A.spellInfo[id].spellLevel end
+    end
+    local function hitAgainst(level, isPlayer)
+        selectTarget({ name = "Target", level = level, creatureType = { "Humanoid", 7 }, class = "WARRIOR", isPlayer = isPlayer })
+        local status, cs = checkSpell(nuke)
+        if status ~= "ok" then return nil end
+        return cs.hitChanceBase, cs.hitChance
+    end
+    local got = { hitAgainst(60, false), hitAgainst(63, false), hitAgainst(70, false), hitAgainst(65, true), hitAgainst(50, false) }
+    local _, lowFull = hitAgainst(50, false)
+    selectTarget(nil)
+    emit(("spell hit: %s against level 60, 63, 70, a level 65 player and level 50: %s (%s with the bonus)"):format(name(nuke), table.concat({ tostring(got[1]),
+        tostring(got[2]), tostring(got[3]), tostring(got[4]), tostring(got[5]) }, ", "), tostring(lowFull)))
+    local want = { 96, 83, 6, 73, 100 }
+    for i = 1, #want do
+        if got[i] ~= want[i] then emit("FAIL spell hit chances by level difference aren't 96, 83, 6, 73 and 100") break end
+    end
+    if lowFull ~= 99 then emit("FAIL the spell hit chance isn't capped at 99%") end
 end
 
 -- A secret shapeshift form (combat restrictions): no error, and the stance is read again after combat.

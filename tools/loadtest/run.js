@@ -162,19 +162,23 @@ const BOOT_TITLES = { readable: "UI reload in a raid, out of combat", secret: "U
 // A mage is loaded once more with ElvUI's action bars instead of the stock ones (__BARS in wow_env.lua).
 const BARS = { MAGE: ["ELVUI"] };
 const BARS_TITLES = { ELVUI: "ElvUI action bars" };
+// A shaman is loaded once more as a fresh install: no saved settings at all (__FRESH in driver.lua).
+const FRESH = new Set(["SHAMAN"]);
 const runs = [];
 for (const cls of classes) {
     runs.push({ cls });
     for (const boot of BOOTS[cls] || []) runs.push({ cls, boot });
     for (const bars of BARS[cls] || []) runs.push({ cls, bars });
+    if (FRESH.has(cls)) runs.push({ cls, fresh: true });
 }
 
-for (const { cls, boot, bars } of runs) {
+for (const { cls, boot, bars, fresh } of runs) {
     const L = lauxlib.luaL_newstate();
     lualib.luaL_openlibs(L);
 
     if (boot) { lua.lua_pushstring(L, to_luastring(boot)); lua.lua_setglobal(L, to_luastring("__BOOT")); }
     if (bars) { lua.lua_pushstring(L, to_luastring(bars)); lua.lua_setglobal(L, to_luastring("__BARS")); }
+    lua.lua_pushboolean(L, !!fresh); lua.lua_setglobal(L, to_luastring("__FRESH"));
     lua.lua_pushstring(L, to_luastring(cls)); lua.lua_setglobal(L, to_luastring("__CLASS"));
     lua.lua_pushstring(L, to_luastring(ADDON)); lua.lua_setglobal(L, to_luastring("__ADDON_NAME"));
     lua.lua_pushboolean(L, UNSUPPORTED.includes(cls)); lua.lua_setglobal(L, to_luastring("__UNSUPPORTED"));
@@ -213,7 +217,7 @@ for (const { cls, boot, bars } of runs) {
     const ok = loadErrors.length === 0 && runtimeErrors.length === 0 && errorPrints.length === 0 && bad.length === 0 && !lines.some(l => l.startsWith("DRIVER ERROR"));
     if (!ok) failures++;
 
-    console.log(`\n=== ${cls}${boot ? ` (${BOOT_TITLES[boot]})` : ""}${bars ? ` (${BARS_TITLES[bars]})` : ""}: ${ok ? "OK" : "PROBLEMS"}`);
+    console.log(`\n=== ${cls}${boot ? ` (${BOOT_TITLES[boot]})` : ""}${bars ? ` (${BARS_TITLES[bars]})` : ""}${fresh ? " (fresh install, no saved settings)" : ""}: ${ok ? "OK" : "PROBLEMS"}`);
     for (const e of loadErrors) console.log("  LOAD ERROR " + e.split("\n").slice(0, verbose ? 20 : 4).join("\n    "));
     const uniqueRuntime = new Map();
     for (const e of runtimeErrors) { const key = e.split("\n")[0]; uniqueRuntime.set(key, { count: (uniqueRuntime.get(key)?.count || 0) + 1, full: e }); }
