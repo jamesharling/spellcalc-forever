@@ -14,7 +14,42 @@ local HOLY_SHOCK = GetSpellInfo(20473);
 local MAUL = GetSpellInfo(6807);
 local HEROIC_STRIKE = GetSpellInfo(284);
 
+local SPELL_EFFECT_TYPES = _addon.CONST.SPELL_EFFECT_TYPES;
+local AURA_TYPES = _addon.CONST.SPELL_AURA_TYPES;
+
 local CostHandler = {};
+
+--- A spell modifier of the spell. Modifiers on Judgement have the class mask of the Judgement spell, not of
+--- the seal's judgement damage spell the addon calculates.
+---@param statTable table<integer, UniformStat>
+---@param spellId integer
+---@return UniformStat|nil
+local function SpellMod(statTable, spellId)
+    local mod = statTable[spellId];
+    if mod == nil and spellId == _addon.judgementSpell then
+        mod = statTable[_addon.CONST.JUDGEMENT_ID];
+    end
+    return mod;
+end
+
+--- Whether the spell deals damage that can be a critical strike: direct damage, or periodic damage that a
+--- modifier allows to crit.
+---@param spellInfo SpellInfo
+---@param spellId integer
+---@return boolean
+local function CanCritDamage(spellInfo, spellId)
+    for _, effectData in pairs(spellInfo.effects) do
+        if effectData.effectType == SPELL_EFFECT_TYPES.SPELL_EFFECT_SCHOOL_DAMAGE
+        or effectData.effectType == SPELL_EFFECT_TYPES.SPELL_EFFECT_HEALTH_LEECH then
+            return true;
+        end
+        if (effectData.auraType == AURA_TYPES.SPELL_AURA_PERIODIC_DAMAGE or effectData.auraType == AURA_TYPES.SPELL_AURA_PERIODIC_LEECH)
+        and stats.spellModAllowDotCrit[spellId] and stats.spellModAllowDotCrit[spellId].val > 0 then
+            return true;
+        end
+    end
+    return false;
+end
 
 --- Set vars for mana cost.
 ---@param calcedSpell CalcedSpell
@@ -41,9 +76,10 @@ function CostHandler.Mana(calcedSpell, spellInfo, spellName, spellId)
         calcedSpell.effectiveCost = calcedSpell.effectiveCost - (effCastTime - 5) * ofsrRegen;
     end
 
-    if stats.spellModClearCastChance[spellId] and stats.spellModClearCastChance[spellId].val > 0 then
-        calcedSpell.effectiveCost = calcedSpell.effectiveCost - calcedSpell.baseCost * (stats.spellModClearCastChance[spellId].val / 100);
-        calcedSpell:AddToBuffList(stats.spellModClearCastChance[spellId].buffs);
+    local clearCastChance = SpellMod(stats.spellModClearCastChance, spellId);
+    if clearCastChance and clearCastChance.val > 0 then
+        calcedSpell.effectiveCost = calcedSpell.effectiveCost - calcedSpell.baseCost * (clearCastChance.val / 100);
+        calcedSpell:AddToBuffList(clearCastChance.buffs);
     elseif stats.clearCastChanceDmg.val > 0 and bit.band(calcedSpell.effects[1].effectFlags, AEF.HEAL + AEF.ABSORB) == 0 then
         calcedSpell.effectiveCost = calcedSpell.effectiveCost - calcedSpell.baseCost * (stats.clearCastChanceDmg.val / 100);
         calcedSpell:AddToBuffList(stats.clearCastChanceDmg.buffs);
@@ -52,9 +88,10 @@ function CostHandler.Mana(calcedSpell, spellInfo, spellName, spellId)
         calcedSpell:AddToBuffList(stats.clearCastChance.buffs);
     end
 
-    if stats.spellModManaRestore[spellId] and stats.spellModManaRestore[spellId].val > 0 then
-        calcedSpell.effectiveCost = calcedSpell.effectiveCost - stats.spellModManaRestore[spellId].val;
-        calcedSpell:AddToBuffList(stats.spellModManaRestore[spellId].buffs);
+    local manaRestore = SpellMod(stats.spellModManaRestore, spellId);
+    if manaRestore and manaRestore.val > 0 then
+        calcedSpell.effectiveCost = calcedSpell.effectiveCost - manaRestore.val;
+        calcedSpell:AddToBuffList(manaRestore.buffs);
     end
 
     if stats.castManaRestoreAvg.val > 0 then
@@ -62,9 +99,10 @@ function CostHandler.Mana(calcedSpell, spellInfo, spellName, spellId)
         calcedSpell:AddToBuffList(stats.castManaRestoreAvg.buffs);
     end
 
-    if stats.spellModCritManaRestore[spellId] and stats.spellModCritManaRestore[spellId].val > 0 then
-        calcedSpell.effectiveCost = calcedSpell.effectiveCost - (calcedSpell.critChance / 100) * stats.spellModCritManaRestore[spellId].val;
-        calcedSpell:AddToBuffList(stats.spellModCritManaRestore[spellId].buffs);
+    local critManaRestore = SpellMod(stats.spellModCritManaRestore, spellId);
+    if critManaRestore and critManaRestore.val > 0 then
+        calcedSpell.effectiveCost = calcedSpell.effectiveCost - (calcedSpell.critChance / 100) * critManaRestore.val;
+        calcedSpell:AddToBuffList(critManaRestore.buffs);
     end
 
     local baseCost = 0;
@@ -77,7 +115,7 @@ function CostHandler.Mana(calcedSpell, spellInfo, spellName, spellId)
 
     if stats.illumination.val > 0 then
         if (class == "PALADIN" and (bit.band(calcedSpell.effects[1].effectFlags, AEF.HEAL) > 0 or spellName == HOLY_SHOCK))
-        or (class == "MAGE" and (spellInfo.school == _addon.CONST.SCHOOL.FIRE or spellInfo.school == _addon.CONST.SCHOOL.FROST))
+        or (class == "MAGE" and (spellInfo.school == _addon.CONST.SCHOOL.FIRE or spellInfo.school == _addon.CONST.SCHOOL.FROST) and CanCritDamage(spellInfo, spellId))
         or (class == "DRUID" and spellName == HEALING_TOUCH)
         or (class == "SHAMAN" and bit.band(calcedSpell.effects[1].effectFlags, AEF.HEAL) == 0 and (spellInfo.school == _addon.CONST.SCHOOL.NATURE or spellInfo.school == _addon.CONST.SCHOOL.FROST or spellName == FLAME_SHOCK)) then
             calcedSpell.effectiveCost = calcedSpell.effectiveCost - baseCost * (stats.illumination.val/100) * (calcedSpell.critChance/100);
@@ -91,6 +129,8 @@ function CostHandler.Mana(calcedSpell, spellInfo, spellName, spellId)
     end
 
     if calcedSpell.effectiveCost <= 0 then
+        -- Regeneration and returns cover the whole cost.
+        calcedSpell.effectiveCost = 0;
         calcedSpell.castingData.castsToOom = -1;
         calcedSpell.castingData.timeToOom = -1;
         return;

@@ -209,7 +209,8 @@ function SCTooltip:AppendEfficiency(calcedSpell, effectNum, isHeal, showToOomTim
 
     if not auraStack and effectNum == 1 and SpellCalc_settings.ttEffCost and calcedSpell.baseCost ~= 0 and
         calcedSpell.effectiveCost ~= calcedSpell.baseCost then
-        self:SingleLine(L["Effective cost"], ("%.1f"):format(calcedSpell.effectiveCost));
+        -- 0 when regeneration covers the cost (stored as -1, which keeps the per mana values from dividing by 0).
+        self:SingleLine(L["Effective cost"], ("%.1f"):format(math.max(0, calcedSpell.effectiveCost)));
     end
 
     if SpellCalc_settings.ttPerMana and calcedEffect.perResource > 0 then

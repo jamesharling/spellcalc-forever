@@ -344,11 +344,22 @@ function addWarlockTalents(list: TalentDummyList, spellData: SpellData)
 function addShamanTalents(list: TalentDummyList, spellData: SpellData)
 {
     // "Gives you a $s1% chance to enter a Clearcasting state after casting any Fire, Frost, or Nature damage spell"
-    // (the aura's own proc chance is 100 on Forever)
-    list["Elemental Focus"] = [{
-        type: ADDON_EFFECT_TYPE.CLEARCAST_CHANCE_DMG,
-        valueForRank: v => v[0],
-    }];
+    // (the aura's own proc chance is 100 on Forever). The Clearcasting aura it triggers lowers the cost of the
+    // spells in its class mask only ("Your next elemental damage spell"), not Lightning Shield, totems or
+    // Stormstrike.
+    const clearcasting = (spellData.getSpellsByName("Elemental Focus", true) ?? [])
+        .flatMap(id => spellData.getSpellEffects(id, true) ?? [])
+        .map(e => e.EffectTriggerSpell ? spellData.getSpellEffects(e.EffectTriggerSpell, true)?.find(t => t.EffectAura === AURA_TYPE.SPELL_AURA_ADD_PCT_MODIFIER) : undefined)
+        .find(e => e && (e.EffectSpellClassMask_0 || e.EffectSpellClassMask_1));
+    if (clearcasting)
+    {
+        list["Elemental Focus"] = [{
+            type: ADDON_EFFECT_TYPE.SPELLMOD_CLEARCAST_CHANCE,
+            affectSpell: [clearcasting.EffectSpellClassMask_0, clearcasting.EffectSpellClassMask_1,
+                clearcasting.EffectSpellClassMask_2, clearcasting.EffectSpellClassMask_3],
+            valueForRank: v => v[0],
+        }];
+    }
 
     // "Gives your Lightning Bolt and Chain Lightning spells a $m1% chance to cast a second, similar spell on the
     // same target at no additional cost that causes half damage". The addon adds the expected extra damage

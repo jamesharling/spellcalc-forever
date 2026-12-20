@@ -55,7 +55,8 @@ _addon.talentDataRaw = {
         maxRanks = 1,
         effects = {
             {
-                type = _addon.CONST.EFFECT_TYPE.CLEARCAST_CHANCE_DMG,
+                type = _addon.CONST.EFFECT_TYPE.SPELLMOD_CLEARCAST_CHANCE,
+                affectSpell = {-1743781885, 4096, 0, 0},
                 perPoint = 10,
             },
         }

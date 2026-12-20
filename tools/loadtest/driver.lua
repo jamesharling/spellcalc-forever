@@ -886,6 +886,32 @@ if __CLASS == "MAGE" then
         emit("FAIL Frostfire Bolt isn't checked against the lower of Fire and Frost resistance")
     end
 
+    -- Master of Elements 3/3: "Your Fire and Frost critical strikes will refund 30% of their base mana cost". The
+    -- expected refund on spells that can crit; Blizzard's ticks, Fire Ward, Frost Ward and Ice Barrier can't.
+    local BLIZZARD = 10187
+    local noCrit = { BLIZZARD, FIRE_WARD, FROST_WARD, ICE_BARRIER }
+    local before = {}
+    for _, id in ipairs({ FIREBALL, FROSTBOLT, BLIZZARD, FIRE_WARD, FROST_WARD, ICE_BARRIER }) do before[id] = fx(id) end
+    talents({ [29074] = 3 })
+    local moeWrong = {}
+    for _, id in ipairs({ FIREBALL, FROSTBOLT }) do
+        local moe = fx(id)
+        if not before[id].cost or not near(moe.cost, before[id].cost - A.spellInfo[id].baseCost * 0.3 * (moe.crit or 0) / 100) then
+            moeWrong[#moeWrong + 1] = ("%s %s -> %s"):format(name(id), tostring(before[id].cost), tostring(moe.cost))
+        end
+    end
+    for _, id in ipairs(noCrit) do
+        local moe = fx(id)
+        if not before[id].cost or not near(moe.cost, before[id].cost) then
+            moeWrong[#moeWrong + 1] = ("%s %s -> %s"):format(name(id), tostring(before[id].cost), tostring(moe.cost))
+        end
+    end
+    talents({})
+    emit(("mage: Master of Elements 3/3: %d effective costs wrong"):format(#moeWrong))
+    if #moeWrong > 0 then
+        emit("FAIL Master of Elements 3/3 doesn't refund 30% of the base cost on critical strikes of Fireball and Frostbolt only: " .. table.concat(moeWrong, ", "))
+    end
+
     local differ, examples = 0, {}
     for id, v in pairs(runAll("mage checked")) do
         if base[id] and math.abs(base[id] - v) > 1e-6 then
@@ -1095,6 +1121,35 @@ if __CLASS == "PALADIN" then
         #withoutOom == 0 and "the same" or table.concat(withoutOom, ", ") .. " without"))
     if shockStatus ~= "ok" or not (shockCs.castingData.castsToOom > 0) or #withoutOom > 0 or not shockLines:find("HOOM", 1, true) or not shockLines:find("DOOM", 1, true) then
         emit("FAIL Holy Shock's heal and damage don't show done until out of mana: " .. shockLines)
+    end
+
+    -- Battlegear of Eternal Justice, 3 pieces: "20% chance to regain 100 mana when you cast a Judgement". The bonus
+    -- has the class mask of the Judgement spell; the addon calculates the active seal's judgement.
+    local function costOf(id)
+        local status, cs = checkSpell(id)
+        return status == "ok" and cs.effectiveCost or nil
+    end
+    __AURAS.player = { { name = __SPELL_NAMES[20293], spellId = 20293, applications = 1, sourceUnit = "player",
+        auraInstanceID = 901, duration = 30, expirationTime = 0, isHelpful = true } }
+    __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+    settle()
+    local judged = A.judgementSpell
+    local judgementCost = costOf(judged)
+    __INVENTORY = { [15] = 21397, [16] = 21395, [11] = 21396 }
+    __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+    settle()
+    local judgementSet = costOf(judged)
+    __INVENTORY = {}
+    __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+    settle()
+    local judgementAfter = costOf(judged)
+    __AURAS.player = {}
+    __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+    settle()
+    emit(("paladin: Judgement (spell %s) effective cost %s, %s with 3 pieces of Battlegear of Eternal Justice"):format(tostring(judged),
+        tostring(judgementCost), tostring(judgementSet)))
+    if judged == A.CONST.JUDGEMENT_ID or not judgementCost or not near(judgementSet, judgementCost - 20) or not near(judgementAfter, judgementCost) then
+        emit("FAIL Battlegear of Eternal Justice 3 pieces doesn't lower Judgement's effective cost by 20% of 100 mana")
     end
 
     -- Divine Precision 2/2: 4% hit per rank for the Holy spells in its class mask, Holy Strike (melee) included
@@ -1476,21 +1531,32 @@ if __CLASS == "SHAMAN" then
     if not near(shockOverload.after, shock.after) then emit("FAIL Lightning Overload changes Earth Shock") end
 
     -- Elemental Focus: "a $s1% chance to enter a Clearcasting state" (10%; the aura's proc chance is 100 on
-    -- Forever): a damage spell saves 10% of its cost on average, a heal nothing.
+    -- Forever): a spell its Clearcasting aura covers saves 10% of its cost on average; a heal, Lightning Shield,
+    -- Searing Totem, Magma Totem and Stormstrike nothing.
     local function costs(id)
         local status, cs = checkSpell(id)
         if status ~= "ok" then return {} end
         return { cost = cs.effectiveCost, baseCost = cs.baseCost }
     end
-    local boltCost, waveCost = costs(BOLT), costs(HEALING_WAVE)
+    local uncovered = { HEALING_WAVE, 10432, 10438, 10587, 17364 }
+    local boltCost, shockCost = costs(BOLT), costs(EARTH_SHOCK)
+    local uncoveredCost = {}
+    for _, id in ipairs(uncovered) do uncoveredCost[id] = costs(id) end
     talents({ [16164] = 1 })
-    local boltFocus, waveFocus, focusChance = costs(BOLT), costs(HEALING_WAVE), A.stats.clearCastChanceDmg.val
+    local boltFocus, shockFocus = costs(BOLT), costs(EARTH_SHOCK)
+    local focusChance = A.stats.spellModClearCastChance[BOLT] and A.stats.spellModClearCastChance[BOLT].val
+    local discounted = {}
+    for _, id in ipairs(uncovered) do
+        local focus = costs(id)
+        if not uncoveredCost[id].cost or not near(focus.cost, uncoveredCost[id].cost) then discounted[#discounted + 1] = name(id) end
+    end
     talents({})
     emit(("shaman: Lightning Bolt effective cost %s, %s with Elemental Focus (%s%%)"):format(tostring(boltCost.cost), tostring(boltFocus.cost), tostring(focusChance)))
     if focusChance ~= 10 or not boltCost.baseCost or not near(boltFocus.cost, boltCost.cost - 0.1 * boltCost.baseCost)
-        or not near(waveFocus.cost, waveCost.cost) then
-        emit("FAIL Elemental Focus doesn't save 10% of a damage spell's cost")
+        or not shockCost.baseCost or not near(shockFocus.cost, shockCost.cost - 0.1 * shockCost.baseCost) then
+        emit("FAIL Elemental Focus doesn't save 10% of the cost of Lightning Bolt and Earth Shock")
     end
+    if #discounted > 0 then emit("FAIL Elemental Focus lowers the cost of spells its Clearcasting doesn't cover: " .. table.concat(discounted, ", ")) end
 
     -- The shaman's Riptide on the heal target
     local chainHeal = fx(CHAIN_HEAL)
@@ -1889,6 +1955,33 @@ if #spellIds > 0 then
         end
     end
     if differ > 0 then emit(("FAIL %d spells differ after the low rank checks: %s"):format(differ, table.concat(examples, ", "))) end
+end
+
+-- Regeneration while casting that covers the whole cost: the effective cost is 0, never negative.
+do
+    local manaRegen = GetManaRegen
+    GetManaRegen = function() return 1000, 1000 end
+    A:UpdateManaRegen()
+    settle()
+    local shown, negative, example = 0, 0, nil
+    for _, id in ipairs(spellIds) do
+        local status, cs = checkSpell(id)
+        if status == "ok" and cs.effectiveCost < -1 then negative = negative + 1 end
+        if status == "ok" and cs.baseCost > 0 then
+            tooltipFor(id)
+            for _, l in ipairs(GameTooltip.__lines) do
+                if l:find("Effective cost", 1, true) then
+                    shown = shown + 1
+                    if l:find("-", 1, true) then negative, example = negative + 1, example or (name(id) .. ": " .. l) end
+                end
+            end
+        end
+    end
+    GetManaRegen = manaRegen
+    A:UpdateManaRegen()
+    settle()
+    emit(("free casts: %d effective cost lines with 1000 mana per second while casting, %d negative"):format(shown, negative))
+    if shown == 0 or negative > 0 then emit("FAIL a cost the regeneration covers isn't an effective cost of 0: " .. tostring(example)) end
 end
 
 -- The options table must pass AceConfig validation (it is only validated when the panel opens in game)
