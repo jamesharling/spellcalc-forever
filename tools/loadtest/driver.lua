@@ -2385,6 +2385,60 @@ do
     __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
 end
 
+-- Paging the main bar (Shift+number, a druid's forms, stealth): the first button shows the spell of the page
+-- shown, also between two pages that are not the first (cat form to bear form), after a full slot update and
+-- after a change on another page. Page 3 is also the right bar's own slots, which keep showing there.
+do
+    local abv = A.ActionBarValues
+    local bySlot, texts = {}, {}
+    for i = 1, 12 do
+        local text = abv:GetSlotText(i)
+        if text and text ~= "" and not texts[text] and #bySlot < 5 then
+            texts[text] = true
+            bySlot[#bySlot + 1] = { spell = __ACTION_SLOTS[i], text = text }
+        end
+    end
+    if #bySlot < 5 then
+        emit("FAIL paging: fewer than 5 spells with different bar values")
+    else
+        local pageSpell = { [1] = bySlot[1], [2] = bySlot[2], [3] = bySlot[3], [7] = bySlot[4], [9] = bySlot[5] }
+        local saved1 = __ACTION_SLOTS[1]
+        __ACTION_SLOTS[1] = bySlot[1].spell
+        for page, entry in pairs(pageSpell) do
+            if page > 1 then __ACTION_SLOTS[(page - 1) * 12 + 1] = entry.spell end
+        end
+        __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
+        __TickOnUpdate(20, 0.1)
+        local wrong, steps = {}, {}
+        for _, page in ipairs({ 2, 3, 1, 7, 9, 7, 1, 9, 2, 1 }) do
+            MainActionBar:SetAttribute("actionpage", page)
+            __TickOnUpdate(20, 0.1)
+            local shownPaged = abv:GetSlotText(1)
+            __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
+            __FireEvent("UPDATE_MACROS")
+            for other in pairs(pageSpell) do
+                if other ~= page then __FireEvent("ACTIONBAR_SLOT_CHANGED", (other - 1) * 12 + 1) end
+            end
+            __TickOnUpdate(20, 0.1)
+            local shownAfter = abv:GetSlotText(1)
+            steps[#steps + 1] = ("%d:%s/%s"):format(page, tostring(shownPaged), tostring(shownAfter))
+            if shownPaged ~= pageSpell[page].text or shownAfter ~= pageSpell[page].text then
+                wrong[#wrong + 1] = ("page %d shows %s then %s (expected %s)"):format(page, tostring(shownPaged), tostring(shownAfter), pageSpell[page].text)
+            end
+        end
+        local rightBar = abv:GetSlotText(25)
+        emit("paging: main bar pages and the first button's value " .. table.concat(steps, " "))
+        if #wrong > 0 then emit("FAIL paging: a button shows another page's spell: " .. table.concat(wrong, "; ")) end
+        if rightBar ~= pageSpell[3].text then emit("FAIL paging: the right bar's slot 25 no longer shows its own spell: " .. tostring(rightBar)) end
+        __ACTION_SLOTS[1] = saved1
+        for page in pairs(pageSpell) do
+            if page > 1 then __ACTION_SLOTS[(page - 1) * 12 + 1] = nil end
+        end
+        __FireEvent("ACTIONBAR_SLOT_CHANGED", 0)
+        __TickOnUpdate(20, 0.1)
+    end
+end
+
 local baseSamples = {}
 for _, id in ipairs(sampleIds) do baseSamples[id] = sampleLine(id) end
 

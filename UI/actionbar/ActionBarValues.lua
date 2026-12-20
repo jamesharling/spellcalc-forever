@@ -263,18 +263,12 @@ do
             return;
         end
 
-        if barData.origOffset ~= updateOffset then
-            for i = 1, 12, 1 do
-                slotMap[updateOffset + i][barData.origOffset + i] = true;
-                slotMap[barData.origOffset + i][barData.origOffset + i] = nil;
-                SlotUpdate(updateOffset + i);
-            end
-        else
-            for i = 1, 12, 1 do
-                slotMap[barData.updateOffset + i][barData.origOffset + i] = nil;
-                slotMap[barData.origOffset + i][barData.origOffset + i] = true;
-                SlotUpdate(updateOffset + i);
-            end
+        -- Unmap the page shown so far, whichever it was (a druid goes from cat to bear form directly), then map
+        -- the new one. Only this bar's own buttons: another bar's buttons keep showing their own slots.
+        for i = 1, 12, 1 do
+            slotMap[barData.updateOffset + i][barData.origOffset + i] = nil;
+            slotMap[updateOffset + i][barData.origOffset + i] = true;
+            SlotUpdate(updateOffset + i);
         end
 
         barData.updateOffset = updateOffset;

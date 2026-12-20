@@ -295,7 +295,11 @@ function FrameMethods:GetAlpha() return 1 end
 function FrameMethods:GetID() return self.__id or 0 end
 function FrameMethods:SetID(id) self.__id = id end
 function FrameMethods:GetAttribute(k) return self.__attr and self.__attr[k] end
-function FrameMethods:SetAttribute(k, v) self.__attr = self.__attr or {}; self.__attr[k] = v end
+function FrameMethods:SetAttribute(k, v)
+    self.__attr = self.__attr or {}
+    self.__attr[k] = v
+    if self.__scripts.OnAttributeChanged then self.__scripts.OnAttributeChanged(self, k, v) end
+end
 function FrameMethods:SetText(t) self.__text = t end
 function FrameMethods:GetText() return self.__text end
 function FrameMethods:SetFormattedText(f, ...) self.__text = string.format(f, ...) end
