@@ -447,9 +447,13 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
 
         calcedSpell.gcd = GCD;
         calcedSpell.effCastTime = effCastTime;
+        calcedSpell.castTime = castTime;
     else
+        -- A triggered spell is cast with its parent: the parent's cast time, in seconds.
+        castTime = parentSpellData.castTime;
         calcedSpell.gcd = parentSpellData.gcd;
         calcedSpell.effCastTime = parentSpellData.effCastTime;
+        calcedSpell.castTime = castTime;
     end
 
     ----------------------------------------------------------------------------------------------------------------------
@@ -695,6 +699,8 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
         calcedSpell.baseCost = parentSpellData.baseCost;
         calcedSpell.effectiveCost = parentSpellData.effectiveCost;
         calcedSpell.costType = parentSpellData.costType;
+        calcedSpell.castingData.castsToOom = parentSpellData.castingData.castsToOom;
+        calcedSpell.castingData.timeToOom = parentSpellData.castingData.timeToOom;
     end
 
     --------------------------
@@ -767,7 +773,8 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
     for i, calcedEffect in ipairs(calcedSpell.effects) do
         _addon.util.PrintDebug("Calculating effect " .. i);
 
-        local effectData = spellInfo.effects[i];
+        -- An effect the data doesn't have is a triggered spell an item or aura adds (SetTriggeredSpell).
+        local effectData = spellInfo.effects[i] or {};
 
         --------------------------
         -- Charges

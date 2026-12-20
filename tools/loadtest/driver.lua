@@ -566,6 +566,22 @@ if __CLASS == "DRUID" then
         emit("FAIL Amplify Magic on the target adds to Swiftmend through the periodic heal it consumes")
     end
 
+    -- A triggered spell with a direct and a periodic part (none in the data yet) is cast with its parent: the ticks it
+    -- gets in while the next one is cast come from the parent's cast time in seconds. A test spell that triggers
+    -- Regrowth and is cast like it gets as many as Regrowth itself.
+    local TRIGGER = 99999904
+    A.spellInfo[TRIGGER] = { spellLevel = 1, maxLevel = 0, school = 4, schoolMask = 8, defType = 1, effects = { { valueBase = 0, valueRange = 0,
+        coef = 0, coefAP = 0, effectType = A.CONST.SPELL_EFFECT_TYPES.SPELL_EFFECT_TRIGGER_SPELL, triggeredSpell = 9858 } } }
+    __SPELL_NAMES[TRIGGER] = "Regrowth Trigger"
+    local _, regrowthCs = fx(9858)
+    local regrowthTicks = type(regrowthCs) == "table" and regrowthCs.combined and regrowthCs.combined.spam.ticksUsed
+    local triggerStatus, triggerCs = checkSpell(TRIGGER)
+    local triggered = triggerStatus == "ok" and triggerCs.effects[1].spellData
+    local triggeredTicks = triggered and triggered.combined and triggered.combined.spam.ticksUsed or tostring(triggerCs):gsub("\n.*", "")
+    A.spellInfo[TRIGGER], __SPELL_NAMES[TRIGGER] = nil, nil
+    emit(("triggered Regrowth: %s ticks while the next one is cast, Regrowth %s"):format(tostring(triggeredTicks), tostring(regrowthTicks)))
+    if not regrowthTicks or triggeredTicks ~= regrowthTicks then emit("FAIL a triggered spell counts its ticks during the next cast from another cast time") end
+
     if A.spellInfo[22845] then emit("FAIL Frenzied Regeneration's empty heal [22845] is in the data") end
     -- Savage Roar (407988) is a Season of Discovery rune no druid can get on Forever; its +30% physical damage
     -- would apply in every form
@@ -1000,6 +1016,24 @@ if __CLASS == "PALADIN" then
         emit("FAIL Consecrated Ground 2/2 doesn't add 10% Holy damage against the first enemies in the Consecration only")
     end
 
+    -- Holy Shock triggers its heal or its damage: both show done until out of mana, with the casts its mana allows
+    local HOLY_SHOCK = 20930
+    local shockStatus, shockCs = checkSpell(HOLY_SHOCK)
+    local withoutOom = {}
+    for i, e in ipairs(shockStatus == "ok" and shockCs.effects or {}) do
+        local child = e.spellData
+        if not child or child.castingData.castsToOom ~= shockCs.castingData.castsToOom or not (child.effects[1].doneToOom > 0) then
+            withoutOom[#withoutOom + 1] = "effect " .. i
+        end
+    end
+    tooltipFor(HOLY_SHOCK)
+    local shockLines = table.concat(GameTooltip.__lines, " / ")
+    emit(("paladin: Holy Shock %s casts until out of mana, heal and damage %s"):format(shockStatus == "ok" and tostring(shockCs.castingData.castsToOom) or shockStatus,
+        #withoutOom == 0 and "the same" or table.concat(withoutOom, ", ") .. " without"))
+    if shockStatus ~= "ok" or not (shockCs.castingData.castsToOom > 0) or #withoutOom > 0 or not shockLines:find("HOOM", 1, true) or not shockLines:find("DOOM", 1, true) then
+        emit("FAIL Holy Shock's heal and damage don't show done until out of mana: " .. shockLines)
+    end
+
     local differ, examples = 0, {}
     for id, v in pairs(runAll("paladin checked")) do
         if base[id] and math.abs(base[id] - v) > 1e-6 then
@@ -1250,6 +1284,26 @@ if __CLASS == "PRIEST" then
             emit(("FAIL the target state \"%s\" isn't offered under that name: %s"):format(label, tostring(option)))
         end
     end
+
+    -- A bonus that adds a triggered spell to a spell (Vestments of Transcendence's 8 pieces: Greater Heal also heals
+    -- over time), then is removed again
+    local GREATER_HEAL = 25314
+    A.stats.spellModAddTriggerSpell[GREATER_HEAL] = { val = 22009, buffs = {} }
+    A:TriggerUpdate()
+    settle()
+    local addStatus, added = checkSpell(GREATER_HEAL)
+    local addedSpell = addStatus == "ok" and added.effects[2] and added.effects[2].triggeredSpell or tostring(added):gsub("\n.*", "")
+    A.stats.spellModAddTriggerSpell[GREATER_HEAL].val = 0
+    A:TriggerUpdate()
+    settle()
+    local removeStatus, removed = checkSpell(GREATER_HEAL)
+    local left = removeStatus == "ok" and #removed.effects or tostring(removed):gsub("\n.*", "")
+    A.stats.spellModAddTriggerSpell[GREATER_HEAL] = nil
+    A:TriggerUpdate()
+    settle()
+    emit(("priest: Greater Heal with an added triggered spell: %s; %s effects after its removal"):format(tostring(addedSpell), tostring(left)))
+    if addedSpell ~= 22009 then emit("FAIL a triggered spell added to Greater Heal isn't calculated: " .. tostring(addedSpell)) end
+    if left ~= 1 then emit("FAIL a triggered spell added to Greater Heal isn't removed again: " .. tostring(left)) end
 
     local differ, examples = 0, {}
     for id, v in pairs(runAll("priest checked")) do

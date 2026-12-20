@@ -134,6 +134,7 @@ CalcedEffect.__index = CalcedEffect;
 ---@field meleeMitigation MeleeMitigationDef|nil
 ---@field gcd number The global cooldown this spell uses.
 ---@field effCastTime number The effective cast time of the spell. Duration for channeled spells.
+---@field castTime number Cast time in seconds before the GCD (duration for channels); the parent's for a triggered spell.
 ---@field dualWield DualWieldData|nil
 ---@field charges number|nil
 ---@field combined CombinedData|nil Exists if spell has a direct and duration component, e.g. Immolate or Regrowth
@@ -168,7 +169,8 @@ local CalcedSpell = {
     hitChanceBase = -1,
     hitChanceBonus = 0,
     gcd = 1.5,
-    effCastTime = 0
+    effCastTime = 0,
+    castTime = 0
 };
 
 CalcedSpell.__index = CalcedSpell;
@@ -217,7 +219,7 @@ end
 --- Remove effect if it is a triggered spell.
 ---@param effIndex integer
 function CalcedSpell:UnsetTriggeredSpell(effIndex)
-    if self.effects[effIndex] ~= nil and self[effIndex].effectFlags == ADDON_EFFECT_FLAGS.TRIGGERED_SPELL then
+    if self.effects[effIndex] ~= nil and self.effects[effIndex].effectFlags == ADDON_EFFECT_FLAGS.TRIGGERED_SPELL then
         self.effects[effIndex] = nil;
     end
 end
