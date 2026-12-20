@@ -1064,6 +1064,59 @@ if __CLASS == "PALADIN" then
         emit("FAIL Two-Handed Weapon Specialization 3/3 doesn't add 6% Holy damage with a two-hander only")
     end
 
+    -- The two-hander's item data arrives after the inventory event (first login, a cleared cache), then it breaks and
+    -- is repaired: the talent and the weapon's speed follow without another UNIT_INVENTORY_CHANGED.
+    do
+        local getInfo, durability = C_Item.GetItemInfo, GetInventoryItemDurability
+        local cached, broken = false, false
+        C_Item.GetItemInfo = function(item, ...)
+            if item == 90001 and not cached then return nil end
+            return getInfo(item, ...)
+        end
+        GetInventoryItemDurability = function(slot) if slot == 16 and broken then return 0 end end
+        talents({ [TWO_HAND] = 3 })
+        wield(90001)
+        local uncached = fx(EXORCISM)
+        cached = true
+        __FireEvent("GET_ITEM_INFO_RECEIVED", 90001, true)
+        settle()
+        local arrived, speedArrived = fx(EXORCISM), A.stats.baseAttackSpeed.mainhand
+        broken = true
+        __FireEvent("UPDATE_INVENTORY_DURABILITY")
+        settle()
+        local brokenWeapon, speedBroken = fx(EXORCISM), A.stats.baseAttackSpeed.mainhand
+        broken = false
+        __FireEvent("UPDATE_INVENTORY_DURABILITY")
+        settle()
+        local repaired = fx(EXORCISM)
+        C_Item.GetItemInfo, GetInventoryItemDurability = getInfo, durability
+        wield(nil)
+        talents({})
+        emit(("paladin: Exorcism %s while the two-hander's data is missing, %s once it arrives (speed %s), %s broken (speed %s), %s repaired"):format(
+            tostring(uncached.avg), tostring(arrived.avg), tostring(speedArrived), tostring(brokenWeapon.avg), tostring(speedBroken), tostring(repaired.avg)))
+        if not near(uncached.avg, exorcism.avg) or not near(arrived.avg, (exorcism.avg or 0) * 1.06) or speedArrived ~= 2.9 then
+            emit("FAIL Two-Handed Weapon Specialization doesn't follow a two-hander whose item data arrives late")
+        end
+        if not near(brokenWeapon.avg, exorcism.avg) or speedBroken ~= 2 or not near(repaired.avg, (exorcism.avg or 0) * 1.06) then
+            emit("FAIL Two-Handed Weapon Specialization doesn't follow a two-hander that breaks and is repaired")
+        end
+    end
+
+    -- A client with a decimal comma (German: "Tempo 2,90"): the weapon's speed and damage are still read.
+    do
+        local getTooltip = C_TooltipInfo.GetItemByID
+        C_TooltipInfo.GetItemByID = function(id)
+            if id ~= 90001 then return getTooltip(id) end
+            return { lines = { { leftText = "Zweihand", rightText = "Streitkolben" }, { leftText = "5 - 9 Schaden", rightText = "Tempo 2,90" } } }
+        end
+        wield(90001)
+        local speed, low, high = A.stats.baseAttackSpeed.mainhand, A.stats.weaponBaseDamage.mainhand.min, A.stats.weaponBaseDamage.mainhand.max
+        C_TooltipInfo.GetItemByID = getTooltip
+        wield(nil)
+        emit(("paladin: German weapon tooltip: speed %s, damage %s - %s"):format(tostring(speed), tostring(low), tostring(high)))
+        if speed ~= 2.9 or low ~= 5 or high ~= 9 then emit("FAIL a weapon speed with a decimal comma isn't read") end
+    end
+
     -- Oath of Light on the heal target; Boundless Light 2/2 only without it
     local flash, shockHeal = fx(FLASH), fx(SHOCK_HEAL)
     assume(OATH, 1)

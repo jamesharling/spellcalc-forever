@@ -34,6 +34,8 @@ local weaponSubClass = {
     offhand = nil,
     ranged = nil
 };
+---A weapon slot changed since UpdateItems last looked.
+local weaponChanged = false;
 
 ---Set weapon attack speed and base damage from the item's tooltip data.
 -- Uses the structured tooltip API (C_TooltipInfo) instead of scanning a hidden GameTooltip's font
@@ -54,7 +56,9 @@ local function SetWeaponBaseDmgAndSpeed(itemId, key)
                 and not _addon.api.IsSecret(textl) and not _addon.api.IsSecret(textr) then
                 local dl = tonumber(strmatch(textl, "(%d+) %- %d+"));
                 local dh = tonumber(strmatch(textl, "%d+ %- (%d+)"));
-                local s = tonumber(strmatch(textr, " (%d%.%d%d)"));
+                -- A decimal comma on German, French, Spanish, Russian, ... clients ("Tempo 2,60").
+                local s = strmatch(textr, " (%d[%.,]%d%d)");
+                s = s and tonumber((s:gsub(",", ".")));
                 if dl and dh and s then
                     speed = s;
                     dmgLow = dl;
@@ -134,6 +138,7 @@ local function EquipItem(itemId, slotId)
     end
 
     if slotId >= 16 and slotId <= 18 then
+        weaponChanged = true;
         if classID == Enum.ItemClass.Weapon then
             _addon.util.PrintDebug(ITEM_SLOTS[slotId] .. " is now " .. itemSubTypeName);
             if slotId == 16 then
@@ -197,6 +202,7 @@ local function UnequipItem(slotId)
     items[slotId] = nil;
 
     if slotId >= 16 and slotId <= 18 then
+        weaponChanged = true;
         _addon.util.PrintDebug(ITEM_SLOTS[slotId] .. " is now unarmed");
         if slotId == 16 then
             weaponSubClass.mainhand = nil;
@@ -269,6 +275,15 @@ local function UpdateItems()
         end
     elseif items[99] then
         UnequipItem(99);
+    end
+
+    -- Weapon-restricted talents (Two-Handed Weapon Specialization) and the weapon's speed and damage (Seal of
+    -- Righteousness) follow the weapon, also when it changes without UNIT_INVENTORY_CHANGED: its data arriving
+    -- late, or it breaking or being repaired.
+    if weaponChanged then
+        weaponChanged = false;
+        _addon.UpdateWeaponRestrictedAuras();
+        _addon:TriggerUpdate();
     end
 end
 

@@ -483,6 +483,8 @@ end
 _addon.events.Register("UNIT_INVENTORY_CHANGED", function (unit)
     if unit == "player" then UpdateWeaponRestrictedAuras() end
 end);
+-- Weapons also change without that event (system/items.lua): item data arriving late, durability.
+_addon.UpdateWeaponRestrictedAuras = UpdateWeaponRestrictedAuras;
 
 ---------------------------------------------------------------
 -- Stance restricted auras
