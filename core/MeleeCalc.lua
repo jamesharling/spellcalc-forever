@@ -280,7 +280,8 @@ end
 ---@return number block chance in percent
 ---@return number hitBonus after level based penalty
 ---@return number glancingDamage if isWhitehit is true
-function MeleeCalc:GetMDPGB()
+---@param spellId integer|nil For the spell's own hit chance modifiers
+function MeleeCalc:GetMDPGB(spellId)
     local skillDiff = self.ldef - self.ratk;
 
     local hit = 100 - GetMissChance(self, skillDiff);
@@ -301,9 +302,14 @@ function MeleeCalc:GetMDPGB()
         hitBonus = math.max(0, hitBonus - hitSuppression);
     end
 
+    if spellId and stats.spellModFlatHitChance[spellId] ~= nil then
+        hitBonus = hitBonus + stats.spellModFlatHitChance[spellId].val;
+        self.calcedSpell:AddToBuffList(stats.spellModFlatHitChance[spellId].buffs);
+    end
+
     local total = 100;
 
-    local realMiss = math.max(0, 100 - hit + hitBonus);
+    local realMiss = math.max(0, 100 - hit - hitBonus);
     total = total - realMiss;
 
     local dodge = GetDodgeChance(self, skillDiff);
@@ -350,7 +356,8 @@ function MeleeCalc:GetArmorDR()
     local pLevel = UnitLevel("player");
     local mitigation = 0;
 
-    armor = armor - stats.schoolModSpellPen[SCHOOL_PHYSICAL].val;
+    -- Armor reductions can't take the armor below 0.
+    armor = math.max(0, armor - stats.schoolModSpellPen[SCHOOL_PHYSICAL].val);
 
     mitigation = armor / (armor + 400 + pLevel * 85);
 

@@ -541,7 +541,7 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
                 calcedSpell.hitChanceBinaryLoss = binaryLoss;
             end
         elseif spellInfo.defType == DEF_TYPE.MELEE then
-            local hit, dodge, parry, glancing, block, hitBonus, glancingDmg = meleeCalc:GetMDPGB();
+            local hit, dodge, parry, glancing, block, hitBonus, glancingDmg = meleeCalc:GetMDPGB(spellId);
             calcedSpell.hitChance = math.min(100, hit + hitBonus);
             calcedSpell.hitChanceBase = hit;
             calcedSpell.hitChanceBonus = hitBonus;
@@ -559,7 +559,7 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
                 calcedSpell.meleeMitigation.glancingDmg = glancingDmg;
             end
         elseif spellInfo.defType == DEF_TYPE.RANGED then
-            local hit, _, _, _, block, hitBonus = meleeCalc:GetMDPGB();
+            local hit, _, _, _, block, hitBonus = meleeCalc:GetMDPGB(spellId);
             calcedSpell.hitChance = math.min(100, hit + hitBonus);
             calcedSpell.hitChanceBase = hit;
             calcedSpell.hitChanceBonus = hitBonus;

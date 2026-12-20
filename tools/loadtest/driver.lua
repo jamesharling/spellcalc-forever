@@ -566,6 +566,69 @@ if __CLASS == "DRUID" then
         emit("FAIL Amplify Magic on the target adds to Swiftmend through the periodic heal it consumes")
     end
 
+    -- Armor reductions (Sunder Armor x5 and Expose Armor on a level 60 mob, Faerie Fire on a player target with no
+    -- armor known) can't take the armor below 0: no mitigation, never more damage than unmitigated.
+    local function armorOf()
+        local e, cs = fx(9850)
+        if type(cs) ~= "table" then return { } end
+        return { armor = cs.resistance, mitigation = cs.avgResist, after = e.avgAfterMitigation }
+    end
+    local clawMob = armorOf()
+    assume(11597, 5)
+    assume(11198, 1)
+    local clawStripped = armorOf()
+    assume(11597, nil)
+    assume(11198, nil)
+    __TARGET = { name = "Enemy", level = 60, creatureType = { "Humanoid", 7 }, class = "WARRIOR", isPlayer = true }
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    local clawPlayer = armorOf()
+    assume(9907, 1)
+    local clawPlayerFF = armorOf()
+    assume(11597, 5)
+    assume(11198, 1)
+    assume(1225841, 1)
+    local clawPlayerAll = armorOf()
+    assume(9907, nil)
+    assume(11597, nil)
+    assume(11198, nil)
+    assume(1225841, nil)
+    __TARGET = nil
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    emit(("Claw: armor %s (%s after), %s with Sunder Armor x5 and Expose Armor (%s after); player target %s, %s with Faerie Fire, %s with all four"):format(
+        tostring(clawMob.armor), tostring(clawMob.after), tostring(clawStripped.armor), tostring(clawStripped.after),
+        tostring(clawPlayer.after), tostring(clawPlayerFF.after), tostring(clawPlayerAll.after)))
+    if not (clawMob.mitigation and clawMob.mitigation > 0) or clawStripped.armor ~= 0 or clawStripped.mitigation ~= 0 or clawPlayerFF.armor ~= 0
+        or clawPlayerFF.mitigation ~= 0 or clawPlayerAll.mitigation ~= 0 or not near(clawPlayerFF.after, clawPlayer.after) or not near(clawPlayerAll.after, clawPlayer.after) then
+        emit("FAIL armor reductions take the target's armor below 0")
+    end
+
+    -- The one-roll attack table: hit beyond the miss chance leaves the whole table to dodge, parry, glancing and
+    -- block. An auto attack from the front against a level 63 mob with 30% hit (29% after the level penalty):
+    -- 6.5% dodged, 14% parried, 40% glancing and 5% blocked all fit.
+    local fromFront, hitBonus = SpellCalc_settings.meleeFromFront, A.stats.hitBonus.val
+    SpellCalc_settings.meleeFromFront = true
+    A.stats.hitBonus.val = 30
+    __TARGET = { name = "Elite", level = 63, creatureType = { "Humanoid", 7 }, class = "WARRIOR", isPlayer = false }
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    local _, clawCs = fx(9850)
+    local tableCalc = A.MeleeCalc:New()
+    tableCalc:Init(clawCs, false, true, false, false)
+    local tableHit, dodge, parry, glancing, block, tableBonus = tableCalc:GetMDPGB()
+    SpellCalc_settings.meleeFromFront = fromFront
+    A.stats.hitBonus.val = hitBonus
+    __TARGET = nil
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    settle()
+    local realMiss = math.max(0, 100 - tableHit - tableBonus)
+    emit(("attack table, level 63 from the front, 30%% hit: miss %s, dodge %s, parry %s, glancing %s, block %s"):format(
+        tostring(realMiss), tostring(dodge), tostring(parry), tostring(glancing), tostring(block)))
+    if realMiss ~= 0 or block ~= 5 or not (dodge > 0 and parry > 0 and glancing > 0) or realMiss + dodge + parry + glancing + block > 100 then
+        emit("FAIL hit beyond the miss chance shrinks the room for dodge, parry, glancing and block in the attack table")
+    end
+
     -- A triggered spell with a direct and a periodic part (none in the data yet) is cast with its parent: the ticks it
     -- gets in while the next one is cast come from the parent's cast time in seconds. A test spell that triggers
     -- Regrowth and is cast like it gets as many as Regrowth itself.
@@ -1032,6 +1095,27 @@ if __CLASS == "PALADIN" then
         #withoutOom == 0 and "the same" or table.concat(withoutOom, ", ") .. " without"))
     if shockStatus ~= "ok" or not (shockCs.castingData.castsToOom > 0) or #withoutOom > 0 or not shockLines:find("HOOM", 1, true) or not shockLines:find("DOOM", 1, true) then
         emit("FAIL Holy Shock's heal and damage don't show done until out of mana: " .. shockLines)
+    end
+
+    -- Divine Precision 2/2: 4% hit per rank for the Holy spells in its class mask, Holy Strike (melee) included
+    local HOLY_STRIKE = 10333
+    local function hitOf(id)
+        local status, cs = checkSpell(id)
+        if status ~= "ok" then return { } end
+        return { hit = cs.hitChance, base = cs.hitChanceBase, bonus = cs.hitChanceBonus }
+    end
+    local strike, hammerHit, exorcismHit = hitOf(HOLY_STRIKE), hitOf(HAMMER), hitOf(EXORCISM)
+    talents({ [1310904] = 2 })
+    local strikePrecision, hammerPrecision, exorcismPrecision = hitOf(HOLY_STRIKE), hitOf(HAMMER), hitOf(EXORCISM)
+    talents({})
+    emit(("paladin: Divine Precision 2/2: Holy Strike hit %s%% -> %s%%, Exorcism %s%% -> %s%%"):format(tostring(strike.hit), tostring(strikePrecision.hit),
+        tostring(exorcismHit.hit), tostring(exorcismPrecision.hit)))
+    if not strike.bonus or not near(strikePrecision.bonus, strike.bonus + 8) or not near(strikePrecision.hit, math.min(100, strike.base + strike.bonus + 8))
+        or not near(exorcismPrecision.bonus, (exorcismHit.bonus or 0) + 8) then
+        emit("FAIL Divine Precision 2/2 doesn't add 8% hit to Holy Strike and Exorcism")
+    end
+    if not near(hammerPrecision.hit, hammerHit.hit) or not near(hammerPrecision.bonus, hammerHit.bonus) then
+        emit("FAIL Divine Precision changes the hit chance of Hammer of the Righteous")
     end
 
     local differ, examples = 0, {}
