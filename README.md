@@ -186,7 +186,8 @@ from upstream SpellCalc in more than the TOC:
   Decimation bonus, which was applied all the time before; "Your Corruption, Siphon Life and Bane of Agony on
   the target" (0–3) gives Drain Life, Drain Soul and Wrack the Soul Siphon bonus per effect; "Shadow
   Vulnerability" does nothing without Improved Shadow Bolt. Not calculated: Drain Mana, Wrack's faster ticking
-  of your other periodic effects, pet abilities and the talents that improve them, and Bane of Havoc.
+  of your other periodic effects, pet abilities and the talents that improve them, Bane of Havoc, and critical
+  ticks of periodic effects (launch check 18), so Pandemic changes nothing.
 - **Area spells that tick through an area trigger** (Hurricane, Blizzard, Rain of Fire, the burn of
   Flamestrike, Consecration) only create the trigger on Forever. The generator takes the damage of a tick from
   the spell the tooltip names, one tick per period.
@@ -288,6 +289,13 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     of Shadow and Flame and the Master Demonologist buff at partial ranks: the addon takes the percentage from
     the talent, the buffs' tooltips show what the game uses. Whether Decimation's damage bonus really only
     applies below 35% health. Bane of Doom: the data gives it 400% of spell power.
+18. Periodic crits: damage and heals over time never crit in the addon, as in Classic Era. Forever's spell data
+    marks nearly every one of them (Corruption, Immolate, Shadow Word: Pain, Renew, Rejuvenation, Moonfire,
+    Fireball's burn) as able to crit (`SpellMisc.Attributes_8` 0x200, which the generator does not read), and
+    Pandemic raises the critical damage bonus of warlock spells that only deal periodic damage. Look for a
+    critical Corruption tick and a critical Renew tick in the combat log. If they crit, the generator should
+    emit that flag and the periodic handlers count crits like direct ones; then also check whether Ignite and
+    Divine Aegis follow a critical tick.
 
 ## Regenerating data
 
