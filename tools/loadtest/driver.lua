@@ -1093,6 +1093,22 @@ if __CLASS == "MAGE" then
         emit("FAIL Frostfire Bolt isn't checked against the lower of Fire and Frost resistance")
     end
 
+    -- Arcane Subtlety 2/2 lowers the target's resistances by 15: Fireball against 150 Fire resistance is resisted
+    -- like against 135 without the talent.
+    local function resistWith(fire, ranks)
+        SpellCalc_settings.resOverrideFire = fire
+        __FireEvent("PLAYER_TARGET_CHANGED")
+        talents(ranks)
+        return resistOf(FIREBALL)
+    end
+    local resist135, resist150, resistSubtlety = resistWith(135, {}), resistWith(150, {}), resistWith(150, { [11210] = 2 })
+    resistWith(0, {})
+    emit(("mage: Fireball resisted %s against 150 Fire resistance, %s with Arcane Subtlety 2/2, %s against 135"):format(
+        tostring(resist150), tostring(resistSubtlety), tostring(resist135)))
+    if not resist135 or not resist150 or not (resist150 > resist135) or not near(resistSubtlety, resist135) then
+        emit("FAIL Arcane Subtlety 2/2 doesn't lower the target's Fire resistance by 15")
+    end
+
     -- Master of Elements 3/3: "Your Fire and Frost critical strikes will refund 30% of their base mana cost". The
     -- expected refund on spells that can crit; Blizzard's ticks, Fire Ward, Frost Ward and Ice Barrier can't.
     local BLIZZARD = 10187
@@ -3571,19 +3587,35 @@ do
     if lowFull ~= 99 then emit("FAIL the spell hit chance isn't capped at 99%") end
 end
 
--- A secret shapeshift form (combat restrictions): no error, and the stance is read again after combat.
+-- A secret shapeshift form (combat restrictions): no error, the stance read before stays while the form is
+-- secret (cat form, though the character went into bear form meanwhile), and the form is read again after combat.
 do
     local form = GetShapeshiftForm
-    local errorsBefore = #__ERRORS
-    GetShapeshiftForm = function() return __Secret(0) end
+    local STANCE = A.CONST.STANCE_MASK
+    __FORMS, __FORM = { 5487, 768 }, 2 -- bear and cat form, in cat form
     __FireEvent("UPDATE_SHAPESHIFT_FORM")
     settle()
+    local before = A.GetCurrentStance()
+    local errorsBefore = #__ERRORS
+    GetShapeshiftForm = function() return __Secret(form()) end
+    __FORM = 1
+    __FireEvent("UPDATE_SHAPESHIFT_FORM")
+    settle()
+    local during = A.GetCurrentStance()
     local newErrors = #__ERRORS - errorsBefore
     GetShapeshiftForm = form
     __FireEvent("PLAYER_REGEN_ENABLED")
     settle()
-    emit(("secret shapeshift form: %d Lua errors"):format(newErrors))
+    local after = A.GetCurrentStance()
+    __FORMS, __FORM = {}, 0
+    __FireEvent("UPDATE_SHAPESHIFT_FORM")
+    settle()
+    emit(("secret shapeshift form: %d Lua errors; stance %s in cat form, %s while the form is secret, %s after combat in bear form"):format(
+        newErrors, tostring(before), tostring(during), tostring(after)))
     if newErrors > 0 then emit("FAIL a secret shapeshift form raises an error: " .. (tostring(__ERRORS[errorsBefore + 1]):gsub("\n.*", ""))) end
+    if before ~= STANCE.CAT or during ~= STANCE.CAT or after ~= STANCE.BEAR then
+        emit("FAIL the stance doesn't stay while the shapeshift form is secret, or isn't read again after combat")
+    end
 end
 
 -- A Mythic+ run: an addon restriction outside combat. Auras and stats turn secret and the aura API raises
