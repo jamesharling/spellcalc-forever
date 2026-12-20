@@ -540,14 +540,22 @@ IsPlayerSpell = function() return true end
 
 -- Any item ID is a cached cloth armor piece, except the weapons the driver puts in __WEAPONS (item ID ->
 -- { subclass = Enum.ItemWeaponSubclass value, low, high, speed }); it equips items through __INVENTORY
--- (slot -> item ID).
+-- (slot -> item ID). Items in __UNCACHED (item ID -> true) have no data yet, as at a first login: GetItemInfo
+-- returns nil until the driver clears the entry and fires GET_ITEM_INFO_RECEIVED; GetItemInfoInstant, which
+-- needs no cache, still answers. __DURABILITY (slot -> { current, maximum }) is what GetInventoryItemDurability
+-- returns; items without an entry have no durability (nil).
 __INVENTORY = {}
 __WEAPONS = {}
+__UNCACHED = {}
+__DURABILITY = {}
 local TWO_HAND_SUBCLASSES = { [1] = true, [5] = true, [6] = true, [8] = true, [10] = true }
+local function itemIdOf(item)
+    return tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))
+end
 C_Item = namespace("C_Item", {
     GetItemInfo = function(item)
-        local id = tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))
-        if not id then return nil end
+        local id = itemIdOf(item)
+        if not id or __UNCACHED[id] then return nil end
         local link = ("|cffa335ee|Hitem:%d::::::::60:::::|h[item %d]|h|r"):format(id, id)
         local weapon = __WEAPONS[id]
         if weapon then
@@ -557,13 +565,24 @@ C_Item = namespace("C_Item", {
         end
         return "item " .. id, link, 4, 60, 60, "Armor", "Cloth", 1, "INVTYPE_CHEST", 0, 0, 4, 1
     end,
-    GetItemInfoInstant = function() return nil end,
+    -- itemID, itemType, itemSubType, itemEquipLoc, icon, classID, subclassID
+    GetItemInfoInstant = function(item)
+        local id = itemIdOf(item)
+        if not id then return nil end
+        local weapon = __WEAPONS[id]
+        if weapon then
+            local twoHand = TWO_HAND_SUBCLASSES[weapon.subclass]
+            return id, "Weapon", twoHand and "Two-Handed Maces" or "One-Handed Maces", twoHand and "INVTYPE_2HWEAPON" or "INVTYPE_WEAPON",
+                136243, Enum.ItemClass.Weapon, weapon.subclass
+        end
+        return id, "Armor", "Cloth", "INVTYPE_CHEST", 136243, Enum.ItemClass.Armor, 1
+    end,
     GetItemSpell = function() return nil end, -- the addon has its own item -> use spell map
     GetItemStats = function() return {} end,
     GetItemSetInfo = function() return nil end,
     GetItemNameByID = function() return nil end,
     RequestLoadItemDataByID = noop,
-    IsItemDataCachedByID = function() return false end,
+    IsItemDataCachedByID = function(item) local id = itemIdOf(item); return id ~= nil and not __UNCACHED[id] end,
 })
 C_TooltipInfo = namespace("C_TooltipInfo", {
     GetItemByID = function(id)
@@ -583,7 +602,10 @@ GetInventoryItemLink = function(unit, slot)
     if id then return (select(2, C_Item.GetItemInfo(id))) end
 end
 GetInventoryItemID = function(unit, slot) if unit == "player" then return __INVENTORY[slot] end end
-GetInventoryItemDurability = function() return nil end
+GetInventoryItemDurability = function(slot)
+    local d = __INVENTORY[slot] and __DURABILITY[slot]
+    if d then return d[1], d[2] end
+end
 -- Temporary enchant on the main hand weapon, set by the driver (enchant ID or false).
 __ENCHANT = false
 GetWeaponEnchantInfo = function()
@@ -695,9 +717,15 @@ GetManaRegen = function() return 12, 3 end
 GetExpertise = function() return 0, 0 end
 GetCombatRatingBonus = function() return 0 end
 GetComboPoints = function() return 0 end
-GetShapeshiftForm = function() return 0 end
-GetShapeshiftFormInfo = function() return nil end
-GetNumShapeshiftForms = function() return 0 end
+-- The forms on the stance bar (index -> spell ID, set by the driver) and the index of the one the player is in.
+__FORMS = {}
+__FORM = 0
+GetShapeshiftForm = function() return __FORM end
+GetShapeshiftFormInfo = function(index)
+    local spellId = __FORMS[index]
+    if spellId then return 136243, index == __FORM, true, spellId end
+end
+GetNumShapeshiftForms = function() return #__FORMS end
 
 -- Addon restrictions, set by the driver: __RESTRICTIONS[Enum.AddOnRestrictionType.X] = true. While one is
 -- active, aura data is secret (the aura API raises an error, as it does for addon code on the client) and
@@ -753,8 +781,14 @@ C_UnitAuras = namespace("C_UnitAuras", {
     GetAuraDataBySpellName = function() return nil end,
 })
 
+-- Skill line ID -> rank (300 for lines without an entry); rank and modifier are secret while the stats are.
+__SKILL_RANKS = {}
 C_SkillInfo = namespace("C_SkillInfo", {
-    GetSkillLineInfoByID = function(id) return { skillLineID = id, rank = 300, maxRank = 300, modifier = 0, name = "Skill " .. tostring(id) } end,
+    GetSkillLineInfoByID = function(id)
+        local rank, modifier = __SKILL_RANKS[id] or 300, 0
+        if statsSecret() then rank, modifier = __Secret(rank), __Secret(modifier) end
+        return { skillLineID = id, rank = rank, maxRank = 300, modifier = modifier, name = "Skill " .. tostring(id) }
+    end,
 })
 
 ----------------------------------------------------------------------------------------------

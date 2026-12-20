@@ -1124,29 +1124,24 @@ if __CLASS == "PALADIN" then
     -- The two-hander's item data arrives after the inventory event (first login, a cleared cache), then it breaks and
     -- is repaired: the talent and the weapon's speed follow without another UNIT_INVENTORY_CHANGED.
     do
-        local getInfo, durability = C_Item.GetItemInfo, GetInventoryItemDurability
-        local cached, broken = false, false
-        C_Item.GetItemInfo = function(item, ...)
-            if item == 90001 and not cached then return nil end
-            return getInfo(item, ...)
-        end
-        GetInventoryItemDurability = function(slot) if slot == 16 and broken then return 0 end end
+        __UNCACHED[90001] = true
+        __DURABILITY[16] = { 100, 100 }
         talents({ [TWO_HAND] = 3 })
         wield(90001)
         local uncached = fx(EXORCISM)
-        cached = true
+        __UNCACHED[90001] = nil
         __FireEvent("GET_ITEM_INFO_RECEIVED", 90001, true)
         settle()
         local arrived, speedArrived = fx(EXORCISM), A.stats.baseAttackSpeed.mainhand
-        broken = true
+        __DURABILITY[16] = { 0, 100 }
         __FireEvent("UPDATE_INVENTORY_DURABILITY")
         settle()
         local brokenWeapon, speedBroken = fx(EXORCISM), A.stats.baseAttackSpeed.mainhand
-        broken = false
+        __DURABILITY[16] = { 100, 100 }
         __FireEvent("UPDATE_INVENTORY_DURABILITY")
         settle()
         local repaired = fx(EXORCISM)
-        C_Item.GetItemInfo, GetInventoryItemDurability = getInfo, durability
+        __DURABILITY[16] = nil
         wield(nil)
         talents({})
         emit(("paladin: Exorcism %s while the two-hander's data is missing, %s once it arrives (speed %s), %s broken (speed %s), %s repaired"):format(
@@ -1729,23 +1724,16 @@ if __CLASS == "SHAMAN" then
     -- Dual wield with a lower off-hand weapon skill (a mace at 300, an axe at 285): Attack's Offhand part shows
     -- the off-hand's own hit chance.
     do
-        local itemInstant, skillInfo, unitDamage = C_Item.GetItemInfoInstant, C_SkillInfo.GetSkillLineInfoByID, UnitDamage
+        local unitDamage = UnitDamage
         local function dualWield(on)
             if on then
                 __WEAPONS[90003] = { subclass = Enum.ItemWeaponSubclass.Mace1H, low = 50, high = 90, speed = 2.6 }
                 __WEAPONS[90004] = { subclass = Enum.ItemWeaponSubclass.Axe1H, low = 40, high = 70, speed = 2.0 }
-                C_Item.GetItemInfoInstant = function(id)
-                    local weapon = __WEAPONS[id]
-                    if weapon then return id, nil, nil, nil, nil, Enum.ItemClass.Weapon, weapon.subclass end
-                end
-                C_SkillInfo.GetSkillLineInfoByID = function(id)
-                    local info = skillInfo(id)
-                    if id == 44 then info.rank = 285 end -- one-handed axes
-                    return info
-                end
+                __SKILL_RANKS[44] = 285 -- one-handed axes
                 UnitDamage = function() return 100, 150, 50, 80, 0, 0, 1 end
             else
-                C_Item.GetItemInfoInstant, C_SkillInfo.GetSkillLineInfoByID, UnitDamage = itemInstant, skillInfo, unitDamage
+                __SKILL_RANKS[44] = nil
+                UnitDamage = unitDamage
             end
             __INVENTORY[16], __INVENTORY[17] = on and 90003 or nil, on and 90004 or nil
             __FireEvent("UNIT_INVENTORY_CHANGED", "player")
@@ -2141,6 +2129,37 @@ if #spellIds > 0 then
         end
     end
     if differ > 0 then emit(("FAIL %d spells differ after the low rank checks: %s"):format(differ, table.concat(examples, ", "))) end
+end
+
+-- Weapon skill: the skill line of the weapon in the main hand (two-handed maces at 295 here), unarmed without
+-- one, and a druid's feral skill line in cat form, whatever the weapon.
+do
+    __WEAPONS[90011] = { subclass = Enum.ItemWeaponSubclass.Mace2H, low = 100, high = 150, speed = 3.0 }
+    __SKILL_RANKS[160], __SKILL_RANKS[3014] = 295, 310
+    local unarmed = A.stats.attack.mainhand
+    __INVENTORY[16] = 90011
+    __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+    settle()
+    local mace = A.stats.attack.mainhand
+    local feral, stance = "-", "-"
+    if __CLASS == "DRUID" then
+        __FORMS, __FORM = { 5487, 783, 768 }, 3 -- bear, travel and cat form
+        __FireEvent("UPDATE_SHAPESHIFT_FORM")
+        settle()
+        feral, stance = A.stats.attack.mainhand, A.GetCurrentStance()
+        __FORMS, __FORM = {}, 0
+        __FireEvent("UPDATE_SHAPESHIFT_FORM")
+        settle()
+    end
+    __INVENTORY[16] = nil
+    __SKILL_RANKS[160], __SKILL_RANKS[3014] = nil, nil
+    __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+    settle()
+    emit(("weapon skill: %s unarmed, %s with a two-handed mace (295), %s in cat form (310)"):format(tostring(unarmed), tostring(mace), tostring(feral)))
+    if unarmed ~= 300 or mace ~= 295 or A.stats.attack.mainhand ~= 300 then emit("FAIL the weapon skill isn't the skill line of the weapon in the main hand") end
+    if __CLASS == "DRUID" and (feral ~= 310 or stance ~= A.CONST.STANCE_MASK.CAT or A.GetCurrentStance() ~= 0) then
+        emit("FAIL cat form doesn't give the feral weapon skill and the cat stance")
+    end
 end
 
 -- Regeneration while casting that covers the whole cost: the effective cost is 0, never negative.
@@ -3183,8 +3202,9 @@ do
     for i, w in ipairs(watched) do before[i] = w[2]() end
     __STATS_SECRET = true
     __SPELL_POWER = 450 -- changes while the addon cannot read it
+    __SKILL_RANKS[162] = 305 -- unarmed, likewise
     for _, event in ipairs({ "SPELL_POWER_CHANGED", "UNIT_STATS", "PLAYER_DAMAGE_DONE_MODS", "UNIT_ATTACK_POWER",
-        "UNIT_RANGED_ATTACK_POWER", "UNIT_DAMAGE", "UNIT_RANGEDDAMAGE", "UNIT_ATTACK_SPEED", "UNIT_ATTACK", "UNIT_AURA" }) do
+        "UNIT_RANGED_ATTACK_POWER", "UNIT_DAMAGE", "UNIT_RANGEDDAMAGE", "UNIT_ATTACK_SPEED", "UNIT_ATTACK", "SKILL_LINES_CHANGED", "UNIT_AURA" }) do
         __FireEvent(event, "player")
     end
     settle()
@@ -3200,12 +3220,14 @@ do
     __STATS_SECRET = false
     __FireEvent("ADDON_RESTRICTION_STATE_CHANGED", Enum.AddOnRestrictionType.Combat, Enum.AddOnRestrictionState.Inactive)
     settle()
-    local after = A.stats.spellPower[2]
-    emit(("secret stats without a restriction: %d of %d values kept; spell power %s once a restriction state cleared (450 meanwhile)")
-        :format(kept, #watched, tostring(after)))
-    if after ~= 450 then emit("FAIL stats not re-read once the restriction state cleared") end
+    local after, skillAfter = A.stats.spellPower[2], A.stats.attack.mainhand
+    emit(("secret stats without a restriction: %d of %d values kept; spell power %s, weapon skill %s once a restriction state cleared (450 and 305 meanwhile)")
+        :format(kept, #watched, tostring(after), tostring(skillAfter)))
+    if after ~= 450 or skillAfter ~= 305 then emit("FAIL stats not re-read once the restriction state cleared") end
     __SPELL_POWER = 400
+    __SKILL_RANKS[162] = nil
     __FireEvent("SPELL_POWER_CHANGED")
+    __FireEvent("SKILL_LINES_CHANGED")
     settle()
 end
 
