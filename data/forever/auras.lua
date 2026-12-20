@@ -64,12 +64,6 @@ _addon.aurasPlayer = {
             value = -50,
         },
     },
-    [1539] = { -- Feed Pet Effect
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 25000,
-        },
-    },
     [1133] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
@@ -125,16 +119,16 @@ _addon.aurasPlayer = {
             value = -25,
         },
     },
+    [6117] = { -- Mage Armor
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
+        },
+    },
     [5884] = { -- Banshee Curse
         {
             type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
             value = -10,
-        },
-    },
-    [5229] = { -- Enrage
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 100,
         },
     },
     [5570] = { -- Insect Swarm
@@ -312,6 +306,12 @@ _addon.aurasPlayer = {
             value = 180,
         },
     },
+    [12051] = { -- Evocation
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
+        },
+    },
     [12480] = { -- Hex of Jammal'an
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
@@ -431,6 +431,12 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_CRIT_MULT,
             affectSpell = {41984016, 2, 0, 0},
             value = 100,
+        },
+    },
+    [15271] = { -- Spirit Tap
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
         },
     },
     [17447] = { -- Circle of Flame
@@ -629,6 +635,12 @@ _addon.aurasPlayer = {
             value = 30,
         },
     },
+    [18371] = { -- Soul Siphon
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
+        },
+    },
     [18194] = { -- Mana Regeneration
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
@@ -731,6 +743,12 @@ _addon.aurasPlayer = {
             value = 25,
         },
     },
+    [20272] = { -- Illumination
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
+        },
+    },
     [19880] = { -- Track Elementals
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_PCT_DAMAGE,
@@ -805,6 +823,12 @@ _addon.aurasPlayer = {
             value = 300,
         },
     },
+    [22782] = { -- Mage Armor
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
+        },
+    },
     [21174] = { -- Aura of Battle
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
@@ -824,6 +848,12 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
             affectMask = 1,
             value = 25,
+        },
+    },
+    [22783] = { -- Mage Armor
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
         },
     },
     [23676] = { -- Minigun
@@ -909,12 +939,6 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 625,
-        },
-    },
-    [23355] = { -- Feed Pet Effect (Quest Test)
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 25000,
         },
     },
     [22850] = { -- Sanctuary
@@ -1142,14 +1166,6 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 2500,
-        },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 250,
-        },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 1000,
         },
     },
     [24991] = { -- Elemental Slayer
@@ -1542,12 +1558,6 @@ _addon.aurasPlayer = {
             value = 20,
         },
     },
-    [27784] = { -- Nature's Bounty
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 20,
-        },
-    },
     [29007] = { -- Drink
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
@@ -1572,12 +1582,6 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 28,
-        },
-    },
-    [29131] = { -- Bloodrage
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 50,
         },
     },
     [28747] = { -- Enrage
@@ -1605,6 +1609,12 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_PCT_DAMAGE,
             affectMask = 32,
             value = 2,
+        },
+    },
+    [29166] = { -- Innervate
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
         },
     },
     [28420] = { -- General's Warcry
@@ -1856,6 +1866,12 @@ _addon.aurasPlayer = {
             value = 20,
         },
     },
+    [408261] = { -- Dreamstate
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
+        },
+    },
     [408505] = { -- Maelstrom Weapon
         {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,
@@ -1883,6 +1899,12 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_CRIT_MULT,
             affectSpell = {551686903, 102472, 16448, 16384},
             value = 50,
+        },
+    },
+    [412325] = { -- Enlightenment
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 10,
         },
     },
     [412326] = { -- Enlightenment
@@ -1986,6 +2008,12 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
             affectMask = 127,
             value = 10,
+        },
+    },
+    [425124] = { -- Arcane Surge
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
         },
     },
     [425234] = { -- Orbs of Shadow
@@ -2256,6 +2284,12 @@ _addon.aurasPlayer = {
             value = 8,
         },
     },
+    [437357] = { -- Gneuromantic Meditation
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
+        },
+    },
     [437390] = { -- Lethargic Poison
         {
             type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
@@ -2410,6 +2444,12 @@ _addon.aurasPlayer = {
         {
             type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
             value = 3,
+        },
+    },
+    [456195] = { -- Innervate
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
         },
     },
     [456322] = { -- S03 - Item - T1 - Druid - Restoration 6P Bonus
@@ -2755,6 +2795,12 @@ _addon.aurasPlayer = {
             value = 100,
         },
     },
+    [468466] = { -- Unmaking the Simulacrum
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
+        },
+    },
     [468479] = { -- Growth
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
@@ -2937,6 +2983,12 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
             affectMask = 32,
             value = 20,
+        },
+    },
+    [1213422] = { -- Aura of the Blue Dragon
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
         },
     },
     [1213886] = { -- Flask of Unyielding Sorrow
@@ -3420,6 +3472,30 @@ _addon.aurasPlayer = {
             value = -15,
         },
     },
+    [1238931] = { -- Improved Stormstrike
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
+        },
+    },
+    [1242512] = { -- Rapid Recuperation
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
+        },
+    },
+    [1242688] = { -- Resourcefulness
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 50,
+        },
+    },
+    [1242853] = { -- Soul Harvest
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
+        },
+    },
     [1242913] = { -- Harvest Curse
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
@@ -3783,14 +3859,6 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
             value = 1250,
         },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 125,
-        },
-        {
-            type = _addon.CONST.EFFECT_TYPE.MOD_MANA_PER_5,
-            value = 250,
-        },
     },
     [1291516] = { -- Spores
         {
@@ -4060,6 +4128,12 @@ _addon.aurasPlayer = {
             value = -80,
         },
     },
+    [1303599] = { -- Evocation
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 100,
+        },
+    },
     [1305189] = { -- Soul of Stromgarde
         {
             type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_PCT_DAMAGE,
@@ -4295,6 +4369,12 @@ _addon.aurasPlayer = {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_FLAT_CRIT_CHANCE,
             affectSpell = {-1071643648, 2097792, 64, 67108864},
             value = 100,
+        },
+    },
+    [1324315] = { -- Violet Meditation
+        {
+            type = _addon.CONST.EFFECT_TYPE.FSR_SPIRIT_REGEN,
+            value = 15,
         },
     },
     [1325257] = { -- Mana Tide

@@ -3,6 +3,9 @@ import { ClassSpellSets } from "./ClassSpellSets";
 import { SpellData, SpellEffect } from "./SpellData";
 import { getEffectBase } from "./effectValues";
 
+/** EffectMiscValue_0 of energize effects and power regen auras: the power type. */
+const POWER_MANA = 0;
+
 export const USELESS_AURAS: { [index: number]: boolean } = {
     [AURA_TYPE.SPELL_AURA_MOD_ATTACK_POWER]: true,
     [AURA_TYPE.SPELL_AURA_MOD_RANGED_ATTACK_POWER]: true,
@@ -612,6 +615,8 @@ export class AuraHandlers
 
         this.handlers[AURA_TYPE.SPELL_AURA_MOD_MANA_REGEN_INTERRUPT] = (effect) =>
         {
+            // Rapid Fire has a 0% part that only a talent fills in.
+            if (!getBaseValue(effect)) return;
             const aed: AddonEffectData = {
                 type: ADDON_EFFECT_TYPE.FSR_SPIRIT_REGEN,
                 value: getBaseValue(effect),
@@ -928,8 +933,10 @@ export class AuraHandlers
             }
         }
 
+        // Both name the power type in the misc value; rage, energy and pet happiness are no mana.
         this.handlers[AURA_TYPE.SPELL_AURA_MOD_POWER_REGEN] = (effect) =>
         {
+            if (effect.EffectMiscValue_0 !== POWER_MANA) return;
             return {
                 type: ADDON_EFFECT_TYPE.MOD_MANA_PER_5,
                 value: getBaseValue(effect),
@@ -940,7 +947,7 @@ export class AuraHandlers
         this.handlers[AURA_TYPE.SPELL_AURA_PERIODIC_ENERGIZE] = (effect) =>
         {
             // A periodic energize without a period (some Forever spells) has no rate to convert to mp5.
-            if (!effect.EffectAuraPeriod) return;
+            if (!effect.EffectAuraPeriod || effect.EffectMiscValue_0 !== POWER_MANA) return;
             return {
                 type: ADDON_EFFECT_TYPE.MOD_MANA_PER_5,
                 value: 5000 * getBaseValue(effect) / effect.EffectAuraPeriod,

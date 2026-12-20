@@ -332,9 +332,14 @@ What the generator does differently from upstream, because of the Forever (Mainl
   they only apply to the weapon's own damage. The handful that need hand-written definitions (Ignite,
   Illumination, Master of Elements, Arcane Concentration, Elemental Focus) live in `modules/talentDummies.ts`
   and take their numbers from the client data.
-- Effects the addon can only calculate through per-spell handlers (mana gain auras and energize effects:
-  Forever's Blessing of Wisdom, Dark Sacrifice, Water Shield) are left out unless such a handler exists,
-  currently only for Innervate.
+- **Mana gains.** A spell's own mana gain (periodic energize and mana auras) is only shown for the spells cast to
+  gain mana, through per-spell handlers: Dark Sacrifice and Life Tap (`MANA_GAIN_AURAS_WITH_HANDLER` in
+  `ClassSpellLists.ts`); Innervate and Evocation are mana regeneration percent auras on Forever and calculated as
+  such. Other spells with these effects (Blessing of Wisdom, Enrage, Water Shield's mana proc) get no value of
+  their own. As buffs on the player (`auras.lua`), periodic energize and power regeneration auras count as mp5
+  when the power is mana (Enrage's and Bloodrage's rage do not), and auras that let mana regeneration continue
+  while casting (Innervate, Dreamstate, Aura of the Blue Dragon) count for the regeneration while casting.
+  Innervate's 400% more regeneration is not in the aura data.
 - **Item effects** are linked through `ItemXItemEffect`. Forever turned most "Equip: +X" spell bonuses into
   plain item stats (which the addon reads from the API), so `itemEffects.lua` only lists the remaining spell
   modifiers and procs.

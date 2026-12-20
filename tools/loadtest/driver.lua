@@ -532,6 +532,35 @@ if __CLASS == "DRUID" then
     if not lines:find(__SPELL_NAMES[25299], 1, true) or not lines:find(__SPELL_NAMES[9858], 1, true) then emit("FAIL Swiftmend's tooltip doesn't name Rejuvenation and Regrowth") end
 
     if A.spellInfo[22845] then emit("FAIL Frenzied Regeneration's empty heal [22845] is in the data") end
+
+    -- Buffs that restore a power or let mana regenerate while casting. Only mana counts: Enrage's rage is no mp5,
+    -- of Revitalization's mana, energy and rage only the 1250 mp5. Dreamstate and Innervate let 50% and 100% of the
+    -- regeneration continue while casting.
+    local function withBuff(spellId, read)
+        __AURAS.player = { { name = __SPELL_NAMES[spellId] or ("spell " .. spellId), spellId = spellId, applications = 1, sourceUnit = "player",
+            auraInstanceID = 904, duration = 10, expirationTime = 0, isHelpful = true } }
+        __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+        settle()
+        local a, b = read()
+        __AURAS.player = {}
+        __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+        settle()
+        return a, b
+    end
+    local function regrowthCost() local _, cs = fx(9858); return type(cs) == "table" and cs.effectiveCost or nil end
+    local mp5, casting, regen, cost = A.stats.mp5.val, A.stats.manaRegCasting, A.stats.manaRegBase, regrowthCost()
+    local mp5Enrage, costEnrage = withBuff(5229, function() return A.stats.mp5.val, regrowthCost() end)
+    local mp5Revitalization = withBuff(1290042, function() return A.stats.mp5.val end)
+    local castingDreamstate = withBuff(408261, function() return A.stats.manaRegCasting end)
+    local castingInnervate = withBuff(29166, function() return A.stats.manaRegCasting end)
+    emit(("druid: mp5 %s, %s with Enrage, %s with Revitalization; regeneration while casting %s, %s with Dreamstate, %s with Innervate"):format(
+        tostring(mp5), tostring(mp5Enrage), tostring(mp5Revitalization), tostring(casting), tostring(castingDreamstate), tostring(castingInnervate)))
+    if mp5Enrage ~= mp5 or not near(costEnrage, cost) then emit("FAIL Enrage's rage counts as mana regeneration") end
+    if not near(mp5Revitalization, mp5 + 1250) then emit("FAIL Revitalization doesn't give exactly its 1250 mp5 of mana") end
+    if regen <= 0 or not near(castingDreamstate, casting + 0.5 * regen) or not near(castingInnervate, casting + regen) then
+        emit("FAIL Dreamstate and Innervate don't let 50% and 100% of the mana regeneration continue while casting")
+    end
+    if A.stats.mp5.val ~= mp5 or not near(A.stats.manaRegCasting, casting) then emit("FAIL the regeneration isn't back after the buffs are gone") end
 end
 
 -- Mage. Arcane Wrath gains 5% of maximum mana as spell power; Flamestrike burns for 4 more ticks (an area trigger
