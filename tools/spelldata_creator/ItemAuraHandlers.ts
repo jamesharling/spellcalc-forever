@@ -2,6 +2,7 @@ import { ClassSpellLists } from "./ClassSpellLists";
 import { ClassSpellSets } from "./ClassSpellSets";
 import { SpellData, SpellEffect } from "./SpellData";
 import { getEffectBase } from "./effectValues";
+import { classMaskOf } from "./modules/talentDummies";
 
 /** EffectMiscValue_0 of energize effects and power regen auras: the power type. */
 const POWER_MANA = 0;
@@ -725,6 +726,12 @@ export class AuraHandlers
                     return {
                         type: ADDON_EFFECT_TYPE.SPELLMOD_EFFECT1_FLAT_SPELLPOWER,
                         affectSpell: [0, 16],
+                        value: getBaseValue(effect)
+                    }
+                case 1301715: // Your Life Tap generates $s1% more Mana at no additional Health cost.
+                    return {
+                        type: ADDON_EFFECT_TYPE.SPELLMOD_PCT_EFFECT,
+                        affectSpell: classMaskOf(this.spellData, SpellClassSetId.WARLOCK, ["Life Tap"]),
                         value: getBaseValue(effect)
                     }
                 case 67201:

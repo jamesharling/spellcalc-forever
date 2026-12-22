@@ -312,11 +312,13 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     to the first heal. Searing Totem's attack: the data gives it 1.7% of spell power. Maelstrom Weapon's buff
     at a talent rank below 5: the addon adds 3% per rank and application to Lightning Bolt (6% per application
     at 2/5); compare the buff's tooltip and a Lightning Bolt in the combat log.
-17. Warlock: Life Tap's mana against the addon (base value plus Spirit, times Improved Life Tap). The Shadow
-    Vulnerability debuff's tooltip on the target at a talent rank below 5, and the "Shadow" and "Flame" buffs
-    of Shadow and Flame and the Master Demonologist buff at partial ranks: the addon takes the percentage from
-    the talent, the buffs' tooltips show what the game uses. Whether Decimation's damage bonus really only
-    applies below 35% health. Bane of Doom: the data gives it 400% of spell power.
+17. Warlock: Life Tap's mana against the addon (base value plus Spirit, times Improved Life Tap). With 5 pieces of
+    Demonheart Raiment (20% more mana) and Improved Life Tap 2/2 the addon multiplies the two: 1.44 times base
+    value plus Spirit; 1.40 times means the game adds them. The Shadow Vulnerability debuff's tooltip on the
+    target at a talent rank below 5, and the "Shadow" and "Flame" buffs of Shadow and Flame and the Master
+    Demonologist buff at partial ranks: the addon takes the percentage from the talent, the buffs' tooltips show
+    what the game uses. Whether Decimation's damage bonus really only applies below 35% health. Bane of Doom: the
+    data gives it 400% of spell power.
 18. Periodic crits: damage and heals over time never crit in the addon, as in Classic Era. Forever's spell data
     marks nearly every one of them (Corruption, Immolate, Shadow Word: Pain, Renew, Rejuvenation, Moonfire,
     Fireball's burn) as able to crit (`SpellMisc.Attributes_8` 0x200, which the generator does not read), and

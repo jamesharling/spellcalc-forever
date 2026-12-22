@@ -2138,6 +2138,20 @@ if __CLASS == "WARLOCK" then
     if spirit <= 0 or not near(tap.avg, 420 + 4 + spirit) then emit("FAIL Life Tap rank 6 doesn't give 424 mana plus Spirit at level 60") end
     if not near(tapImproved.avg, (tap.avg or 0) * 1.2) then emit("FAIL Improved Life Tap 2/2 doesn't add 20% to Life Tap") end
 
+    -- Demonheart Raiment, 5 pieces: "Your Life Tap generates 20% more Mana at no additional Health cost."
+    local function wear(...)
+        __INVENTORY = { ... }
+        __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+        settle()
+        return fx(LIFE_TAP)
+    end
+    local tapFour, tapFive = wear(280887, 280882, 280883, nil, 280888), wear(280887, 280882, 280883, nil, 280888, 280886)
+    local tapNone = wear()
+    emit(("warlock: Life Tap with 4 / 5 pieces of Demonheart Raiment %s / %s, without %s"):format(tostring(tapFour.avg), tostring(tapFive.avg), tostring(tapNone.avg)))
+    if not near(tapFour.avg, tap.avg) or not near(tapFive.avg, (tap.avg or 0) * 1.2) or not near(tapNone.avg, tap.avg) then
+        emit("FAIL 5 pieces of Demonheart Raiment don't add 20% to Life Tap")
+    end
+
     -- Incinerate against a target with the warlock's Immolate
     local incinerate, bolt, pain, soulFire = fx(INCINERATE), fx(SHADOW_BOLT), fx(SEARING_PAIN), fx(SOUL_FIRE)
     assume(IMMOLATE, 1)

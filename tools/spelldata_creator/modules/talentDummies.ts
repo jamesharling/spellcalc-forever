@@ -174,7 +174,7 @@ function addPaladinTalents(list: TalentDummyList, spellData: SpellData)
 /**
  * Class mask bits of the spells of a class set with one of the given names (all ranks).
  */
-function classMaskOf(spellData: SpellData, set: number, names: string[], filter?: (spellId: number) => boolean)
+export function classMaskOf(spellData: SpellData, set: number, names: string[], filter?: (spellId: number) => boolean)
 {
     const mask = [0, 0, 0, 0];
     for (const name of names)

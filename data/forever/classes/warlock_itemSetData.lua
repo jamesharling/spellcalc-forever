@@ -187,6 +187,12 @@ _addon.itemSetData[2100] = {
             value = 21,
             need = 4,
         },
+        {
+            type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_EFFECT,
+            affectSpell = {262144, 0, 0, 0},
+            value = 20,
+            need = 5,
+        },
     }
 }
 _addon.setItemData[280887] = 2100;

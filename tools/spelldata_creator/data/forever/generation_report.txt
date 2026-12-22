@@ -1,6 +1,6 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-12-22T11:48:56.143Z
+Generated: 2026-12-22T11:52:56.526Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
 
@@ -235,7 +235,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Elemental Focus (16164) uses a hand-written definition: SPELLMOD_CLEARCAST_CHANCE=10/pt
   Elemental Devastation (30160) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 30160
 
-== Item sets (525)
+== Item sets (524)
   Item set bonus spell 1301123 effect 0: Triggered spell needs some love: 1301124
   Item set bonus spell 1301123 effect 1: SPELL_AURA_DUMMY spell not handled! 1301123
   Item set bonus spell 1301123 effect 2: SPELL_AURA_DUMMY spell not handled! 1301123
@@ -635,7 +635,6 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1302375 effect 0 doesn't apply an aura (effect 35), skipped
   Item set bonus spell 1294087 effect 0: Triggered spell needs some love: 1294071
   Item set bonus spell 1301488 effect 2: Error: Unhandled SPELLMOD_EFFECT2: 1301488: // Reduces the cooldown on Arcane Power by ${$m1/-1000} sec, causes Combustion to last until you have dealt ${3+$m2} critical strikes, and increases your chance to trigger Fingers of Frost by $s3%.
-  Item set bonus spell 1301715 effect 0: SPELL_AURA_DUMMY spell not handled! 1301715
   Item set bonus spell 1300945 effect 0: aura type 342 is not handled, skipped
   Item set bonus spell 1300945 effect 1: aura type 65 is not handled, skipped
   Item set bonus spell 1300968 effect 0: aura type 342 is not handled, skipped
