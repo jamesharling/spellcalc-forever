@@ -4059,6 +4059,25 @@ do
     GetCombatRatingBonus, GetCombatRating = getBonus, getRating
     __MISSING_GLOBALS.GetCombatRatingBonus, __MISSING_GLOBALS.GetCombatRating = nil, nil
 
+    -- The 99% cap comes before the resists of a binary spell: rating above it doesn't make up for them.
+    local binary = ({ MAGE = 25304, PRIEST = 18807, SHAMAN = 10473, WARLOCK = 17926 })[__CLASS]
+    if binary then
+        local got, averages, ok = {}, {}, true
+        for i, rating in ipairs({ 0, 200, 400 }) do
+            rate(rating, rating)
+            local status, cs = checkSpell(binary)
+            if status ~= "ok" or cs.avgResist <= 0 then ok = false break end
+            local capped = math.min(99, cs.hitChanceBase + cs.hitChanceBonus)
+            averages[i] = cs.effects[1].avgAfterMitigation
+            got[i] = ("%.2f%% (average %.1f)"):format(cs.hitChance, averages[i])
+            if math.abs(cs.hitChance - capped * (1 - cs.avgResist)) > 1e-6 or math.abs(cs.hitChanceBinaryLoss - capped * cs.avgResist) > 1e-6 then ok = false end
+        end
+        emit(("binary spell, level 63 target: %s hits %s with 0, 200 and 400 rating"):format(name(binary), table.concat(got, ", ")))
+        if not ok or averages[2] <= averages[1] or math.abs(averages[3] - averages[2]) > 1e-6 then
+            emit(("FAIL the resists of %s don't come off the hit chance capped at 99%%"):format(name(binary)))
+        end
+    end
+
     rate(0, 0)
     expect("no hit rating", 0, 0)
     selectTarget(nil)

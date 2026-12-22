@@ -130,16 +130,17 @@ function MagicCalc:GetHitChances(avgResist)
 
     local full = base + bonus;
 
+    -- The cap comes before the resists: hit above it doesn't make up for the resists of a binary spell.
+    if full > 99 then
+        full = 99;
+    end
+
     if self.spellInfo.isBinary then
-        binaryLoss = full - (full * (1 - avgResist));
+        binaryLoss = full * avgResist;
         full = full - binaryLoss;
     end
 
-    if full > 99 then
-        full = 99;
-    elseif full > 100 then
-        full = 100;
-    elseif full < 1 then
+    if full < 1 then
         full = 1;
     end
 
