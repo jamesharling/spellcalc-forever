@@ -151,6 +151,39 @@ local function GetNormalizedWeaponDamage(slot, ap, weaponCoef)
     return low, high;
 end
 
+-- Attack speed of the feral forms, whatever the weapon.
+local CAT_FORM_SPEED = 1;
+local BEAR_FORM_SPEED = 2.5;
+
+---The damage of a normal weapon hit before modifiers. The game's numbers (UnitDamage) don't know the target: the
+---attack power the player has against its creature type is added here, 1/14 of it per second of the attack speed
+---without haste. The off hand gets half of it; the game's off-hand numbers are already halved.
+---@param slot string mainhand or offhand
+---@return number low
+---@return number high
+local function GetWeaponDamage(slot)
+    local low, high = stats.attackDmg[slot].min, stats.attackDmg[slot].max;
+    local versusAttackPower = stats.versusModFlatAttackpower[_addon.Target.creatureType];
+
+    if versusAttackPower then
+        local STANCE_MASK = _addon.CONST.STANCE_MASK;
+        local speed = stats.baseAttackSpeed[slot];
+        if _addon.IsCurrentStance(STANCE_MASK.CAT) then
+            speed = CAT_FORM_SPEED;
+        elseif _addon.IsCurrentStance(STANCE_MASK.BEAR + STANCE_MASK.BEAR_2) then
+            speed = BEAR_FORM_SPEED;
+        end
+        local dmgFromAP = versusAttackPower.val / 14 * speed;
+        if slot == "offhand" then
+            dmgFromAP = dmgFromAP * 0.5;
+        end
+        low, high = low + dmgFromAP, high + dmgFromAP;
+    end
+
+    return low, high;
+end
+_addon.GetWeaponDamage = GetWeaponDamage;
+
 local HealEffect;
 
 ----------------------------------------------------------------------------------------------------------------------------------------
@@ -281,8 +314,9 @@ local function SealOfCommand(calcedSpell, effNum, spellInfo, spellName)
 
     -- 70% of a normal weapon hit, plus the proc's spell power bonus (29%, in effectivePower)
     local weaponCoef = effectData.weaponCoef * calcedEffect.modBase;
-    calcedEffect.min = weaponCoef * stats.attackDmg.mainhand.min + calcedEffect.effectivePower;
-    calcedEffect.max = weaponCoef * stats.attackDmg.mainhand.max + calcedEffect.effectivePower;
+    local weaponLow, weaponHigh = GetWeaponDamage("mainhand");
+    calcedEffect.min = weaponCoef * weaponLow + calcedEffect.effectivePower;
+    calcedEffect.max = weaponCoef * weaponHigh + calcedEffect.effectivePower;
     calcedEffect.avg = 0.5 * (calcedEffect.min + calcedEffect.max);
     calcedEffect.minCrit = calcedEffect.min * calcedSpell.critMult;
     calcedEffect.maxCrit = calcedEffect.max * calcedSpell.critMult;
@@ -697,10 +731,10 @@ local function SchoolDamage(_, calcedSpell, effNum, spellInfo, spellName, spellI
     -- "damage ... equal to $s3 times the damage per second of your main hand weapon" (Hammer of the Righteous):
     -- the average hit over the current attack speed, like the character sheet's damage per second.
     if effectData.weaponDpsMult then
-        local weapon = stats.attackDmg.mainhand;
+        local weaponLow, weaponHigh = GetWeaponDamage("mainhand");
         local speed = stats.attackSpeed.mainhand;
         if speed and speed > 0 then
-            flat = flat + effectData.weaponDpsMult * (weapon.min + weapon.max) * 0.5 / speed;
+            flat = flat + effectData.weaponDpsMult * (weaponLow + weaponHigh) * 0.5 / speed;
         end
     end
 
@@ -908,8 +942,9 @@ local function AutoAttack(_, calcedSpell, effNum, spellInfo, spellName)
 
     -- MAIN HAND
 
-    calcedEffect.min = stats.attackDmg.mainhand.min * calcedEffect.modBase;
-    calcedEffect.max = stats.attackDmg.mainhand.max * calcedEffect.modBase;
+    local weaponLow, weaponHigh = GetWeaponDamage("mainhand");
+    calcedEffect.min = weaponLow * calcedEffect.modBase;
+    calcedEffect.max = weaponHigh * calcedEffect.modBase;
     calcedEffect.avg = (calcedEffect.min + calcedEffect.max) / 2;
 
     calcedEffect.minCrit = calcedEffect.min * calcedSpell.critMult;
@@ -945,8 +980,9 @@ local function AutoAttack(_, calcedSpell, effNum, spellInfo, spellName)
     assert(ohd, "Offhand table missing in AA handler!");
     local ohdMit = ohd.meleeMitigation;
 
-    ohd.min = stats.attackDmg.offhand.min * calcedEffect.modBase;
-    ohd.max = stats.attackDmg.offhand.max * calcedEffect.modBase;
+    weaponLow, weaponHigh = GetWeaponDamage("offhand");
+    ohd.min = weaponLow * calcedEffect.modBase;
+    ohd.max = weaponHigh * calcedEffect.modBase;
     ohd.avg = (ohd.min + ohd.max) / 2;
 
     ohd.minCrit = ohd.min * calcedSpell.critMult;
@@ -1001,17 +1037,14 @@ local function WeaponDamage(_, calcedSpell, effNum, spellInfo, spellName, spellI
 
     local weaponCoef = effectData.weaponCoef * calcedEffect.modBase;
 
+    local slot = spellInfo.isOffhandAttack and "offhand" or "mainhand";
     local weaponLow, weaponHigh;
     if spellInfo.effects[effNum].effectType == EFFECT_TYPES.SPELL_EFFECT_NORMALIZED_WEAPON_DMG then
-        weaponLow, weaponHigh = GetNormalizedWeaponDamage(spellInfo.isOffhandAttack and "offhand" or "mainhand", calcedEffect.attackPower, weaponCoef);
+        -- The attack power against the target's creature type is part of attackPower.
+        weaponLow, weaponHigh = GetNormalizedWeaponDamage(slot, calcedEffect.attackPower, weaponCoef);
     else
-        if spellInfo.isOffhandAttack then
-            weaponLow = stats.attackDmg.offhand.min * weaponCoef;
-            weaponHigh = stats.attackDmg.offhand.max * weaponCoef;
-        else
-            weaponLow = stats.attackDmg.mainhand.min * weaponCoef;
-            weaponHigh = stats.attackDmg.mainhand.max * weaponCoef;
-        end
+        weaponLow, weaponHigh = GetWeaponDamage(slot);
+        weaponLow, weaponHigh = weaponLow * weaponCoef, weaponHigh * weaponCoef;
     end
 
     FillBaseValues(calcedSpell, calcedEffect, spellId, spellInfo, spellName, effectData, calcedEffect.flatMod, weaponCoef, calcedEffect.effectivePower);

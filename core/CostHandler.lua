@@ -165,7 +165,8 @@ function CostHandler.Rage(calcedSpell, spellInfo, spellName, spellId)
             levelFactor = 453.3 - 17.86 * (80 - playerLevel);
         end
 
-        local avgHitDmg = (stats.attackDmg.mainhand.min + stats.attackDmg.mainhand.max) / 2
+        local weaponLow, weaponHigh = _addon.GetWeaponDamage("mainhand");
+        local avgHitDmg = (weaponLow + weaponHigh) / 2
         avgHitDmg = avgHitDmg * stats.schoolModPctDamageMult[_addon.CONST.SCHOOL_MASK.PHYSICAL].currentMult;
         avgHitDmg = (1 + critChance) * avgHitDmg;
 

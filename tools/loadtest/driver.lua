@@ -3695,7 +3695,7 @@ do
         for _, id in ipairs(spellIds) do
             local status, cs = checkSpell(id)
             if status == "ok" then
-                local entry = { listed = false }
+                local entry = { listed = false, cost = cs.effectiveCost }
                 local function add(spell)
                     for _, buffName in ipairs(spell.buffs) do entry.listed = entry.listed or buffName == BONUS end
                     for _, e in ipairs(spell.effects) do
@@ -3703,7 +3703,7 @@ do
                             add(e.spellData)
                         else
                             entry[#entry + 1] = { avg = e.avg, modBase = e.modBase, spCoef = e.effectiveSpCoef,
-                                damage = bit.band(e.effectFlags, NOT_DAMAGE) == 0 }
+                                offhand = e.offhandAttack and e.offhandAttack.avg, damage = bit.band(e.effectFlags, NOT_DAMAGE) == 0 }
                         end
                     end
                 end
@@ -3758,6 +3758,68 @@ do
         if #wrongListed > 0 then emit(("FAIL %s against Undead is listed for %d spells that don't damage an Undead, %s for one"):format(what, #wrongListed, wrongListed[1])) end
         if #wrongPower > 0 then emit(("FAIL %s against Undead doesn't go through the coefficient of %d spells, %s for one"):format(what, #wrongPower, wrongPower[1])) end
         if #wrongOther > 0 then emit(("FAIL %s against Undead counts against a Humanoid for %d spells, %s for one"):format(what, #wrongOther, wrongOther[1])) end
+    end
+
+    -- Attack power against a creature type (the melee tier 1 sets' 36) is in weapon hits as well, which come from the
+    -- game's weapon damage without it: attack power / 14 x the weapon's own speed (1.0 in cat form, 2.5 in bear form),
+    -- not the 2.6 s the character attacks with here, half for the off hand. The normalized attacks (Holy Strike,
+    -- Stormstrike) had it before and count it once, with their own speed.
+    do
+        local ATTACK, MAUL, AP, RAGE = 6603, 9881, 36, Enum.PowerType.Rage
+        local cases = ({
+            PALADIN = { { "one-hander", {}, { [ATTACK] = 3.0, [20920] = 0.7 * 3.0, [407632] = 3 * 3.0 / 2.6, [10333] = 0.5 * 2.4 } } },
+            SHAMAN = { { "one-hander", {}, { [ATTACK] = 3.0, [17364] = 2.4 } } },
+            DRUID = { { "one-hander", {}, { [ATTACK] = 3.0 } },
+                { "cat form", { 768 }, { [ATTACK] = 1.0, [9850] = 1.4, [9830] = 2, [31018] = 0.03 * 5 * 14 } },
+                { "bear form", { 5487 }, { [ATTACK] = 2.5, [MAUL] = 2.5 } }, { "dire bear form", { 9634 }, { [ATTACK] = 2.5, [MAUL] = 2.5 } } },
+        })[__CLASS] or { { "one-hander", {}, { [ATTACK] = 3.0 } } }
+        local unitDamage = UnitDamage
+        __WEAPONS[90013] = { subclass = Enum.ItemWeaponSubclass.Mace1H, low = 50, high = 90, speed = 3.0 }
+        __WEAPONS[90014] = { subclass = Enum.ItemWeaponSubclass.Mace1H, low = 40, high = 70, speed = 1.8 }
+        UnitDamage = function() return 100, 150, 50, 80, 0, 0, 1 end
+        __POWER_COSTS[MAUL] = { { type = RAGE, cost = 10 } }
+        __INVENTORY = { [16] = 90013, [17] = 90014 }
+        __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+        __FireEvent("UNIT_DAMAGE", "player")
+        for _, case in ipairs(cases) do
+            local form, forms, expected = unpack(case)
+            __FORMS, __FORM = forms, #forms
+            __FireEvent("UPDATE_SHAPESHIFT_FORM")
+            local before, beforeOther = against(UNDEAD), against(HUMANOID)
+            local undead, humanoid = against(UNDEAD, EFFECT.VERSUSMOD_FLAT_ATTACKPOWER, AP), against(HUMANOID, EFFECT.VERSUSMOD_FLAT_ATTACKPOWER, AP)
+            local shown = {}
+            for id, speed in pairs(expected) do
+                local e, was = undead[id][1], before[id][1]
+                shown[#shown + 1] = ("%s %.2f -> %.2f"):format(name(id), was.avg, e.avg)
+                if not near(e.avg, was.avg + AP / 14 * speed * e.modBase) then
+                    emit(("FAIL %d attack power against Undead takes %s in %s from %s to %s, not %s more"):format(AP, name(id), form, was.avg, e.avg, AP / 14 * speed * e.modBase))
+                end
+            end
+            table.sort(shown)
+            local offhand, offhandWas = undead[ATTACK][1].offhand, before[ATTACK][1].offhand
+            emit(("%d attack power against Undead, %s: %s; off hand %s -> %s"):format(AP, form, table.concat(shown, ", "), tostring(offhandWas), tostring(offhand)))
+            if #forms == 0 and (not offhandWas or not near(offhand, offhandWas + AP / 14 * 1.8 * 0.5 * undead[ATTACK][1].modBase)) then
+                emit(("FAIL %d attack power against Undead takes Attack's off hand from %s to %s"):format(AP, tostring(offhandWas), tostring(offhand)))
+            end
+            local wrongOther = {}
+            for id, entry in pairs(humanoid) do
+                for i, e in ipairs(entry) do
+                    if not near(e.avg, beforeOther[id][i].avg) or not near(e.offhand or 0, beforeOther[id][i].offhand or 0) then wrongOther[#wrongOther + 1] = name(id) end
+                end
+            end
+            if #wrongOther > 0 then emit(("FAIL attack power against Undead counts against a Humanoid for %d spells, %s for one"):format(#wrongOther, wrongOther[1])) end
+            if expected[MAUL] then
+                -- Maul costs the rage of the hit it replaces, which is stronger too
+                local gain, gainWas = undead[MAUL].cost - 10, before[MAUL].cost - 10
+                if gainWas <= 0 or not near(gain / gainWas, (125 + AP / 14 * 2.5) / 125) then emit(("FAIL Maul gives up %s rage, %s with attack power against Undead"):format(gainWas, gain)) end
+            end
+        end
+        UnitDamage = unitDamage
+        __POWER_COSTS[MAUL] = nil
+        __INVENTORY, __FORMS, __FORM = {}, {}, 0
+        __FireEvent("UPDATE_SHAPESHIFT_FORM")
+        __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+        __FireEvent("UNIT_DAMAGE", "player")
     end
 
     __TARGET = nil

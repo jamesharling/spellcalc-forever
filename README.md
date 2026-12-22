@@ -332,6 +332,13 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     against that type. With 4 pieces, compare a Corruption, Shadow Word: Pain or Insect Swarm tick in the combat
     log on a matching creature with one on another creature: 3 to 5 more per tick means spell power, 21 or more
     means flat damage.
+20. Attack power against a creature type (Seal of the Dawn, the melee tier 1 sets): the game's weapon damage is
+    read without a target and can't contain it, so the addon adds it to weapon hits itself, as attack power / 14 ×
+    the weapon's own speed (1.0 in Cat Form, 2.5 in the bear forms, half for the off hand), before an ability's
+    weapon damage percentage. Compare average white hits on an Undead with ones on another creature of the same
+    level and armor: Seal of the Dawn's 78 should add 19 per swing of a 3.40 speed two-hander before armor. For
+    the percentage compare Ravage in Cat Form with that trinket: 24 more before armor means the 435% applies to
+    the bonus, 6 more means it is added after it.
 
 ## Regenerating data
 
