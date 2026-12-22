@@ -3674,6 +3674,97 @@ do
     end
 end
 
+-- Bonuses against the target's creature type, put in place at run time like an item's effect. Flat damage and spell
+-- power against it raise what a spell damages it for, not heals (Swiftmend with the periodic heal it consumes,
+-- potions), absorbs (Ice Barrier, Mana Shield, absorb potions) and mana.
+do
+    local EFFECT, FLAGS = A.CONST.EFFECT_TYPE, A.CONST.ADDON_EFFECT_FLAGS
+    local NOT_DAMAGE = FLAGS.HEAL + FLAGS.ABSORB + FLAGS.MANA_RESTORE
+    local BONUS, UNDEAD, HUMANOID = "Versus test", { "Undead", 6 }, { "Humanoid", 7 }
+    local nuke = ({ DRUID = 25298, MAGE = 25304, PALADIN = 10314, PRIEST = 10947, SHAMAN = 15208, WARLOCK = 25307 })[__CLASS]
+    local function buffs(list)
+        __AURAS.player = list
+        __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+        settle()
+    end
+    local function near(a, b) return type(a) == "number" and type(b) == "number" and math.abs(a - b) < 1e-4 end
+
+    ---Every spell's effects (a triggered spell's in its place) and whether it lists the bonus.
+    local function snapshot()
+        local all = {}
+        for _, id in ipairs(spellIds) do
+            local status, cs = checkSpell(id)
+            if status == "ok" then
+                local entry = { listed = false }
+                local function add(spell)
+                    for _, buffName in ipairs(spell.buffs) do entry.listed = entry.listed or buffName == BONUS end
+                    for _, e in ipairs(spell.effects) do
+                        if e.spellData then
+                            add(e.spellData)
+                        else
+                            entry[#entry + 1] = { avg = e.avg, modBase = e.modBase, spCoef = e.effectiveSpCoef,
+                                damage = bit.band(e.effectFlags, NOT_DAMAGE) == 0 }
+                        end
+                    end
+                end
+                add(cs)
+                all[id] = entry
+            end
+        end
+        return all
+    end
+    ---The same with a target of a creature type and a bonus against Undead (mask 32).
+    local function against(creatureType, effectType, value)
+        __TARGET = { name = "Enemy", level = 60, creatureType = creatureType, class = "WARRIOR", isPlayer = false }
+        __FireEvent("PLAYER_TARGET_CHANGED")
+        local effect = { type = effectType, affectMask = 32 }
+        if effectType then A:ApplyAuraEffect(BONUS, effect, value, 999001, true) end
+        settle()
+        local all = snapshot()
+        if effectType then A:RemoveAuraEffect(BONUS, effect, value, 999001, true) end
+        return all
+    end
+
+    buffs({})
+    local bareUndead, bareHumanoid = against(UNDEAD), against(HUMANOID)
+    for _, case in ipairs({ { "flat damage", EFFECT.VERSUSMOD_FLAT_DAMAGE, 20 }, { "spell power", EFFECT.VERSUSMOD_FLAT_SPELLPOWER, 46 } }) do
+        local what, effectType, value = unpack(case)
+        local undead, humanoid = against(UNDEAD, effectType, value), against(HUMANOID, effectType, value)
+        local notDamage, wrong, wrongPower, wrongOther, wrongListed = 0, {}, {}, {}, {}
+        for id, entry in pairs(undead) do
+            local damages = false
+            for i, e in ipairs(entry) do
+                local before = bareUndead[id][i].avg
+                damages = damages or e.damage
+                if not e.damage then
+                    notDamage = notDamage + 1
+                    if not near(e.avg, before) then wrong[#wrong + 1] = ("%s %.1f -> %.1f"):format(name(id), before, e.avg) end
+                elseif effectType == EFFECT.VERSUSMOD_FLAT_SPELLPOWER and not near(e.avg, before + value * e.spCoef) then
+                    wrongPower[#wrongPower + 1] = ("%s %.1f -> %.1f"):format(name(id), before, e.avg)
+                end
+                if not near(humanoid[id][i].avg, bareHumanoid[id][i].avg) then wrongOther[#wrongOther + 1] = name(id) end
+            end
+            if entry.listed and not damages or humanoid[id].listed then wrongListed[#wrongListed + 1] = name(id) end
+        end
+        table.sort(wrong)
+        local before, after = bareUndead[nuke][1], undead[nuke][1]
+        emit(("%d %s against Undead: %s %.1f -> %.1f; %d heals, absorbs and mana restores checked"):format(value, what, name(nuke), before.avg, after.avg, notDamage))
+        if not near(after.avg, before.avg + (effectType == EFFECT.VERSUSMOD_FLAT_DAMAGE and value * after.modBase or value * after.spCoef)) or not undead[nuke].listed then
+            emit(("FAIL %s against Undead isn't added to %s, or isn't listed"):format(what, name(nuke)))
+        end
+        if notDamage == 0 or #wrong > 0 then
+            emit(("FAIL %s against Undead changes %d heals, absorbs or mana restores: %s"):format(what, #wrong, table.concat(wrong, ", ", 1, math.min(#wrong, 12))))
+        end
+        if #wrongListed > 0 then emit(("FAIL %s against Undead is listed for %d spells that don't damage an Undead, %s for one"):format(what, #wrongListed, wrongListed[1])) end
+        if #wrongPower > 0 then emit(("FAIL %s against Undead doesn't go through the coefficient of %d spells, %s for one"):format(what, #wrongPower, wrongPower[1])) end
+        if #wrongOther > 0 then emit(("FAIL %s against Undead counts against a Humanoid for %d spells, %s for one"):format(what, #wrongOther, wrongOther[1])) end
+    end
+
+    __TARGET = nil
+    __FireEvent("PLAYER_TARGET_CHANGED")
+    buffs(auraList)
+end
+
 -- Targets: a readable one, then the same target with secret identity (inside instances, in combat).
 -- Secret values must be treated as unknown and never stored.
 local function selectTarget(t)
