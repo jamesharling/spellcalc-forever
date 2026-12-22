@@ -168,3 +168,31 @@ _addon.setItemData[226923] = 1681; -- Deathmist Shoulders
 _addon.setItemData[226922] = 1681; -- Deathmist Waist
 _addon.setItemData[226921] = 1681; -- Deathmist Wrists
 
+_addon.itemSetData[2100] = {
+    name = "Demonheart Raiment",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            affectMask = 4,
+            value = 21,
+            need = 4,
+        },
+    }
+}
+_addon.setItemData[280887] = 2100;
+_addon.setItemData[280882] = 2100;
+_addon.setItemData[280883] = 2100;
+_addon.setItemData[280888] = 2100;
+_addon.setItemData[280886] = 2100;
+_addon.setItemData[280889] = 2100;
+

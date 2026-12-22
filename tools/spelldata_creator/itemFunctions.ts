@@ -86,7 +86,8 @@ function getHotfixItems(): HotfixItems
     const hotfixes: HotfixItems = JSON.parse(readFileSync(file, "utf8"));
     if (hotfixes.build !== getBuildInfo().version)
     {
-        report(`hotfixItems.json is from build ${hotfixes.build}, the tables from ${getBuildInfo().version}: update it from a current client`);
+        // Either can be the older one: the snapshot is the client's, the tables are what wago.tools has exported.
+        report(`hotfixItems.json is from client build ${hotfixes.build}, the tables from ${getBuildInfo().version}: update both from the same client`);
     }
     return hotfixes;
 }

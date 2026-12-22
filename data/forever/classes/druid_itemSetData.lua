@@ -48,3 +48,61 @@ _addon.setItemData[226817] = 1667; -- Feralheart Shoulders
 _addon.setItemData[226816] = 1667; -- Feralheart Waist
 _addon.setItemData[226815] = 1667; -- Feralheart Wrists
 
+_addon.itemSetData[2114] = {
+    name = "Grovekeeper Eclipse",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            affectMask = 4,
+            value = 21,
+            need = 4,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.SPELLMOD_FLAT_DURATION,
+            affectSpell = {2097152, 0, 0, 0},
+            value = 4000,
+            need = 5,
+        },
+    }
+}
+_addon.setItemData[280998] = 2114;
+_addon.setItemData[280999] = 2114;
+_addon.setItemData[281000] = 2114;
+_addon.setItemData[281003] = 2114;
+_addon.setItemData[281001] = 2114;
+_addon.setItemData[281002] = 2114;
+
+_addon.itemSetData[2115] = {
+    name = "Grovekeeper Ferocity",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
+            affectMask = 4,
+            value = 36,
+            need = 4,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER_RANGED,
+            affectMask = 4,
+            value = 36,
+            need = 4,
+        },
+    }
+}
+_addon.setItemData[280992] = 2115;
+_addon.setItemData[280993] = 2115;
+_addon.setItemData[280994] = 2115;
+_addon.setItemData[280997] = 2115;
+_addon.setItemData[280995] = 2115;
+_addon.setItemData[280996] = 2115;
+

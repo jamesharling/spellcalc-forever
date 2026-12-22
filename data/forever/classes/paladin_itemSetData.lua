@@ -57,3 +57,27 @@ _addon.setItemData[226995] = 1673; -- Soulforge Shoulders
 _addon.setItemData[226994] = 1673; -- Soulforge Waist
 _addon.setItemData[226993] = 1673; -- Soulforge Wrists
 
+_addon.itemSetData[2106] = {
+    name = "Justice Battlegear",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
+            affectMask = 32,
+            value = 36,
+            need = 4,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER_RANGED,
+            affectMask = 32,
+            value = 36,
+            need = 4,
+        },
+    }
+}
+_addon.setItemData[280930] = 2106;
+_addon.setItemData[280929] = 2106;
+_addon.setItemData[280928] = 2106;
+_addon.setItemData[280925] = 2106;
+_addon.setItemData[280927] = 2106;
+_addon.setItemData[280926] = 2106;
+

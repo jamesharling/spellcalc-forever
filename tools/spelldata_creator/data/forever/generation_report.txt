@@ -1,11 +1,11 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-12-20T15:14:26.193Z
+Generated: 2026-12-22T10:22:42.930Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
 
 == Spell hotfixes (2)
-  hotfixSpells.json (client build 71542) applied, hotfixed/deleted rows: SpellEffect 1795/77, SpellMisc 2373/12, SpellPower 64/32, SpellClassOptions 107/11, Spell 1921/88, SpellName 1921/88, SpellDuration 4/0, SpellCategories 194/17, SpellCooldowns 85/13, SpellAuraOptions 109/157, SpellLevels 117/2, TraitNode 79/9, TraitNodeEntry 35/0, TraitDefinition 31/0, TraitNodeXTraitNodeEntry 6/9, TraitDefinitionEffectPoints 38/11, CurvePoint 1778/153
+  hotfixSpells.json (client build 71542) applied, hotfixed/deleted rows: SpellEffect 1806/77, SpellMisc 2375/12, SpellPower 64/32, SpellClassOptions 107/11, Spell 1926/88, SpellName 1926/88, SpellDuration 4/0, SpellCategories 196/17, SpellCooldowns 85/13, SpellAuraOptions 109/159, SpellLevels 117/2, TraitNode 79/9, TraitNodeEntry 35/0, TraitDefinition 31/0, TraitNodeXTraitNodeEntry 6/9, TraitDefinitionEffectPoints 38/11, CurvePoint 1778/153
   hotfixSpells.json is from client build 71542, the tables from 1.60.1.71037: rows without a hotfix are the older build's, update both from the same client
 
 == Spell data fixes (5)
@@ -235,7 +235,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Elemental Focus (16164) uses a hand-written definition: SPELLMOD_CLEARCAST_CHANCE=10/pt
   Elemental Devastation (30160) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 30160
 
-== Item sets (524)
+== Item sets (525)
   Item set bonus spell 1301123 effect 0: Triggered spell needs some love: 1301124
   Item set bonus spell 1301123 effect 1: SPELL_AURA_DUMMY spell not handled! 1301123
   Item set bonus spell 1301123 effect 2: SPELL_AURA_DUMMY spell not handled! 1301123
@@ -659,6 +659,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1324298 effect 1 doesn't apply an aura (effect 3), skipped
   Item set bonus spell 1324309 effect 0: Triggered spell needs some love: 1324308
   Item set bonus spell 1324684 effect 0: Triggered spell needs some love: 1324683
+  hotfixItems.json is from client build 71542, the tables from 1.60.1.71037: update both from the same client
   Item set 81 (The Postmaster): no item has a detail row (hotfix-only items), placed in the class-neutral file
   Item set 121 (Cadaverous Garb): no item has a detail row (hotfix-only items), placed in the class-neutral file
   Item set 161 (Defias Leather): no item has a detail row (hotfix-only items), placed in the class-neutral file
@@ -679,8 +680,8 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set 214 (Stormrage Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 216 (The Ten Storms): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 217 (Judgement Armor): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 241 (Scale of the Gods): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 261 (Spirit of Eskhandar): none of its items exist in Forever (no exported or hotfix detail row), skipped
+  Item set 241 (Scale of the Gods): no item has a detail row (hotfix-only items), placed in the class-neutral file
+  Item set 261 (Spirit of Eskhandar): no item has a detail row (hotfix-only items), placed in the class-neutral file
   Item set 462 (Zanzil's Concentration): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 520 (Ironweave Battlesuit): no item has a detail row (hotfix-only items), placed in the class-neutral file
   Item set 1570 (Twilight Invoker's Vestments): none of its items exist in Forever (no exported or hotfix detail row), skipped
@@ -745,23 +746,23 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set 1939 (Vestments of Revelation): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1946 (Waywatcher Eclipse): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1950 (The Soulcrusher): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2098 (Manaflare Regalia): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2099 (Grimstitch Armor): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2100 (Demonheart Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2101 (Wildstalker Armor): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2102 (Battlegear of Glory): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2105 (Raiments of Conviction): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2106 (Justice Battlegear): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2110 (The Spiritcaller's Rage): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2111 (The Spiritcaller's Storm): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2114 (Grovekeeper Eclipse): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2115 (Grovekeeper Ferocity): none of its items exist in Forever (no exported or hotfix detail row), skipped
+  Item set 2098 (Manaflare Regalia): no item has a detail row (hotfix-only items), class mage inferred from its bonus spells
+  Item set 2099 (Grimstitch Armor): no item has a detail row (hotfix-only items), class rogue inferred from its bonus spells
+  Item set 2100 (Demonheart Raiment): no item has a detail row (hotfix-only items), class warlock inferred from its bonus spells
+  Item set 2101 (Wildstalker Armor): no item has a detail row (hotfix-only items), class hunter inferred from its bonus spells
+  Item set 2102 (Battlegear of Glory): no item has a detail row (hotfix-only items), class warrior inferred from its bonus spells
+  Item set 2105 (Raiments of Conviction): no item has a detail row (hotfix-only items), class priest inferred from its bonus spells
+  Item set 2106 (Justice Battlegear): no item has a detail row (hotfix-only items), class paladin inferred from its bonus spells
+  Item set 2110 (The Spiritcaller's Rage): no item has a detail row (hotfix-only items), class shaman inferred from its bonus spells
+  Item set 2111 (The Spiritcaller's Storm): no item has a detail row (hotfix-only items), class shaman inferred from its bonus spells
+  Item set 2114 (Grovekeeper Eclipse): no item has a detail row (hotfix-only items), class druid inferred from its bonus spells
+  Item set 2115 (Grovekeeper Ferocity): no item has a detail row (hotfix-only items), class druid inferred from its bonus spells
   Item set 2138 (Arcanist Regalia): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2140 (Vestments of Prophecy): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2142 (Cenarion Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2143 (The Earthfury): none of its items exist in Forever (no exported or hotfix detail row), skipped
 
-== Item effects (111)
+== Item effects (136)
   Item effect spell 14825 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29417 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29415 effect 0: aura type 557 is not handled, skipped
@@ -822,9 +823,33 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item effect spell 1302345 effect 0: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 16 not handled: 1302345 // Increases the chance your Pick Pocket and Distract abilities are successful by $s1%.
   Item effect spell 1302968 effect 0: SPELL_AURA_DUMMY spell not handled! 1302968
   Item effect spell 1302968 effect 1: aura type 470 is not handled, skipped
+  Item effect spell 1305405 effect 0: SPELL_AURA_DUMMY spell not handled! 1305405
   Item effect spell 1306433 effect 0: SPELL_AURA_DUMMY spell not handled! 1306433
   Item effect spell 1306483 effect 0: SPELL_AURA_DUMMY spell not handled! 1306483
+  Item effect spell 1306607 effect 0: aura type 245 is not handled, skipped
+  Item effect spell 1306632 (items 278253) only works in some zones, skipped
+  Item effect spell 1306676 effect 0: SPELL_AURA_DUMMY spell not handled! 1306676
+  Item effect spell 1306682 effect 0: SPELL_AURA_DUMMY spell not handled! 1306682
+  Item effect spell 1306686 effect 0: aura type 61 is not handled, skipped
+  Item effect spell 1306686 effect 1: aura type 153 is not handled, skipped
+  Item effect spell 1306687 effect 0: aura type 61 is not handled, skipped
+  Item effect spell 1306687 effect 1: aura type 153 is not handled, skipped
+  Item effect spell 1306759 effect 0: aura type 113 is not handled, skipped
+  Item effect spell 1306786 effect 0: SPELL_AURA_DUMMY spell not handled! 1306786
+  Item effect spell 1306900 effect 1: SPELL_AURA_DUMMY spell not handled! 1306900
+  Item effect spell 1307208 effect 0: SPELL_AURA_DUMMY spell not handled! 1307208
+  Item effect spell 1307400 effect 0: SPELL_AURA_DUMMY spell not handled! 1307400
+  Item effect spell 1307400 effect 1: SPELL_AURA_DUMMY spell not handled! 1307400
+  Item effect spell 1307760 effect 0: SPELL_AURA_DUMMY spell not handled! 1307760
+  Item effect spell 1307943 effect 0: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 16 not handled: 1307943 // Increases the chance your Pick Pocket and Distract abilities are successful by $s1%.
+  Item effect spell 1308128 effect 0: SPELL_AURA_DUMMY spell not handled! 1308128
+  Item effect spell 1308516 effect 0: aura type 290 is not handled, skipped
+  Item effect spell 1308511 effect 0: aura type 290 is not handled, skipped
   Item effect spell 1308531 (items 279892) only works in some zones, skipped
+  Item effect spell 1308939 effect 0: SPELL_AURA_DUMMY spell not handled! 1308939
+  Item effect spell 1308939 effect 1: SPELL_AURA_DUMMY spell not handled! 1308939
+  Item effect spell 1309062 effect 0: SPELL_AURA_DUMMY spell not handled! 1309062
+  Item effect spell 1309062 effect 1: SPELL_AURA_DUMMY spell not handled! 1309062
   Item effect spell 1309550 effect 0: SPELL_AURA_DUMMY spell not handled! 1309550
   Item effect spell 1299095 effect 0: SPELL_AURA_DUMMY spell not handled! 1299095
   Item effect spell 1311505 effect 0: SPELL_AURA_DUMMY spell not handled! 1311505
@@ -867,6 +892,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item 22401: no detail row (hotfix-only), class paladin inferred from its effect spells
   Item 22395: no detail row (hotfix-only), class shaman inferred from its effect spells
   Item 23200: no detail row (hotfix-only), class shaman inferred from its effect spells
+  Item 278264: no detail row (hotfix-only), placed in the class-neutral file
   Item 18471: no detail row (hotfix-only), placed in the class-neutral file
   Item 18467: no detail row (hotfix-only), placed in the class-neutral file
   Item 18537: no detail row (hotfix-only), placed in the class-neutral file

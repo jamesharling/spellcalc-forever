@@ -58,3 +58,31 @@ _addon.setItemData[226963] = 1675; -- Virtuous Shoulders
 _addon.setItemData[226961] = 1675; -- Virtuous Wrists
 _addon.setItemData[226962] = 1675; -- Virtuous Waist
 
+_addon.itemSetData[2105] = {
+    name = "Raiments of Conviction",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            affectMask = 32,
+            value = 21,
+            need = 4,
+        },
+    }
+}
+_addon.setItemData[280924] = 2105;
+_addon.setItemData[280923] = 2105;
+_addon.setItemData[280919] = 2105;
+_addon.setItemData[280920] = 2105;
+_addon.setItemData[280922] = 2105;
+_addon.setItemData[280921] = 2105;
+

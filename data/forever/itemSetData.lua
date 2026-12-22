@@ -164,6 +164,34 @@ _addon.itemSetData = {
             },
         }
     },
+    [241] = {
+        name = "Scale of the Gods",
+        effects = {
+            {
+                type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
+                affectMask = 2,
+                value = 53,
+                need = 2,
+            },
+        }
+    },
+    [261] = {
+        name = "Spirit of Eskhandar",
+        effects = {
+            {
+                type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
+                affectMask = 64,
+                value = 30,
+                need = 2,
+            },
+            {
+                type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER_RANGED,
+                affectMask = 64,
+                value = 30,
+                need = 2,
+            },
+        }
+    },
     [321] = {
         name = "Imperial Plate",
         effects = {
@@ -393,6 +421,12 @@ _addon.setItemData = {
     [16728] = 188,
     [16729] = 188,
     [16727] = 188,
+    [278476] = 241,
+    [17064] = 241,
+    [18203] = 261,
+    [18202] = 261,
+    [18204] = 261,
+    [18205] = 261,
     [12424] = 321,
     [12426] = 321,
     [12425] = 321,

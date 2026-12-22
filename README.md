@@ -257,8 +257,10 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     launch day, run `npm run update-hotfixes-forever` and regenerate (see *Regenerating data*). Check a tier 0
     set's bonus shows up (`/sc debug` prints "Add set bonus" when the pieces go on), and a spell the server
     changed against its tooltip (Holy Shock, Penance, Power Word: Shield and Riptide all differ from the
-    table export). The spell and talent snapshot is from client build 71542, the tables from 1.60.1.71037: a
-    spell the server did not hotfix has the older build's values wherever the two builds differ. Sayge's Dark
+    table export). The item, spell and talent snapshots are from client build 71542, the tables from
+    1.60.1.71037: a spell the server did not hotfix has the older build's values wherever the two builds differ,
+    and an item the newer build added counts only if the older tables have its row (4 of the snapshot's 7977
+    items have none). Sayge's Dark
     Fortune of Damage (Darkmoon Faire): the hotfix turned its 10% damage into a dummy effect and flagged the
     buff as having no effect in raid instances, while its text still says "Increases damage by 10%", so the
     addon leaves it out everywhere. Outside a raid, compare a hit with and without the buff: if it deals 10%

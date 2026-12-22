@@ -41,3 +41,37 @@ _addon.setItemData[226939] = 1671; -- Sorcerer's Shoulders
 _addon.setItemData[226938] = 1671; -- Sorcerer's Waist
 _addon.setItemData[226937] = 1671; -- Sorcerer's Wrists
 
+_addon.itemSetData[2098] = {
+    name = "Manaflare Regalia",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            affectMask = 8,
+            value = 21,
+            need = 4,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.SPELLMOD_CHARGES,
+            affectSpell = {0, 67108864, 0, 0},
+            value = 1,
+            need = 5,
+        },
+    }
+}
+_addon.setItemData[280455] = 2098;
+_addon.setItemData[280454] = 2098;
+_addon.setItemData[280450] = 2098;
+_addon.setItemData[280451] = 2098;
+_addon.setItemData[280453] = 2098;
+_addon.setItemData[280452] = 2098;
+

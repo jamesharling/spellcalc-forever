@@ -297,3 +297,55 @@ _addon.setItemData[274202] = 2097; -- Premier Field Marshal's Scalemail Armor
 _addon.setItemData[274205] = 2097; -- Premier Marshal's Scalemail Spaulders
 _addon.setItemData[274203] = 2097; -- Premier Field Marshal's Scalemail Helm
 
+_addon.itemSetData[2110] = {
+    name = "The Spiritcaller's Rage",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,
+            affectMask = 8,
+            value = 36,
+            need = 4,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER_RANGED,
+            affectMask = 8,
+            value = 36,
+            need = 4,
+        },
+    }
+}
+_addon.setItemData[280957] = 2110;
+_addon.setItemData[280956] = 2110;
+_addon.setItemData[280955] = 2110;
+_addon.setItemData[280952] = 2110;
+_addon.setItemData[280954] = 2110;
+_addon.setItemData[280953] = 2110;
+
+_addon.itemSetData[2111] = {
+    name = "The Spiritcaller's Storm",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE_SPELL,
+            value = 1,
+            need = 2,
+        },
+        {
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            affectMask = 8,
+            value = 21,
+            need = 4,
+        },
+    }
+}
+_addon.setItemData[280963] = 2111;
+_addon.setItemData[280962] = 2111;
+_addon.setItemData[280961] = 2111;
+_addon.setItemData[280958] = 2111;
+_addon.setItemData[280960] = 2111;
+_addon.setItemData[280959] = 2111;
+
