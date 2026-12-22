@@ -3676,7 +3676,8 @@ end
 
 -- Bonuses against the target's creature type, put in place at run time like an item's effect. Flat damage and spell
 -- power against it raise what a spell damages it for, not heals (Swiftmend with the periodic heal it consumes,
--- potions), absorbs (Ice Barrier, Mana Shield, absorb potions) and mana.
+-- potions), absorbs (Ice Barrier, Mana Shield, absorb potions) and mana. Spell power and attack power against it are
+-- in the buff list of exactly the spells with a number they change.
 do
     local EFFECT, FLAGS = A.CONST.EFFECT_TYPE, A.CONST.ADDON_EFFECT_FLAGS
     local NOT_DAMAGE = FLAGS.HEAL + FLAGS.ABSORB + FLAGS.MANA_RESTORE
@@ -3732,10 +3733,10 @@ do
         local undead, humanoid = against(UNDEAD, effectType, value), against(HUMANOID, effectType, value)
         local notDamage, wrong, wrongPower, wrongOther, wrongListed = 0, {}, {}, {}, {}
         for id, entry in pairs(undead) do
-            local damages = false
+            local damages, changed = false, false
             for i, e in ipairs(entry) do
                 local before = bareUndead[id][i].avg
-                damages = damages or e.damage
+                damages, changed = damages or e.damage, changed or not near(e.avg, before)
                 if not e.damage then
                     notDamage = notDamage + 1
                     if not near(e.avg, before) then wrong[#wrong + 1] = ("%s %.1f -> %.1f"):format(name(id), before, e.avg) end
@@ -3744,7 +3745,9 @@ do
                 end
                 if not near(humanoid[id][i].avg, bareHumanoid[id][i].avg) then wrongOther[#wrongOther + 1] = name(id) end
             end
-            if entry.listed and not damages or humanoid[id].listed then wrongListed[#wrongListed + 1] = name(id) end
+            local mayList = changed
+            if effectType == EFFECT.VERSUSMOD_FLAT_DAMAGE then mayList = damages end
+            if entry.listed ~= mayList or humanoid[id].listed then wrongListed[#wrongListed + 1] = name(id) end
         end
         table.sort(wrong)
         local before, after = bareUndead[nuke][1], undead[nuke][1]
@@ -3755,7 +3758,11 @@ do
         if notDamage == 0 or #wrong > 0 then
             emit(("FAIL %s against Undead changes %d heals, absorbs or mana restores: %s"):format(what, #wrong, table.concat(wrong, ", ", 1, math.min(#wrong, 12))))
         end
-        if #wrongListed > 0 then emit(("FAIL %s against Undead is listed for %d spells that don't damage an Undead, %s for one"):format(what, #wrongListed, wrongListed[1])) end
+        if #wrongListed > 0 then emit(("FAIL %s against Undead is listed for a spell that doesn't use it, or not for one that does: %d spells, %s for one"):format(what, #wrongListed, wrongListed[1])) end
+        -- Rank 8 of Seal of Righteousness has no coefficient in the data, only its handler's
+        if __CLASS == "PALADIN" and effectType == EFFECT.VERSUSMOD_FLAT_SPELLPOWER and not (undead[20293].listed and undead[20293][1].avg > bareUndead[20293][1].avg) then
+            emit("FAIL spell power against Undead isn't added to Seal of Righteousness rank 8, or isn't listed")
+        end
         if #wrongPower > 0 then emit(("FAIL %s against Undead doesn't go through the coefficient of %d spells, %s for one"):format(what, #wrongPower, wrongPower[1])) end
         if #wrongOther > 0 then emit(("FAIL %s against Undead counts against a Humanoid for %d spells, %s for one"):format(what, #wrongOther, wrongOther[1])) end
     end
@@ -3794,6 +3801,7 @@ do
                 if not near(e.avg, was.avg + AP / 14 * speed * e.modBase) then
                     emit(("FAIL %d attack power against Undead takes %s in %s from %s to %s, not %s more"):format(AP, name(id), form, was.avg, e.avg, AP / 14 * speed * e.modBase))
                 end
+                if not undead[id].listed then emit(("FAIL attack power against Undead isn't listed for %s in %s"):format(name(id), form)) end
             end
             table.sort(shown)
             local offhand, offhandWas = undead[ATTACK][1].offhand, before[ATTACK][1].offhand
@@ -3801,6 +3809,16 @@ do
             if #forms == 0 and (not offhandWas or not near(offhand, offhandWas + AP / 14 * 1.8 * 0.5 * undead[ATTACK][1].modBase)) then
                 emit(("FAIL %d attack power against Undead takes Attack's off hand from %s to %s"):format(AP, tostring(offhandWas), tostring(offhand)))
             end
+            local wrongListed = {}
+            for id, entry in pairs(undead) do
+                local changed = false
+                for i, e in ipairs(entry) do
+                    changed = changed or not near(e.avg, before[id][i].avg) or not near(e.offhand or 0, before[id][i].offhand or 0)
+                end
+                if entry.listed ~= changed or humanoid[id].listed then wrongListed[#wrongListed + 1] = name(id) end
+            end
+            if #wrongListed > 0 then emit(("FAIL attack power against Undead is listed for a spell that doesn't use it, or not for one that does: %d spells, %s for one"):format(#wrongListed, wrongListed[1])) end
+            if undead[nuke].listed then emit("FAIL attack power against Undead is listed for " .. name(nuke)) end
             local wrongOther = {}
             for id, entry in pairs(humanoid) do
                 for i, e in ipairs(entry) do

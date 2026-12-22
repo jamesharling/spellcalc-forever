@@ -878,7 +878,6 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
                 calcedEffect.spellPower = schoolPower + extraSpellPower;
                 if dealsDamage and versusSpellPower then
                     calcedEffect.spellPower = calcedEffect.spellPower + versusSpellPower.val;
-                    calcedSpell:AddToBuffList(versusSpellPower.buffs);
                 end
                 if dealsDamage and targetSpellPower.val ~= 0 then
                     calcedEffect.spellPower = calcedEffect.spellPower + targetSpellPower.val;
@@ -925,18 +924,16 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
             end
 
             -- Attack power
+            local versusAttackPower; ---@type UniformStat|nil
             if spellInfo.defType == DEF_TYPE.RANGED then
                 calcedEffect.attackPower = stats.attackPowerRanged;
-                if stats.versusModFlatAttackpowerRanged[_addon.Target.creatureType] then
-                    calcedEffect.attackPower = calcedEffect.attackPower + stats.versusModFlatAttackpowerRanged[_addon.Target.creatureType].val;
-                    calcedSpell:AddToBuffList(stats.versusModFlatAttackpowerRanged[_addon.Target.creatureType].buffs);
-                end
+                versusAttackPower = stats.versusModFlatAttackpowerRanged[_addon.Target.creatureType];
             else
                 calcedEffect.attackPower = stats.attackPower;
-                if stats.versusModFlatAttackpower[_addon.Target.creatureType] then
-                    calcedEffect.attackPower = calcedEffect.attackPower + stats.versusModFlatAttackpower[_addon.Target.creatureType].val;
-                    calcedSpell:AddToBuffList(stats.versusModFlatAttackpower[_addon.Target.creatureType].buffs);
-                end
+                versusAttackPower = stats.versusModFlatAttackpower[_addon.Target.creatureType];
+            end
+            if versusAttackPower then
+                calcedEffect.attackPower = calcedEffect.attackPower + versusAttackPower.val;
             end
 
             calcedEffect.effectiveApCoef = effectData.coefAP * calcedEffect.modBonus;
@@ -961,6 +958,16 @@ local function CalcSpell(spellId, calcedSpell, parentSpellData, parentValue)
             assert(effectHandler[effectData.effectType] ~= nil, "No effect handler for effect #"..i..":"..effectData.effectType.." on spell ("..spellId..") "..spellName);
 
             effectHandler[effectData.effectType](effectData.auraType, calcedSpell, i, spellInfo, spellName, spellId);
+
+            -- Spell power and attack power against the target's creature type are listed only for an effect that uses
+            -- them. That is known now: the handler can set its own coefficients (Seal of Righteousness).
+            if dealsDamage and versusSpellPower and calcedEffect.effectiveSpCoef ~= 0 then
+                calcedSpell:AddToBuffList(versusSpellPower.buffs);
+            end
+            if versusAttackPower and (calcedEffect.effectiveApCoef ~= 0 or effectData.weaponCoef or effectData.weaponDpsMult
+            or bit.band(calcedEffect.effectFlags, ADDON_EFFECT_FLAGS.AUTO_ATTACK) > 0) then
+                calcedSpell:AddToBuffList(versusAttackPower.buffs);
+            end
 
             --------------------------
             -- Aura stacking (Lacerate's bleed): kept at full stacks by a cast before the last tick, so a cast
