@@ -1,6 +1,6 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-12-22T11:52:56.526Z
+Generated: 2026-12-22T11:54:58.157Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
 
@@ -761,7 +761,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set 2142 (Cenarion Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2143 (The Earthfury): none of its items exist in Forever (no exported or hotfix detail row), skipped
 
-== Item effects (136)
+== Item effects (137)
   Item effect spell 14825 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29417 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29415 effect 0: aura type 557 is not handled, skipped
@@ -836,6 +836,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item effect spell 1306687 effect 1: aura type 153 is not handled, skipped
   Item effect spell 1306759 effect 0: aura type 113 is not handled, skipped
   Item effect spell 1306786 effect 0: SPELL_AURA_DUMMY spell not handled! 1306786
+  Item effect spell 1306900 effect 0: aura type 183 is not handled, skipped
   Item effect spell 1306900 effect 1: SPELL_AURA_DUMMY spell not handled! 1306900
   Item effect spell 1307208 effect 0: SPELL_AURA_DUMMY spell not handled! 1307208
   Item effect spell 1307400 effect 0: SPELL_AURA_DUMMY spell not handled! 1307400
