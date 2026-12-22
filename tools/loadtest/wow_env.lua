@@ -741,11 +741,17 @@ GetSpellBonusHealing = function() return __SPELL_HEALING end
 GetSpellCritChance = function() return 8.5 end
 GetCritChance = function() return 7 end
 GetRangedCritChance = function() return 5 end
-GetHitModifier = function() return 0 end
-GetSpellHitModifier = function() return 0 end
+-- Hit from auras (a set bonus, a talent), set by the driver. The addon counts it from its own data.
+__HIT_MODIFIER = 0
+GetHitModifier = function() return __HIT_MODIFIER end
+GetSpellHitModifier = function() return __HIT_MODIFIER end
 GetManaRegen = function() return 12, 3 end
 GetExpertise = function() return 0, 0 end
-GetCombatRatingBonus = function() return 0 end
+-- Rating by CR_* index, set by the driver; 10 hit rating are 1%.
+CR_HIT_MELEE, CR_HIT_RANGED, CR_HIT_SPELL = 6, 7, 8
+__HIT_RATING = {}
+GetCombatRating = function(index) return __HIT_RATING[index] or 0 end
+GetCombatRatingBonus = function(index) return (__HIT_RATING[index] or 0) / 10 end
 GetComboPoints = function() return 0 end
 -- The forms on the stance bar (index -> spell ID, set by the driver) and the index of the one the player is in.
 __FORMS = {}
@@ -778,7 +784,7 @@ C_Secrets = namespace("C_Secrets", {
 for _, name in ipairs({ "UnitStat", "UnitPower", "UnitPowerMax", "UnitHealthMax", "UnitArmor", "UnitResistance", "UnitAttackPower",
     "UnitRangedAttackPower", "UnitDamage", "UnitRangedDamage", "UnitAttackSpeed", "GetSpellBonusDamage", "GetSpellBonusHealing",
     "GetSpellCritChance", "GetCritChance", "GetRangedCritChance", "GetHitModifier", "GetSpellHitModifier", "GetManaRegen",
-    "GetCombatRatingBonus", "GetWeaponEnchantInfo" }) do
+    "GetCombatRating", "GetCombatRatingBonus", "GetWeaponEnchantInfo" }) do
     local real = _G[name]
     _G[name] = function(...)
         if not statsSecret() then return real(...) end

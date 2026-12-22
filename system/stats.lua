@@ -565,14 +565,32 @@ end
 local oldApiHitBonus = 0;
 local oldApiHitBonusSpell = 0;
 
---- Combat ratings updated.
--- Classic rules: hit from gear is tracked through item effect data, the API hit modifiers are
--- not used (GetHitModifier only updates with a weapon equipped, GetSpellHitModifier is unreliable).
+---Hit chance in percent from the player's hit rating.
+---@param ratingIndex integer
+---@return number|nil hitChance nil while the game hides it
+local function GetHitFromRating(ratingIndex)
+    local bonus = GetCombatRatingBonus and GetCombatRatingBonus(ratingIndex);
+    if AnySecret(bonus) then return nil end
+    bonus = Num(bonus);
+    if bonus == 0 and GetCombatRating then
+        -- Whether this client converts the rating is unverified. 10 rating are 1% in the client data (spell 1299734).
+        local rating = GetCombatRating(ratingIndex);
+        if AnySecret(rating) then return nil end
+        bonus = math.max(0, Num(rating)) / 10;
+    end
+    return bonus;
+end
+
+--- Combat ratings updated: hit chance from gear.
+-- Hit on gear is an item stat on Forever, one hit rating that counts for melee, ranged and spells alike; the item
+-- data has no trace of it. Hit from talents, buffs, set bonuses and other item effects is aura data the addon counts
+-- itself (system/aura.lua). GetHitModifier and GetSpellHitModifier are not read: they could count that a second time.
 local function CombatRatingUpdate()
     _addon.util.PrintDebug("Combat rating update");
 
-    local meleeHitBonus = 0;
-    local spellHitBonus = 0;
+    local meleeHitBonus = GetHitFromRating(CR_HIT_MELEE or 6);
+    local spellHitBonus = GetHitFromRating(CR_HIT_SPELL or 8);
+    if not meleeHitBonus or not spellHitBonus then return end
 
     local changed = false;
 
@@ -599,6 +617,7 @@ UpdateSpellPower, UpdateDmgDoneMods, UpdateStats = Guarded(UpdateSpellPower), Gu
 UpdateAttackPower, UpdateRangedAttackPower = Guarded(UpdateAttackPower), Guarded(UpdateRangedAttackPower);
 UpdateAttackSpeeds, UpdateWeaponAttack = Guarded(UpdateAttackSpeeds), Guarded(UpdateWeaponAttack);
 UpdateAttackDmg, UpdateRangedAttackDmg = Guarded(UpdateAttackDmg), Guarded(UpdateRangedAttackDmg);
+CombatRatingUpdate = Guarded(CombatRatingUpdate);
 _addon.UpdateManaRegen = Guarded(_addon.UpdateManaRegen);
 
 ---Re-read everything.
@@ -625,7 +644,13 @@ _addon.events.Register("UNIT_RANGEDDAMAGE", function (unit) if unit == "player" 
 _addon.events.Register("UNIT_DAMAGE", function (unit) if unit == "player" then UpdateAttackDmg() end end);
 _addon.events.Register("UNIT_ATTACK", function (unit) if unit == "player" then UpdateWeaponAttack() end end);
 _addon.events.Register("SKILL_LINES_CHANGED", function () UpdateWeaponAttack() end);
-_addon.events.Register("UNIT_INVENTORY_CHANGED", function (unit) if unit == "player" then UpdateWeaponAttack() end end);
+_addon.events.Register("UNIT_INVENTORY_CHANGED", function (unit)
+    if unit == "player" then
+        UpdateWeaponAttack();
+        -- Whether COMBAT_RATING_UPDATE fires for gear is not known.
+        CombatRatingUpdate();
+    end
+end);
 _addon.events.Register("UPDATE_SHAPESHIFT_FORM", function () UpdateWeaponAttack() end);
 _addon.events.Register("UNIT_ATTACK_SPEED", function (unit) if unit == "player" then UpdateAttackSpeeds() end end);
 _addon.events.Register("COMBAT_RATING_UPDATE", function () CombatRatingUpdate() end);

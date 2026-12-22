@@ -339,6 +339,17 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     level and armor: Seal of the Dawn's 78 should add 19 per swing of a 3.40 speed two-hander before armor. For
     the percentage compare Ravage in Cat Form with that trinket: 24 more before armor means the 435% applies to
     the bonus, 6 more means it is added after it.
+21. Hit from gear: hit is an item stat on Forever, one hit rating for melee, ranged attacks and spells, 10 for 1%
+    according to the client data. The addon reads it with `GetCombatRatingBonus`, or as `GetCombatRating` / 10 where
+    the first returns 0. Neither call has been seen working on Forever: if both return 0 there, hit from gear still
+    counts for nothing. Out of combat, without hit talents or buffs, put on one item with "Improves your chance to
+    hit by 1.0%" and run
+    `/dump GetCombatRating(6), GetCombatRatingBonus(6), GetCombatRating(8), GetCombatRatingBonus(8), GetHitModifier(), GetSpellHitModifier()`.
+    The first four should be 10, 1, 10, 1. Take the item off: they should fall to 0, and `/etrace` shows whether
+    `COMBAT_RATING_UPDATE` fires. Wear two pieces of Devilsaur Armor (2% hit) or take a hit talent:
+    `GetCombatRatingBonus` must not move, because the addon adds those itself and would count them twice. Repeat the
+    `/dump` in combat to see whether the values are secret. "Spell +hit" and "Melle/Ranged +hit" in `/sc info` should
+    be the hit chances of the character sheet.
 
 ## Regenerating data
 
@@ -409,12 +420,14 @@ What the generator does differently from upstream, because of the Forever (Mainl
   while casting (Innervate, Dreamstate, Aura of the Blue Dragon) count for the regeneration while casting.
   Innervate's 400% more regeneration is not in the aura data.
 - **Item effects** are linked through `ItemXItemEffect`. Forever turned most "Equip: +X" spell bonuses into
-  plain item stats (which the addon reads from the API), so `itemEffects.lua` only lists the remaining spell
-  modifiers and procs. Left out: effects that need a bow, gun or crossbow (Forever's ranged hit on hunter items),
-  hit chance for off-hand attacks only (Vaelorian's Clutches), which the off-hand line of an auto attack then
-  lacks, and effects that only work in some zones ("In a Forest or Grassland area", Royal Seal of Eldre'Thalas in
-  Haunted areas), because the export has no zone data; they are not calculated even in those zones. Blackthorne
-  Boots' 6% critical strike or heal chance against targets below 25% health is not calculated either.
+  plain item stats (which the addon reads from the API, hit as a rating: launch check 21), so `itemEffects.lua`
+  only lists the remaining spell modifiers and procs. Left out: effects that need a bow, gun or crossbow
+  (Forever's ranged hit on hunter items), hit chance for off-hand attacks only (Vaelorian's Clutches), which the
+  off-hand line of an auto attack then lacks, and effects that only work in some zones ("In a Forest or Grassland
+  area", Royal Seal of Eldre'Thalas in Haunted areas), because the export has no zone data; they are not calculated
+  even in those zones. Blackthorne Boots' 6% critical strike or heal chance against targets below 25% health is not
+  calculated either. Permanent enchants are not read: the stats they add show in the API, but Presence of Sight (a
+  mage's head or leg enchant) gives its 1% spell hit through an aura instead of the rating, and that 1% is not counted.
 - **Items and sets from hotfixes.** An item counts when it has a detail row in the export or in the hotfix
   snapshot; the rest of `Item.csv` (removed items, most of them Season of Discovery leftovers) is skipped. The
   allowed classes of its detail row, the hotfix one if there is one, say which class files an item or set goes

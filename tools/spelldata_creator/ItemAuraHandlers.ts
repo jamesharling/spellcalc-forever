@@ -42,7 +42,7 @@ export const USELESS_AURAS: { [index: number]: boolean } = {
     [AURA_TYPE.SPELL_AURA_SAFE_FALL]: true,
     [AURA_TYPE.SPELL_AURA_MOD_DAMAGE_TAKEN]: true,
     [AURA_TYPE.SPELL_AURA_FORCE_REACTION]: true,
-    [AURA_TYPE.SPELL_AURA_MOD_RATING]: true, // rating can be queried with the API?
+    [AURA_TYPE.SPELL_AURA_MOD_RATING]: true, // the addon reads hit rating from the API (system/stats.lua)
     [AURA_TYPE.SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT]: true,
     [AURA_TYPE.SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT]: true,
     [AURA_TYPE.SPELL_AURA_REDUCE_PUSHBACK]: true,

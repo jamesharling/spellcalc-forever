@@ -3944,6 +3944,129 @@ do
     if lowFull ~= 99 then emit("FAIL the spell hit chance isn't capped at 99%") end
 end
 
+-- Hit from gear is hit rating, which only the game's rating calls report (10 rating are 1%): it raises the hit chance of
+-- spells and of melee attacks, here against a level 63 target and below the caps. Hit from auras (Devilsaur Armor's 2%
+-- for 2 pieces) adds to it once, although the game's hit modifier calls report that as well. While the rating is secret or
+-- refused the value stays, and it is read again afterwards. Where the game doesn't convert the rating the addon does,
+-- and a client without the calls raises no error. The stat window shows the total.
+do
+    local NUKES = { DRUID = 25298, MAGE = 25306, PALADIN = 10314, PRIEST = 10947, SHAMAN = 15208, WARLOCK = 25307 }
+    local MELEE = { DRUID = 9850, PALADIN = 6603, SHAMAN = 17364 }
+    local nuke, melee = NUKES[__CLASS], MELEE[__CLASS]
+    local errorsBefore = #__ERRORS
+    local function rate(meleeRating, spellRating, event)
+        __HIT_RATING = { [CR_HIT_MELEE] = meleeRating, [CR_HIT_RANGED] = meleeRating, [CR_HIT_SPELL] = spellRating }
+        __FireEvent(event or "COMBAT_RATING_UPDATE", "player")
+        settle()
+    end
+    local function chance(id)
+        local status, cs = checkSpell(id)
+        if status ~= "ok" then return 0, 0 end
+        return cs.hitChance, cs.effects[1].avgAfterMitigation
+    end
+    local function buffs(list)
+        __AURAS.player = list
+        __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+        settle()
+    end
+    buffs({}) -- some of them give hit
+    selectTarget({ name = "Boss", level = 63, creatureType = { "Humanoid", 7 }, class = "WARRIOR", isPlayer = false })
+    local meleeBefore, spellBefore = A.stats.hitBonus.val, A.stats.hitBonusSpell.val
+    local function expect(what, meleeHit, spellHit)
+        local m, s = A.stats.hitBonus.val, A.stats.hitBonusSpell.val
+        if issecretvalue(m) or issecretvalue(s) or math.abs(m - meleeBefore - meleeHit) > 1e-6 or math.abs(s - spellBefore - spellHit) > 1e-6 then
+            emit(("FAIL %s: melee hit %s -> %s and spell hit %s -> %s, expected %s and %s more"):format(what, tostring(meleeBefore), tostring(m),
+                tostring(spellBefore), tostring(s), meleeHit, spellHit))
+        end
+    end
+
+    local nukeHit, nukeAvg = chance(nuke)
+    local meleeHit, meleeAvg = chance(melee or 6603)
+    rate(10, 15)
+    __FireEvent("COMBAT_RATING_UPDATE") -- the same rating again adds nothing
+    settle()
+    expect("10 melee and 15 spell hit rating", 1, 1.5)
+    local nukeRated, nukeAvgRated = chance(nuke)
+    local meleeRated, meleeAvgRated = chance(melee or 6603)
+    emit(("hit rating, level 63 target: %s %.1f%% -> %.1f%% (average %.1f -> %.1f) with 15 rating; %s %.1f%% -> %.1f%% (%.1f -> %.1f) with 10"):format(
+        name(nuke), nukeHit, nukeRated, nukeAvg, nukeAvgRated, name(melee or 6603), meleeHit, meleeRated, meleeAvg, meleeAvgRated))
+    if nukeRated >= 99 or math.abs(nukeRated - nukeHit - 1.5) > 1e-6 or nukeAvgRated <= nukeAvg then
+        emit(("FAIL 15 hit rating don't raise the hit chance of %s by 1.5%%"):format(name(nuke)))
+    end
+    if melee and (meleeRated >= 100 or math.abs(meleeRated - meleeHit - 1) > 1e-6 or meleeAvgRated <= meleeAvg) then
+        emit(("FAIL 10 hit rating don't raise the hit chance of %s by 1%%"):format(name(melee)))
+    end
+
+    -- Two pieces of Devilsaur Armor, which bring a little rating too; only the inventory event fires
+    __HIT_MODIFIER = 2
+    __INVENTORY = { [7] = 15062, [10] = 15063 }
+    rate(20, 30, "UNIT_INVENTORY_CHANGED")
+    expect("20 melee and 30 spell hit rating with a set's 2% hit", 4, 5)
+    local window, texts = SpellCalcStatScreen, {}
+    local function collect(object)
+        for _, child in ipairs(object.__children) do
+            if child.__kind == "FontString" then texts[#texts + 1] = child:GetText():gsub("|c%x%x%x%x%x%x%x%x", "") end
+            collect(child)
+        end
+    end
+    window:GetScript("OnShow")(window)
+    window:GetScript("OnUpdate")(window, 1)
+    window:GetScript("OnHide")(window)
+    collect(window)
+    local function shown(label, value)
+        for _, text in ipairs(texts) do
+            if text == ("%s: %s%%"):format(label, math.floor(value * 100 + 0.5) / 100) then return true end
+        end
+    end
+    if not shown("Spell +hit", spellBefore + 5) or not shown("Melle/Ranged +hit", meleeBefore + 4) then emit("FAIL the stat window doesn't show the hit chance from rating and auras") end
+    __HIT_MODIFIER = 0
+    __INVENTORY = {}
+    rate(20, 30, "UNIT_INVENTORY_CHANGED")
+    expect("20 melee and 30 spell hit rating after taking the set off", 2, 3)
+
+    local getBonus, getRating, map = GetCombatRatingBonus, GetCombatRating, Enum.AddOnRestrictionType.Map
+    __STATS_SECRET, GetCombatRating = true, nil -- without the rating, which would keep the value too
+    rate(40, 50)
+    expect("hit rating changed while secret", 2, 3)
+    __STATS_SECRET, GetCombatRating = false, getRating
+    __TickOnUpdate(60, 0.1)
+    settle()
+    expect("40 melee and 50 spell hit rating once readable", 4, 5)
+
+    __RESTRICTIONS[map], __RESTRICTION_HIDES = true, false
+    GetCombatRatingBonus = function() error("refused") end
+    rate(10, 10)
+    expect("hit rating changed while the read is refused", 4, 5)
+    GetCombatRatingBonus = getBonus
+    __RESTRICTIONS, __RESTRICTION_HIDES = {}, true
+    __FireEvent("ADDON_RESTRICTION_STATE_CHANGED", map, Enum.AddOnRestrictionState.Inactive)
+    settle()
+    expect("10 hit rating once the read works", 1, 1)
+
+    GetCombatRatingBonus = function() return 0 end
+    rate(12, 22)
+    expect("12 melee and 22 spell hit rating the game doesn't convert", 1.2, 2.2)
+    __STATS_SECRET = true
+    rate(40, 50)
+    expect("a rating the game doesn't convert changed while secret", 1.2, 2.2)
+    __STATS_SECRET = false
+    GetCombatRatingBonus = nil
+    rate(30, 30)
+    expect("30 hit rating without GetCombatRatingBonus", 3, 3)
+    GetCombatRating = nil
+    rate(30, 30)
+    expect("hit rating without either call", 0, 0)
+    GetCombatRatingBonus, GetCombatRating = getBonus, getRating
+    __MISSING_GLOBALS.GetCombatRatingBonus, __MISSING_GLOBALS.GetCombatRating = nil, nil
+
+    rate(0, 0)
+    expect("no hit rating", 0, 0)
+    selectTarget(nil)
+    buffs(auraList)
+    local newErrors = #__ERRORS - errorsBefore
+    if newErrors > 0 then emit("FAIL hit rating raises an error: " .. (tostring(__ERRORS[errorsBefore + 1]):gsub("\n.*", ""))) end
+end
+
 -- A secret shapeshift form (combat restrictions): no error, the stance read before stays while the form is
 -- secret (cat form, though the character went into bear form meanwhile), and the form is read again after combat.
 do

@@ -446,6 +446,12 @@ CR_PVP_POWER = 27;
 CR_VERSATILITY_DAMAGE_DONE = 29;
 CR_VERSATILITY_DAMAGE_TAKEN = 31;
 
+---Returns the player's amount of a specific combat rating.
+---@param combatRatingId number
+---@return number rating
+function GetCombatRating(combatRatingId)
+end
+
 ---Returns the bonus, in percent (or other converted units, such as skill points), of a specific combat rating for the player.
 ---@param combatRatingId number
 ---@return number bonusPct
