@@ -2885,8 +2885,9 @@ do
 end
 
 -- Equip effects that can't apply are not in the item data: the ranged weapon hit of Forever's hunter items (none
--- of the classes can use a bow, gun or crossbow), and the parts that only work in some zones ("In a Forest or
--- Grassland area", "in Haunted areas"; the zones are server data). An item's unconditional part stays.
+-- of the classes can use a bow, gun or crossbow), hit for off-hand attacks only (Vaelorian's Clutches), and the
+-- parts that only work in some zones ("In a Forest or Grassland area", "in Haunted areas"; the zones are server
+-- data). An item's unconditional part stays.
 do
     local ET = A.CONST.EFFECT_TYPE
     local function total(itemId, effectType)
@@ -2902,6 +2903,17 @@ do
     emit(("item effects: ranged hit %s, zone-only mp5 %s, Enriched Seal mp5 %s, Rune of Perfection penetration %s"):format(hit, zoneMp5, sealMp5, runePen))
     if hit ~= 0 then emit("FAIL Trueaim Gauntlets or Sash of the Grand Hunt add their ranged weapon hit to every attack") end
     if zoneMp5 ~= 0 or sealMp5 ~= 3 or runePen ~= 3 then emit("FAIL equip effects that only work in some zones are counted everywhere") end
+
+    local bare = A.stats.hitBonus.val
+    __INVENTORY[10] = 278264
+    __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+    settle()
+    local withGloves = A.stats.hitBonus.val
+    __INVENTORY[10] = nil
+    __FireEvent("UNIT_INVENTORY_CHANGED", "player")
+    settle()
+    emit(("item effects: hit bonus %s, with Vaelorian's Clutches %s"):format(bare, withGloves))
+    if withGloves ~= bare then emit("FAIL Vaelorian's Clutches add their off-hand hit to every attack") end
 end
 
 -- Items that restore mana: a potion (direct) and a drink or periodic one

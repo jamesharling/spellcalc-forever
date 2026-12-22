@@ -12,12 +12,6 @@ _addon.itemEffects = {
             value = 50,
         },
     },
-    [278264] = { -- Vaelorian's Clutches
-        {
-            type = _addon.CONST.EFFECT_TYPE.GLOBAL_FLAT_HIT_CHANCE,
-            value = 2,
-        },
-    },
     [280604] = { -- Rage of the Storm
         {
             type = _addon.CONST.EFFECT_TYPE.SPELLMOD_PCT_DAMAGE_HEALING,

@@ -1,6 +1,6 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-12-22T10:22:42.930Z
+Generated: 2026-12-22T10:43:15.067Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
 
@@ -829,6 +829,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item effect spell 1306607 effect 0: aura type 245 is not handled, skipped
   Item effect spell 1306632 (items 278253) only works in some zones, skipped
   Item effect spell 1306676 effect 0: SPELL_AURA_DUMMY spell not handled! 1306676
+  Item effect spell 1306681 (items 278264) only counts for off-hand attacks, skipped
   Item effect spell 1306682 effect 0: SPELL_AURA_DUMMY spell not handled! 1306682
   Item effect spell 1306686 effect 0: aura type 61 is not handled, skipped
   Item effect spell 1306686 effect 1: aura type 153 is not handled, skipped
@@ -892,7 +893,6 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item 22401: no detail row (hotfix-only), class paladin inferred from its effect spells
   Item 22395: no detail row (hotfix-only), class shaman inferred from its effect spells
   Item 23200: no detail row (hotfix-only), class shaman inferred from its effect spells
-  Item 278264: no detail row (hotfix-only), placed in the class-neutral file
   Item 18471: no detail row (hotfix-only), placed in the class-neutral file
   Item 18467: no detail row (hotfix-only), placed in the class-neutral file
   Item 18537: no detail row (hotfix-only), placed in the class-neutral file

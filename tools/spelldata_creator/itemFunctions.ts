@@ -161,11 +161,16 @@ export function classFromSpells(spellData: SpellData, spellIds: number[]): keyof
 /** Weapon subclasses none of the supported classes can equip: bow, gun, thrown, crossbow. */
 const UNUSABLE_WEAPON_SUBCLASSES = (1 << 2) | (1 << 3) | (1 << 16) | (1 << 18);
 
+/** SpellEquippedItems.EquippedItemInvTypes bit of an off-hand weapon. */
+const INVTYPE_WEAPON_OFF_HAND = 1 << 22;
+
 /**
  * Why an equip effect spell can't apply for the supported classes, or undefined if it can. Forever made some
  * hunter items "chance to hit with ranged weapons" (a bow, gun or crossbow requirement in SpellEquippedItems),
- * and some effects work only in a kind of zone ("In a Forest or Grassland area, ..."); the zones are server data
- * the export doesn't have, so such effects are left out rather than counted everywhere.
+ * some effects count for off-hand attacks only (an off-hand weapon requirement; the calculator has no separate
+ * off-hand hit, it would add them to every attack), and some work only in a kind of zone ("In a Forest or
+ * Grassland area, ..."); the zones are server data the export doesn't have. Such effects are left out rather than
+ * counted everywhere.
  */
 export function equipEffectSkipReason(spellData: SpellData, spellId: number): string | undefined
 {
@@ -174,6 +179,11 @@ export function equipEffectSkipReason(spellData: SpellData, spellId: number): st
         && (equipped.EquippedItemSubclass & ~UNUSABLE_WEAPON_SUBCLASSES) === 0)
     {
         return "needs a bow, gun, thrown weapon or crossbow";
+    }
+    if (equipped && equipped.EquippedItemClass === ItemClass.ITEM_CLASS_WEAPON && equipped.EquippedItemInvTypes
+        && (equipped.EquippedItemInvTypes & ~INVTYPE_WEAPON_OFF_HAND) === 0)
+    {
+        return "only counts for off-hand attacks";
     }
     const spell = spellData.getSpell(spellId, true);
     if (spell && (/^In an? [A-Z][A-Za-z ]*,/.test(spell.AuraDescription_lang ?? "")

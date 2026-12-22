@@ -392,8 +392,9 @@ What the generator does differently from upstream, because of the Forever (Mainl
   Innervate's 400% more regeneration is not in the aura data.
 - **Item effects** are linked through `ItemXItemEffect`. Forever turned most "Equip: +X" spell bonuses into
   plain item stats (which the addon reads from the API), so `itemEffects.lua` only lists the remaining spell
-  modifiers and procs. Left out: effects that need a bow, gun or crossbow (Forever's ranged hit on hunter items)
-  and effects that only work in some zones ("In a Forest or Grassland area", Royal Seal of Eldre'Thalas in
+  modifiers and procs. Left out: effects that need a bow, gun or crossbow (Forever's ranged hit on hunter items),
+  hit chance for off-hand attacks only (Vaelorian's Clutches), which the off-hand line of an auto attack then
+  lacks, and effects that only work in some zones ("In a Forest or Grassland area", Royal Seal of Eldre'Thalas in
   Haunted areas), because the export has no zone data; they are not calculated even in those zones.
 - **Items and sets from hotfixes.** An item counts when it has a detail row in the export or in the hotfix
   snapshot; the rest of `Item.csv` (removed items, most of them Season of Discovery leftovers) is skipped. A
