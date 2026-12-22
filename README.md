@@ -356,12 +356,15 @@ two apart. It is a committed snapshot of the item rows in the client's hotfix ca
 classes that can use them. Spells and talents are hotfixed as well: base points, coefficients, costs, flags and
 class masks of many class spells (Holy Shock, Penance, Power Word: Shield, Riptide, ...) and the ranks and rank
 values of talents differ from the export, and rows are added and deleted. `data/forever/hotfixSpells.json` is a
-committed snapshot of those rows for the spell tables the generator reads (`SpellEffect`, `SpellMisc`, `SpellPower`, `SpellClassOptions`,
-`Spell`, `SpellName`, `SpellDuration`, `SpellCategories`, `SpellCooldowns`, `SpellAuraOptions`,
-`SpellLevels`) and for the talent tables (`TraitNode`, `TraitNodeEntry`, `TraitDefinition`,
-`TraitNodeXTraitNodeEntry`, `TraitDefinitionEffectPoints`, `CurvePoint`), decoded into the columns of the
-exported CSVs. The generator lays it over the export: a hotfixed row replaces the exported row with its ID or
-adds one, a deleted row is dropped. To refresh both snapshots, log in to the Forever client once, then run:
+committed snapshot of those rows for the spell tables the generator reads (`SpellEffect`, `SpellMisc`,
+`SpellPower`, `SpellClassOptions`, `Spell`, `SpellName`, `SpellDuration`, `SpellCategories`,
+`SpellCooldowns`, `SpellAuraOptions`, `SpellLevels`, `SpellEquippedItems`), for the talent tables (`TraitNode`,
+`TraitNodeEntry`, `TraitDefinition`, `TraitNodeXTraitNodeEntry`, `TraitDefinitionEffectPoints`, `CurvePoint`)
+and for the tables that link items and item sets to their spells (`ItemEffect`, `ItemXItemEffect`,
+`ItemSetSpell`), decoded into the columns of the exported CSVs. The generator lays it over the export: a hotfixed
+row replaces the exported row with its ID or adds one, a deleted row is dropped. Hotfixed rows of `Item` (type
+and slot of an item) and `ItemSet` (the items of a set) are not in the snapshots. To refresh both snapshots, log
+in to the Forever client once, then run:
 
 ```bash
 npm run update-hotfixes-forever -- "C:/Program Files (x86)/World of Warcraft/_forever_"

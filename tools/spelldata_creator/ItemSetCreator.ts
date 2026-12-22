@@ -3,6 +3,7 @@ import { ClassSpellSets } from "./ClassSpellSets";
 import { cfg } from "./config";
 import { readDBCSVtoMap } from "./CSVReader";
 import { AuraHandlers, USELESS_AURAS } from "./ItemAuraHandlers";
+import { applyHotfixes } from "./hotfixTables";
 import { classFromSpells, createEffectLua, createFileHead, equipEffectSkipReason, getItemDbData, orderItemsByClass } from "./itemFunctions";
 import { SpellData } from "./SpellData";
 import { report } from "./report";
@@ -248,6 +249,7 @@ export class ItemSetCreator
     {
         console.log("Mapping set spells...");
         const itemSetSpellData = readDBCSVtoMap<ItemSetSpell>(cfg.dataDir + "dbc/ItemSetSpell.csv", "ID");
+        applyHotfixes("ItemSetSpell", itemSetSpellData);
         const spellsbyItemSet = new Map<number, ItemSetSpell[]>();
 
         for (let spellEntry of itemSetSpellData.values())

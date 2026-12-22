@@ -1,5 +1,6 @@
 import { readDBCSVtoMap } from "../CSVReader";
 import { cfg } from "../config";
+import { applyHotfixes } from "../hotfixTables";
 import { createFileHead, getItemDbData } from "../itemFunctions";
 import { report } from "../report";
 import { SpellData, SpellEffect } from "../SpellData";
@@ -98,6 +99,8 @@ export class ItemSpells
         const dbData = getItemDbData();
         const itemEffects = readDBCSVtoMap<ItemEffectRow>(cfg.dataDir + "dbc/ItemEffect.csv", "ID");
         const links = readDBCSVtoMap<ItemXItemEffectRow>(cfg.dataDir + "dbc/ItemXItemEffect.csv", "ID");
+        applyHotfixes("ItemEffect", itemEffects);
+        applyHotfixes("ItemXItemEffect", links);
         const itemUseSpell = new Map<number, number>();
         let notInGame = 0;
 

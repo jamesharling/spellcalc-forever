@@ -7,9 +7,10 @@ let hotfixes: HotfixSpells | undefined;
 let loaded = false;
 
 /**
- * The spell and talent table rows the Forever client received as server hotfixes (data/forever/hotfixSpells.json,
- * written by HotfixSnapshot). The CSV export doesn't have them, and the game uses them: many class spells have other
- * base points, coefficients, costs, flags and class masks than in the export, and talents other ranks and values.
+ * The spell, talent and item link table rows the Forever client received as server hotfixes
+ * (data/forever/hotfixSpells.json, written by HotfixSnapshot). The CSV export doesn't have them, and the game uses
+ * them: many class spells have other base points, coefficients, costs, flags and class masks than in the export,
+ * talents other ranks and values, and item sets other bonuses.
  */
 function getHotfixes()
 {
@@ -20,7 +21,7 @@ function getHotfixes()
     const file = cfg.dataDir + "hotfixSpells.json";
     if (!fs.existsSync(file))
     {
-        report("No hotfixSpells.json (npm run update-hotfixes-forever): spell and talent values are the exported ones, without the server's hotfixes");
+        report("No hotfixSpells.json (npm run update-hotfixes-forever): spell, talent and item link rows are the exported ones, without the server's hotfixes");
         return undefined;
     }
     hotfixes = JSON.parse(fs.readFileSync(file, "utf8")) as HotfixSpells;

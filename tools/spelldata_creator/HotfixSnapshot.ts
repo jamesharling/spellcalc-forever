@@ -5,7 +5,7 @@ import { cfg, getBuildInfo } from "./config";
 
 /**
  * Snapshots the rows the Forever client received as server hotfixes: items into data/forever/hotfixItems.json,
- * the spell and talent tables into data/forever/hotfixSpells.json.
+ * the spell, talent and item link tables into data/forever/hotfixSpells.json.
  *
  * wago.tools exports the DB2 tables as shipped in the client build, without hotfixes. Forever adds and reworks
  * a lot of items through hotfixes (the tier 0 sets among them), so for those items Item.csv has a row but
@@ -59,9 +59,11 @@ interface TableLayout
 const F32: ColumnType = "f32";
 
 /**
- * The spell and talent tables the generator reads that the server hotfixes. A hotfix row holds the columns in the
- * order of the table's CSV export, each at its full width, strings inline and null-terminated. The layouts were
+ * The spell, talent and item link tables the generator reads that the server hotfixes. A hotfix row holds the columns
+ * in the order of the table's CSV export, each at its full width, strings inline and null-terminated. The layouts were
  * worked out from the rows that are both in the cache and in the export, and are checked again on every run.
+ * Item and ItemSet are hotfixed too, but left out: the rows have columns that are 0 in all of them, so their widths
+ * can't be told.
  */
 const HOTFIX_TABLES: TableLayout[] = [
     {
@@ -135,6 +137,30 @@ const HOTFIX_TABLES: TableLayout[] = [
         types: { DifficultyID: "i16", MaxLevel: "i16", MaxPassiveAuraLevel: "u8" },
         // Holy Fire (Rank 1)
         reference: { id: 100095, values: { MaxLevel: 24, BaseLevel: 20, SpellLevel: 20, SpellID: 14914 } },
+    },
+    {
+        name: "SpellEquippedItems", hash: 0xE44ABBD4, idInRow: false,
+        types: {},
+        // Hack and Slash
+        reference: { id: 175323, values: { SpellID: 13709, EquippedItemClass: 2, EquippedItemInvTypes: 0, EquippedItemSubclass: 16 } },
+    },
+    {
+        name: "ItemEffect", hash: 0x4002A5B1, idInRow: false,
+        types: { LegacySlotIndex: "u8", TriggerType: "i8", Charges: "i16", SpellCategoryID: "u16", ChrSpecializationID: "u16" },
+        // The Hanging Thread
+        reference: { id: 236454, values: { LegacySlotIndex: 1, TriggerType: 0, Charges: 0, CoolDownMSec: 180000, CategoryCoolDownMSec: 10000, SpellCategoryID: 2554, SpellID: 17330 } },
+    },
+    {
+        name: "ItemXItemEffect", hash: 0x00CB674F, idInRow: false,
+        types: {},
+        // Seal of the Dawn
+        reference: { id: 172563, values: { ItemEffectID: 240494, ItemID: 13209 } },
+    },
+    {
+        name: "ItemSetSpell", hash: 0x8645BB79, idInRow: false,
+        types: { ChrSpecID: "u16", TraitSubTreeID: "u16", Threshold: "u8" },
+        // The Spiritcaller's Rage, 4 pieces
+        reference: { id: 8479, values: { SpellID: 1335843, Threshold: 4, ItemSetID: 2110 } },
     },
     {
         name: "TraitNode", hash: 0xE1432D63, idInRow: true,
@@ -338,9 +364,9 @@ function formatSpellSnapshot(snapshot: HotfixSpells)
 }
 
 /**
- * Decode the hotfix rows of the spell and talent tables into hotfixSpells.json. The layouts are checked three ways:
- * every row must decode to exactly its bytes, each table's reference row to its known values (both throw), and the
- * rows that are also in the export should mostly agree with it column by column (warns).
+ * Decode the hotfix rows of the spell, talent and item link tables into hotfixSpells.json. The layouts are checked
+ * three ways: every row must decode to exactly its bytes, each table's reference row to its known values (both throw),
+ * and the rows that are also in the export should mostly agree with it column by column (warns).
  */
 function snapshotSpellTables(records: HotfixRecord[], build: string, region: number)
 {
@@ -414,7 +440,7 @@ function snapshotSpellTables(records: HotfixRecord[], build: string, region: num
 
     const outFile = cfg.dataDir + SPELL_OUTPUT_FILE;
     writeFileSync(outFile, formatSpellSnapshot(snapshot));
-    console.log(`${outFile}: spell and talent tables, build ${build}`);
+    console.log(`${outFile}: spell, talent and item link tables, build ${build}`);
 }
 
 function main()

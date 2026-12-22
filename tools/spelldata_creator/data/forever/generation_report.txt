@@ -1,11 +1,11 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-12-22T11:58:15.234Z
+Generated: 2026-12-22T12:01:22.504Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
 
 == Spell hotfixes (2)
-  hotfixSpells.json (client build 71542) applied, hotfixed/deleted rows: SpellEffect 1813/77, SpellMisc 2388/12, SpellPower 64/32, SpellClassOptions 107/11, Spell 1930/88, SpellName 1930/88, SpellDuration 4/0, SpellCategories 202/17, SpellCooldowns 88/13, SpellAuraOptions 110/160, SpellLevels 120/2, TraitNode 79/9, TraitNodeEntry 35/0, TraitDefinition 31/0, TraitNodeXTraitNodeEntry 6/9, TraitDefinitionEffectPoints 38/11, CurvePoint 1778/153
+  hotfixSpells.json (client build 71542) applied, hotfixed/deleted rows: SpellEffect 1813/77, SpellMisc 2388/12, SpellPower 64/32, SpellClassOptions 107/11, Spell 1930/88, SpellName 1930/88, SpellDuration 4/0, SpellCategories 202/17, SpellCooldowns 88/13, SpellAuraOptions 110/160, SpellLevels 120/2, SpellEquippedItems 12/83, ItemEffect 69/2, ItemXItemEffect 42/2, ItemSetSpell 48/12, TraitNode 79/9, TraitNodeEntry 35/0, TraitDefinition 31/0, TraitNodeXTraitNodeEntry 6/9, TraitDefinitionEffectPoints 38/11, CurvePoint 1778/153
   hotfixSpells.json is from client build 71542, the tables from 1.60.1.71037: rows without a hotfix are the older build's, update both from the same client
 
 == Spell data fixes (5)
@@ -749,7 +749,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set 2142 (Cenarion Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2143 (The Earthfury): none of its items exist in Forever (no exported or hotfix detail row), skipped
 
-== Item effects (132)
+== Item effects (131)
   Item effect spell 14825 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29417 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29415 effect 0: aura type 557 is not handled, skipped
@@ -871,7 +871,6 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item effect spell 1318477 (items 18472) only works in some zones, skipped
   Item effect spell 1318514 effect 0: SPELL_AURA_DUMMY spell not handled! 1318514
   Item effect spell 1318945 effect 0: SPELL_AURA_DUMMY spell not handled! 1318945
-  Item effect spell 1318846 effect 0: SPELL_AURA_DUMMY spell not handled! 1318846
   Item effect spell 1322312 effect 0: SPELL_AURA_DUMMY spell not handled! 1322312
   Item effect spell 1324752 effect 0: aura type 155 is not handled, skipped
   Item effect spell 1324981 effect 0: wtf?

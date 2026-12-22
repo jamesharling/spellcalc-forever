@@ -3,6 +3,7 @@ import { ClassSpellSets } from "./ClassSpellSets";
 import { cfg } from "./config";
 import { readDBCSVtoMap } from "./CSVReader";
 import { AuraHandlers, USELESS_AURAS } from "./ItemAuraHandlers";
+import { applyHotfixes } from "./hotfixTables";
 import { classFromSpells, createEffectLua, createFileHead, DbRow, equipEffectSkipReason, getItemDbData, isRelic, orderItemsByClass } from "./itemFunctions";
 import { SpellData } from "./SpellData";
 import { report } from "./report";
@@ -114,6 +115,8 @@ export class ItemEffectsCreator
     {
         const itemEffects = readDBCSVtoMap<ItemEffect>(cfg.dataDir + "dbc/ItemEffect.csv", "ID");
         const itemXEffects = readDBCSVtoMap<ItemXItemEffect>(cfg.dataDir + "dbc/ItemXItemEffect.csv", "ID");
+        applyHotfixes("ItemEffect", itemEffects);
+        applyHotfixes("ItemXItemEffect", itemXEffects);
         const filteredItems = new Map<number, AddonEffectData[]>();
         let counter = 0;
 
