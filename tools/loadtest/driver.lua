@@ -4018,7 +4018,7 @@ do
             if text == ("%s: %s%%"):format(label, math.floor(value * 100 + 0.5) / 100) then return true end
         end
     end
-    if not shown("Spell +hit", spellBefore + 5) or not shown("Melle/Ranged +hit", meleeBefore + 4) then emit("FAIL the stat window doesn't show the hit chance from rating and auras") end
+    if not shown("Spell +hit", spellBefore + 5) or not shown("Melee/Ranged +hit", meleeBefore + 4) then emit("FAIL the stat window doesn't show the hit chance from rating and auras") end
     __HIT_MODIFIER = 0
     __INVENTORY = {}
     rate(20, 30, "UNIT_INVENTORY_CHANGED")

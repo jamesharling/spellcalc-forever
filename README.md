@@ -348,7 +348,7 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     The first four should be 10, 1, 10, 1. Take the item off: they should fall to 0, and `/etrace` shows whether
     `COMBAT_RATING_UPDATE` fires. Wear two pieces of Devilsaur Armor (2% hit) or take a hit talent:
     `GetCombatRatingBonus` must not move, because the addon adds those itself and would count them twice. Repeat the
-    `/dump` in combat to see whether the values are secret. "Spell +hit" and "Melle/Ranged +hit" in `/sc info` should
+    `/dump` in combat to see whether the values are secret. "Spell +hit" and "Melee/Ranged +hit" in `/sc info` should
     be the hit chances of the character sheet.
 
 ## Regenerating data

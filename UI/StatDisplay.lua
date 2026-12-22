@@ -342,7 +342,7 @@ AddSchoolTableUniform(stats.schoolCritBaseMult, "Base crit mods", "%");
 AddSchoolTableUniform(stats.schoolModSpellPen, "Spell pen", "");
 
 AddUniformStatTable(stats.hitBonusSpell, "Spell +hit", "%");
-AddUniformStatTable(stats.hitBonus, "Melle/Ranged +hit", "%");
+AddUniformStatTable(stats.hitBonus, "Melee/Ranged +hit", "%");
 AddSpellTable(stats.spellModFlatHitChance, nil, "%");
 
 AddUniformStatTable(stats.modhealingDone, "Healing done mod (all)", "%");
