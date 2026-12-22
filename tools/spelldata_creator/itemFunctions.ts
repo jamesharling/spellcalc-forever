@@ -9,16 +9,17 @@ import { SpellData } from "./SpellData";
  * An item known to the generator. Item.csv has every item; the detail row (ItemSparse: name, allowed
  * classes, set) is missing for items Forever removed and for items it added or reworked through server
  * hotfixes, because hotfix-only rows aren't in the exported tables. data/forever/hotfixItems.json
- * (HotfixSnapshot) tells the two apart and has the names of the hotfix-only items.
+ * (HotfixSnapshot) tells the two apart and has the names and allowed classes of the hotfixed items.
  */
 export interface DbRow
 {
     entry: number,
     name: string,
-    /** Undefined when the item has no detail row. */
+    /** Undefined when only a hotfix row has the item's details and it allows every class (see classFromSpells). */
     AllowableClass: number | undefined,
     class: number,
     subclass: number,
+    /** The item has a detail row in the export. */
     hasDetails: boolean,
 }
 
@@ -81,7 +82,7 @@ function getHotfixItems(): HotfixItems
     if (!existsSync(file))
     {
         report("No hotfixItems.json (npm run update-hotfixes-forever): items added through hotfixes are left out");
-        return { build: "none", region: 0, items: {}, deleted: [] };
+        return { build: "none", region: 0, items: {}, classes: {}, deleted: [] };
     }
     const hotfixes: HotfixItems = JSON.parse(readFileSync(file, "utf8"));
     if (hotfixes.build !== getBuildInfo().version)
@@ -118,12 +119,13 @@ export function getItemDbData()
             continue;
         }
         if (!details) hotfixOnly++;
+        const mask = hotfixName === undefined ? details.AllowableClass : hotfixes.classes[id] ?? -1;
 
         dbDataCache[id] = {
             entry: item[id].ID,
             class: item[id].ClassID,
             subclass: item[id].SubclassID,
-            AllowableClass: details ? details.AllowableClass : undefined,
+            AllowableClass: details || (mask & allClasses) !== allClasses ? mask : undefined,
             name: hotfixName ?? String(details.Display_lang),
             hasDetails: !!details,
         }
@@ -140,8 +142,8 @@ const CLASS_BY_SPELL_SET: { [set: number]: keyof typeof classMask } = {
 };
 
 /**
- * The class whose spells a group of spells modifies, if they all agree. Used for items without a detail row
- * (no allowed classes): their set bonus or equip effect spells usually only modify one class's spells.
+ * The class whose spells a group of spells modifies, if they all agree. Used for hotfix-only items that every class
+ * can use: their set bonus or equip effect spells can still modify only one class's spells.
  * Only effects with a spell class mask count; the class set of a spell that modifies no spells means nothing
  * (some Forever set procs carry another class's set).
  */
@@ -194,10 +196,16 @@ export function equipEffectSkipReason(spellData: SpellData, spellId: number): st
     return undefined;
 }
 
+/** Idols, librams and totems: the relic type is the class. */
+export function isRelic(item: DbRow)
+{
+    return item.class === LE_ITEM_CLASS_ARMOR && [LE_ITEM_ARMOR_IDOL, LE_ITEM_ARMOR_LIBRAM, LE_ITEM_ARMOR_TOTEM].includes(item.subclass);
+}
+
 /**
  * Order item data by classes that can use it.
  * @param itemMap Item data mapped by itemId
- * @param classHints Class for items without a detail row (no AllowableClass); others go to GENERAL.
+ * @param classHints Class for items without an AllowableClass; others go to GENERAL.
  * @returns Object containing maps of the same type for each class
  */
 export async function orderItemsByClass<T>(itemMap: Map<number, T>, classHints?: Map<number, keyof typeof classMask | undefined>)
@@ -228,8 +236,7 @@ export async function orderItemsByClass<T>(itemMap: Map<number, T>, classHints?:
             continue;
         }
 
-        if (dbentry.AllowableClass === undefined
-            && !(dbentry.class === LE_ITEM_CLASS_ARMOR && [LE_ITEM_ARMOR_IDOL, LE_ITEM_ARMOR_LIBRAM, LE_ITEM_ARMOR_TOTEM].includes(dbentry.subclass)))
+        if (dbentry.AllowableClass === undefined && !isRelic(dbentry))
         {
             const hint = classHints?.get(itemId);
             if (hint) ordered[hint].set(itemId, effects);

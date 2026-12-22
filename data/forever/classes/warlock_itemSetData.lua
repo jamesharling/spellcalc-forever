@@ -113,6 +113,26 @@ _addon.setItemData[21335] = 499; -- Doomcaller's Mantle
 _addon.setItemData[21334] = 499; -- Doomcaller's Robes
 _addon.setItemData[21336] = 499; -- Doomcaller's Trousers
 
+_addon.itemSetData[520] = {
+    name = "Ironweave Battlesuit",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_RESISTANCE_PENETRATION,
+            affectMask = 124,
+            value = 5,
+            need = 3,
+        },
+    }
+}
+_addon.setItemData[22306] = 520;
+_addon.setItemData[22311] = 520;
+_addon.setItemData[22313] = 520;
+_addon.setItemData[22302] = 520;
+_addon.setItemData[22304] = 520;
+_addon.setItemData[22305] = 520;
+_addon.setItemData[22303] = 520;
+_addon.setItemData[22301] = 520;
+
 _addon.itemSetData[541] = {
     name = "Champion's Dreadgear",
     effects = {

@@ -29,6 +29,16 @@ const SPELL_OUTPUT_FILE = "hotfixSpells.json";
 /** DB2 table hash of ItemSparse. */
 const TABLE_ITEMSPARSE = 0x919BE54E;
 
+/**
+ * The part of an ItemSparse row after its leading strings: its length, and the place of AllowableClass (i16) in it.
+ * Worked out from the items that are both in the cache and in the export, and checked again on every run.
+ */
+const ITEMSPARSE_NUMBERS_LENGTH = 302;
+const ITEMSPARSE_ALLOWABLE_CLASS_OFFSET = 282;
+
+/** AllowableClass of an item every class can use. */
+const EVERY_CLASS = -1;
+
 /** How a column is stored in a hotfix row. */
 type ColumnType = "i8" | "u8" | "i16" | "u16" | "i32" | "f32" | "string";
 
@@ -186,6 +196,8 @@ export interface HotfixItems
     region: number,
     /** Items with a valid hotfix detail row: item ID -> name. */
     items: { [itemId: string]: string },
+    /** Allowed-class masks (AllowableClass) of those items: item ID -> mask. An item missing here has -1, every class. */
+    classes: { [itemId: string]: number },
     /** Items whose detail row a hotfix deleted. */
     deleted: number[],
 }
@@ -239,18 +251,26 @@ function readHotfixCache(file: string)
     return { build, region, records: [...records.values()] };
 }
 
+/** Offset after the first null-terminated strings of a hotfix row, or undefined if it has fewer. */
+function skipLeadingStrings(data: Buffer, count: number)
+{
+    let start = 0;
+    for (let i = 0; i < count; i++)
+    {
+        start = data.indexOf(0, start) + 1;
+        if (start === 0) return undefined;
+    }
+    return start;
+}
+
 /**
  * Read the null-terminated string with the given index from the start of a hotfix row.
  * Hotfix rows store strings inline; ItemSparse's string columns come first.
  */
 function readLeadingString(data: Buffer, index: number)
 {
-    let start = 0;
-    for (let i = 0; i < index; i++)
-    {
-        start = data.indexOf(0, start) + 1;
-        if (start === 0) return undefined;
-    }
+    const start = skipLeadingStrings(data, index);
+    if (start === undefined) return undefined;
     const end = data.indexOf(0, start);
     if (end === -1) return undefined;
     return data.toString("utf8", start, end);
@@ -423,8 +443,9 @@ function main()
     {
         throw new Error("ItemSparse.csv doesn't start with its string columns, the row layout changed");
     }
+    const stringCount = columns.findIndex(c => !c.endsWith("_lang"));
 
-    const snapshot: HotfixItems = { build, region: cache.region, items: {}, deleted: [] };
+    const snapshot: HotfixItems = { build, region: cache.region, items: {}, classes: {}, deleted: [] };
     for (const rec of cache.records)
     {
         if (rec.table !== TABLE_ITEMSPARSE) continue;
@@ -437,13 +458,22 @@ function main()
             const name = readLeadingString(rec.data, nameIndex);
             if (name === undefined) throw new Error(`Hotfix row of item ${rec.recordId} has no name`);
             snapshot.items[rec.recordId] = name;
+
+            const numbers = skipLeadingStrings(rec.data, stringCount);
+            if (numbers === undefined || rec.data.length - numbers !== ITEMSPARSE_NUMBERS_LENGTH)
+            {
+                throw new Error(`Hotfix row of item ${rec.recordId} doesn't have ${ITEMSPARSE_NUMBERS_LENGTH} bytes after its strings, the row layout changed`);
+            }
+            const mask = rec.data.readInt16LE(numbers + ITEMSPARSE_ALLOWABLE_CLASS_OFFSET);
+            if (mask !== EVERY_CLASS) snapshot.classes[rec.recordId] = mask;
         }
     }
     snapshot.deleted.sort((a, b) => a - b);
 
-    // Items that have both an exported and a hotfix row check the name offset.
-    const sparse = readDBCSV<{ ID: number, Display_lang: string }>(cfg.dataDir + "dbc/ItemSparse.csv", "ID");
+    // Items that have both an exported and a hotfix row check the offsets of the name and the allowed classes.
+    const sparse = readDBCSV<{ ID: number, Display_lang: string, AllowableClass: number }>(cfg.dataDir + "dbc/ItemSparse.csv", "ID");
     let compared = 0;
+    let otherClasses = 0;
     for (const id in snapshot.items)
     {
         if (!sparse[id]) continue;
@@ -452,6 +482,16 @@ function main()
         {
             console.warn(`Item ${id}: hotfix name '${snapshot.items[id]}', exported name '${sparse[id].Display_lang}'`);
         }
+        const mask = snapshot.classes[id] ?? EVERY_CLASS;
+        if (mask !== sparse[id].AllowableClass)
+        {
+            otherClasses++;
+            console.warn(`Item ${id}: hotfix class mask ${mask}, exported class mask ${sparse[id].AllowableClass}`);
+        }
+    }
+    if (otherClasses > compared / 100)
+    {
+        throw new Error(`${otherClasses} of ${compared} items have other allowed classes than in the export, the row layout changed`);
     }
 
     const outFile = cfg.dataDir + OUTPUT_FILE;

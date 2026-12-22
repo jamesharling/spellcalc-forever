@@ -7,3 +7,11 @@ if playerClass ~= "WARLOCK" then
     return;
 end
 
+_addon.itemEffects[18467] = { -- Royal Seal of Eldre'Thalas
+    {
+        type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
+        affectMask = 4,
+        value = 18,
+    },
+}
+

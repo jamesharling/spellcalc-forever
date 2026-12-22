@@ -3,7 +3,7 @@ import { ClassSpellSets } from "./ClassSpellSets";
 import { cfg } from "./config";
 import { readDBCSVtoMap } from "./CSVReader";
 import { AuraHandlers, USELESS_AURAS } from "./ItemAuraHandlers";
-import { classFromSpells, createEffectLua, createFileHead, DbRow, equipEffectSkipReason, getItemDbData, orderItemsByClass } from "./itemFunctions";
+import { classFromSpells, createEffectLua, createFileHead, DbRow, equipEffectSkipReason, getItemDbData, isRelic, orderItemsByClass } from "./itemFunctions";
 import { SpellData } from "./SpellData";
 import { report } from "./report";
 
@@ -49,7 +49,7 @@ export class ItemEffectsCreator
 {
     private readonly spellData: SpellData;
     private readonly auraHandlers: AuraHandlers;
-    /** Equip effect spells per item, to infer the class of items without a detail row. */
+    /** Equip effect spells per item, to infer the class of hotfix-only items that every class can use. */
     private readonly itemSpells = new Map<number, number[]>();
 
     constructor(spellData: SpellData, classSpellLists: ClassSpellLists, classSpellSets: ClassSpellSets)
@@ -185,14 +185,14 @@ export class ItemEffectsCreator
             GENERAL: ""
         };
 
-        // Items without a detail row (hotfix-only) have no allowed-class mask; use their effect spells' class.
+        // A hotfix-only item that every class can use: use its effect spells' class.
         const classHints = new Map<number, ReturnType<typeof classFromSpells>>();
         for (const itemId of itemEffectData.keys())
         {
-            if (dbData[itemId]?.hasDetails) continue;
+            if (dbData[itemId].AllowableClass !== undefined || isRelic(dbData[itemId])) continue;
             const cls = classFromSpells(this.spellData, this.itemSpells.get(itemId) ?? []);
             classHints.set(itemId, cls);
-            report(`Item ${itemId}: no detail row (hotfix-only), ${cls ? "class " + cls + " inferred from its effect spells" : "placed in the class-neutral file"}`);
+            report(`Item ${itemId}: hotfix-only and allowed for every class, ${cls ? "class " + cls + " inferred from its effect spells" : "placed in the class-neutral file"}`);
         }
 
         const ordered = await orderItemsByClass(itemEffectData, classHints);

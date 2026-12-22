@@ -75,3 +75,11 @@ _addon.itemEffects[279249] = { -- Totem of Urgency
     },
 }
 
+_addon.itemEffects[18471] = { -- Royal Seal of Eldre'Thalas
+    {
+        type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
+        affectMask = 4,
+        value = 18,
+    },
+}
+

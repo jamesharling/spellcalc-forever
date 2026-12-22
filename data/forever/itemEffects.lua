@@ -71,20 +71,6 @@ _addon.itemEffects = {
             value = 5,
         },
     },
-    [18471] = { -- Royal Seal of Eldre'Thalas
-        {
-            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
-            affectMask = 4,
-            value = 18,
-        },
-    },
-    [18467] = { -- Royal Seal of Eldre'Thalas
-        {
-            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
-            affectMask = 4,
-            value = 18,
-        },
-    },
     [18537] = { -- Counterattack Lodestone
         {
             type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_ATTACKPOWER,

@@ -39,6 +39,26 @@ _addon.setItemData[21410] = 508; -- Gavel of Infinite Wisdom
 _addon.setItemData[21411] = 508; -- Ring of Infinite Wisdom
 _addon.setItemData[21412] = 508; -- Shroud of Infinite Wisdom
 
+_addon.itemSetData[520] = {
+    name = "Ironweave Battlesuit",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_RESISTANCE_PENETRATION,
+            affectMask = 124,
+            value = 5,
+            need = 3,
+        },
+    }
+}
+_addon.setItemData[22306] = 520;
+_addon.setItemData[22311] = 520;
+_addon.setItemData[22313] = 520;
+_addon.setItemData[22302] = 520;
+_addon.setItemData[22304] = 520;
+_addon.setItemData[22305] = 520;
+_addon.setItemData[22303] = 520;
+_addon.setItemData[22301] = 520;
+
 _addon.itemSetData[1675] = {
     name = "Vestments of the Virtuous",
     effects = {

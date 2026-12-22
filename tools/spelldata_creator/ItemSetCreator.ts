@@ -66,7 +66,7 @@ interface ItemSetAddonData
     ID: number,
     name: string,
     items: number[],
-    /** Bonus spells of the set, to infer the class when no item has a detail row. */
+    /** Bonus spells of the set, to infer the class when its items are hotfix-only and every class can use them. */
     spellIds: number[],
     effects: {
         need: number,
@@ -301,7 +301,8 @@ export class ItemSetCreator
         const processedData = this.getProcessedSetData();
 
         // Represent each set by one of its items (the class ordering looks it up in the item DB). Prefer an
-        // item with a detail row; sets made of hotfix-only items get their class from the bonus spells.
+        // item with an exported detail row; sets made of hotfix-only items that every class can use get their
+        // class from the bonus spells.
         const dbData = getItemDbData();
         const itemToSetId = new Map<number, ItemSetAddonData>();
         const classHints = new Map<number, ReturnType<typeof classFromSpells>>();
@@ -314,11 +315,11 @@ export class ItemSetCreator
                 report(`Item set ${setData.ID} (${setData.name}): none of its items exist in Forever (no exported or hotfix detail row), skipped`);
                 continue;
             }
-            if (!dbData[representative].hasDetails)
+            if (dbData[representative].AllowableClass === undefined)
             {
                 const cls = classFromSpells(this.spellData, setData.spellIds);
                 classHints.set(representative, cls);
-                report(`Item set ${setData.ID} (${setData.name}): no item has a detail row (hotfix-only items), ${cls ? "class " + cls + " inferred from its bonus spells" : "placed in the class-neutral file"}`);
+                report(`Item set ${setData.ID} (${setData.name}): hotfix-only items allowed for every class, ${cls ? "class " + cls + " inferred from its bonus spells" : "placed in the class-neutral file"}`);
             }
             itemToSetId.set(representative, setData);
         }

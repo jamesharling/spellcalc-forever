@@ -2928,6 +2928,14 @@ do
     settle()
     emit(("item effects: hit bonus %s, with Vaelorian's Clutches %s"):format(bare, withGloves))
     if withGloves ~= bare then emit("FAIL Vaelorian's Clutches add their off-hand hit to every attack") end
+
+    -- Items only the hotfix snapshot has are in the file of the class their hotfix row allows: the shaman's and the
+    -- warlock's Royal Seal of Eldre'Thalas.
+    for itemId, class in pairs({ [18471] = "SHAMAN", [18467] = "WARLOCK" }) do
+        if (A.itemEffects[itemId] ~= nil) ~= (class == __CLASS) then
+            emit(("FAIL Royal Seal of Eldre'Thalas %d is %s for a %s, only a %s can use it"):format(itemId, A.itemEffects[itemId] and "loaded" or "missing", __CLASS, class))
+        end
+    end
 end
 
 -- Items that restore mana: a potion (direct) and a drink or periodic one

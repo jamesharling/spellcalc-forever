@@ -1,11 +1,11 @@
 SpellCalc Forever data generation report
 Client build: wowf 1.60.1.71037
-Generated: 2026-12-22T11:54:58.157Z
+Generated: 2026-12-22T11:58:15.234Z
 
 Everything listed here was skipped or guessed by the generator and should be reviewed.
 
 == Spell hotfixes (2)
-  hotfixSpells.json (client build 71542) applied, hotfixed/deleted rows: SpellEffect 1806/77, SpellMisc 2375/12, SpellPower 64/32, SpellClassOptions 107/11, Spell 1926/88, SpellName 1926/88, SpellDuration 4/0, SpellCategories 196/17, SpellCooldowns 85/13, SpellAuraOptions 109/159, SpellLevels 117/2, TraitNode 79/9, TraitNodeEntry 35/0, TraitDefinition 31/0, TraitNodeXTraitNodeEntry 6/9, TraitDefinitionEffectPoints 38/11, CurvePoint 1778/153
+  hotfixSpells.json (client build 71542) applied, hotfixed/deleted rows: SpellEffect 1813/77, SpellMisc 2388/12, SpellPower 64/32, SpellClassOptions 107/11, Spell 1930/88, SpellName 1930/88, SpellDuration 4/0, SpellCategories 202/17, SpellCooldowns 88/13, SpellAuraOptions 110/160, SpellLevels 120/2, TraitNode 79/9, TraitNodeEntry 35/0, TraitDefinition 31/0, TraitNodeXTraitNodeEntry 6/9, TraitDefinitionEffectPoints 38/11, CurvePoint 1778/153
   hotfixSpells.json is from client build 71542, the tables from 1.60.1.71037: rows without a hotfix are the older build's, update both from the same client
 
 == Spell data fixes (5)
@@ -235,7 +235,7 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Elemental Focus (16164) uses a hand-written definition: SPELLMOD_CLEARCAST_CHANCE=10/pt
   Elemental Devastation (30160) effect 0 skipped: SPELL_AURA_DUMMY spell not handled! 30160
 
-== Item sets (524)
+== Item sets (512)
   Item set bonus spell 1301123 effect 0: Triggered spell needs some love: 1301124
   Item set bonus spell 1301123 effect 1: SPELL_AURA_DUMMY spell not handled! 1301123
   Item set bonus spell 1301123 effect 2: SPELL_AURA_DUMMY spell not handled! 1301123
@@ -659,17 +659,17 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set bonus spell 1324309 effect 0: Triggered spell needs some love: 1324308
   Item set bonus spell 1324684 effect 0: Triggered spell needs some love: 1324683
   hotfixItems.json is from client build 71542, the tables from 1.60.1.71037: update both from the same client
-  Item set 81 (The Postmaster): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 121 (Cadaverous Garb): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 161 (Defias Leather): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 163 (Chain of the Scarlet Crusade): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 181 (Magister's Regalia): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 182 (Vestments of the Devout): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 183 (Dreadmist Raiment): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 185 (Wildheart Raiment): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 186 (Beaststalker Armor): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 187 (The Elements): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 188 (Lightforge Armor): no item has a detail row (hotfix-only items), placed in the class-neutral file
+  Item set 81 (The Postmaster): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 121 (Cadaverous Garb): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 161 (Defias Leather): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 163 (Chain of the Scarlet Crusade): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 181 (Magister's Regalia): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 182 (Vestments of the Devout): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 183 (Dreadmist Raiment): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 185 (Wildheart Raiment): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 186 (Beaststalker Armor): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 187 (The Elements): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 188 (Lightforge Armor): hotfix-only items allowed for every class, placed in the class-neutral file
   Item set 201 (Arcanist Regalia): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 202 (Vestments of Prophecy): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 205 (Cenarion Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
@@ -679,10 +679,9 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set 214 (Stormrage Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 216 (The Ten Storms): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 217 (Judgement Armor): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 241 (Scale of the Gods): no item has a detail row (hotfix-only items), placed in the class-neutral file
-  Item set 261 (Spirit of Eskhandar): no item has a detail row (hotfix-only items), placed in the class-neutral file
+  Item set 241 (Scale of the Gods): hotfix-only items allowed for every class, placed in the class-neutral file
+  Item set 261 (Spirit of Eskhandar): hotfix-only items allowed for every class, placed in the class-neutral file
   Item set 462 (Zanzil's Concentration): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 520 (Ironweave Battlesuit): no item has a detail row (hotfix-only items), placed in the class-neutral file
   Item set 1570 (Twilight Invoker's Vestments): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1577 (Blackfathom Avenger's Mail): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1578 (Blackfathom Slayer's Leather): none of its items exist in Forever (no exported or hotfix detail row), skipped
@@ -745,23 +744,12 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item set 1939 (Vestments of Revelation): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1946 (Waywatcher Eclipse): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 1950 (The Soulcrusher): none of its items exist in Forever (no exported or hotfix detail row), skipped
-  Item set 2098 (Manaflare Regalia): no item has a detail row (hotfix-only items), class mage inferred from its bonus spells
-  Item set 2099 (Grimstitch Armor): no item has a detail row (hotfix-only items), class rogue inferred from its bonus spells
-  Item set 2100 (Demonheart Raiment): no item has a detail row (hotfix-only items), class warlock inferred from its bonus spells
-  Item set 2101 (Wildstalker Armor): no item has a detail row (hotfix-only items), class hunter inferred from its bonus spells
-  Item set 2102 (Battlegear of Glory): no item has a detail row (hotfix-only items), class warrior inferred from its bonus spells
-  Item set 2105 (Raiments of Conviction): no item has a detail row (hotfix-only items), class priest inferred from its bonus spells
-  Item set 2106 (Justice Battlegear): no item has a detail row (hotfix-only items), class paladin inferred from its bonus spells
-  Item set 2110 (The Spiritcaller's Rage): no item has a detail row (hotfix-only items), class shaman inferred from its bonus spells
-  Item set 2111 (The Spiritcaller's Storm): no item has a detail row (hotfix-only items), class shaman inferred from its bonus spells
-  Item set 2114 (Grovekeeper Eclipse): no item has a detail row (hotfix-only items), class druid inferred from its bonus spells
-  Item set 2115 (Grovekeeper Ferocity): no item has a detail row (hotfix-only items), class druid inferred from its bonus spells
   Item set 2138 (Arcanist Regalia): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2140 (Vestments of Prophecy): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2142 (Cenarion Raiment): none of its items exist in Forever (no exported or hotfix detail row), skipped
   Item set 2143 (The Earthfury): none of its items exist in Forever (no exported or hotfix detail row), skipped
 
-== Item effects (137)
+== Item effects (132)
   Item effect spell 14825 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29417 effect 0: aura type 557 is not handled, skipped
   Item effect spell 29415 effect 0: aura type 557 is not handled, skipped
@@ -890,15 +878,10 @@ Everything listed here was skipped or guessed by the generator and should be rev
   Item effect spell 1294769 (items 18388) needs a bow, gun, thrown weapon or crossbow, skipped
   Item effect spell 1294769 (items 18296) needs a bow, gun, thrown weapon or crossbow, skipped
   Item effect spell 1294769 (items 17754) needs a bow, gun, thrown weapon or crossbow, skipped
-  Item 22401: no detail row (hotfix-only), class paladin inferred from its effect spells
-  Item 22395: no detail row (hotfix-only), class shaman inferred from its effect spells
-  Item 23200: no detail row (hotfix-only), class shaman inferred from its effect spells
-  Item 18471: no detail row (hotfix-only), placed in the class-neutral file
-  Item 18467: no detail row (hotfix-only), placed in the class-neutral file
-  Item 18537: no detail row (hotfix-only), placed in the class-neutral file
-  Item 273817: no detail row (hotfix-only), placed in the class-neutral file
-  Item 13209: no detail row (hotfix-only), placed in the class-neutral file
-  Item 19812: no detail row (hotfix-only), placed in the class-neutral file
+  Item 18537: hotfix-only and allowed for every class, placed in the class-neutral file
+  Item 273817: hotfix-only and allowed for every class, placed in the class-neutral file
+  Item 13209: hotfix-only and allowed for every class, placed in the class-neutral file
+  Item 19812: hotfix-only and allowed for every class, placed in the class-neutral file
 
 == Player auras (26)
   Nature's Grace [16886] effect 1 skipped: Error: SPELL_AURA_ADD_PCT_MODIFIER misc value 21 not handled: 16886 // 

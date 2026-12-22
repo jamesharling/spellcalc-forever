@@ -22,6 +22,26 @@ _addon.setItemData[21414] = 504; -- Band of Vaulted Secrets
 _addon.setItemData[21413] = 504; -- Blade of Vaulted Secrets
 _addon.setItemData[21415] = 504; -- Drape of Vaulted Secrets
 
+_addon.itemSetData[520] = {
+    name = "Ironweave Battlesuit",
+    effects = {
+        {
+            type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_RESISTANCE_PENETRATION,
+            affectMask = 124,
+            value = 5,
+            need = 3,
+        },
+    }
+}
+_addon.setItemData[22306] = 520;
+_addon.setItemData[22311] = 520;
+_addon.setItemData[22313] = 520;
+_addon.setItemData[22302] = 520;
+_addon.setItemData[22304] = 520;
+_addon.setItemData[22305] = 520;
+_addon.setItemData[22303] = 520;
+_addon.setItemData[22301] = 520;
+
 _addon.itemSetData[1671] = {
     name = "Sorcerer's Regalia",
     effects = {

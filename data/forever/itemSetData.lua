@@ -247,17 +247,6 @@ _addon.itemSetData = {
             },
         }
     },
-    [520] = {
-        name = "Ironweave Battlesuit",
-        effects = {
-            {
-                type = _addon.CONST.EFFECT_TYPE.SCHOOLMOD_RESISTANCE_PENETRATION,
-                affectMask = 124,
-                value = 5,
-                need = 3,
-            },
-        }
-    },
     [521] = {
         name = "Dreamwalker Raiment",
         effects = {
@@ -444,14 +433,6 @@ _addon.setItemData = {
     [15045] = 490,
     [15046] = 490,
     [20296] = 490,
-    [22306] = 520,
-    [22311] = 520,
-    [22313] = 520,
-    [22302] = 520,
-    [22304] = 520,
-    [22305] = 520,
-    [22303] = 520,
-    [22301] = 520,
     [22492] = 521,
     [22494] = 521,
     [22493] = 521,

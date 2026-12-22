@@ -352,11 +352,11 @@ made from in its first line.
 The wago.tools tables are the DB2 files as shipped in the client build, without the rows the server pushes as
 hotfixes. Forever adds and reworks a lot of items that way (the tier 0 sets among them), so their detail row is
 missing from the export, just like the rows of items Forever removed. `data/forever/hotfixItems.json` tells the
-two apart. It is a committed snapshot of the item rows in the client's hotfix cache, with their names. Spells
-and talents are hotfixed as well: base points, coefficients, costs, flags and class masks of many class spells
-(Holy Shock, Penance, Power Word: Shield, Riptide, ...) and the ranks and rank values of talents differ from
-the export, and rows are added and deleted. `data/forever/hotfixSpells.json` is a committed snapshot of those
-rows for the spell tables the generator reads (`SpellEffect`, `SpellMisc`, `SpellPower`, `SpellClassOptions`,
+two apart. It is a committed snapshot of the item rows in the client's hotfix cache, with their names and the
+classes that can use them. Spells and talents are hotfixed as well: base points, coefficients, costs, flags and
+class masks of many class spells (Holy Shock, Penance, Power Word: Shield, Riptide, ...) and the ranks and rank
+values of talents differ from the export, and rows are added and deleted. `data/forever/hotfixSpells.json` is a
+committed snapshot of those rows for the spell tables the generator reads (`SpellEffect`, `SpellMisc`, `SpellPower`, `SpellClassOptions`,
 `Spell`, `SpellName`, `SpellDuration`, `SpellCategories`, `SpellCooldowns`, `SpellAuraOptions`,
 `SpellLevels`) and for the talent tables (`TraitNode`, `TraitNodeEntry`, `TraitDefinition`,
 `TraitNodeXTraitNodeEntry`, `TraitDefinitionEffectPoints`, `CurvePoint`), decoded into the columns of the
@@ -370,8 +370,8 @@ npm run update-hotfixes-forever -- "C:/Program Files (x86)/World of Warcraft/_fo
 The path is the client folder (or `DBCache.bin` itself); that folder is also the default. The report warns when
 a snapshot's build differs from the tables'. The rows are decoded in the column order of each table's CSV, so
 refresh the snapshots after updating the tables; the script stops when a row doesn't decode to exactly its
-bytes or a table's reference row (`HotfixSnapshot.ts`) to its known values, which means the client changed
-that table's layout.
+bytes, a table's reference row (`HotfixSnapshot.ts`) to its known values, or the items' allowed classes to those
+in the export, which means the client changed that table's layout.
 
 What the generator does differently from upstream, because of the Forever (Mainline-style) database:
 
@@ -406,11 +406,11 @@ What the generator does differently from upstream, because of the Forever (Mainl
   Haunted areas), because the export has no zone data; they are not calculated even in those zones. Blackthorne
   Boots' 6% critical strike or heal chance against targets below 25% health is not calculated either.
 - **Items and sets from hotfixes.** An item counts when it has a detail row in the export or in the hotfix
-  snapshot; the rest of `Item.csv` (removed items, most of them Season of Discovery leftovers) is skipped. A
-  hotfix row has no usable allowed-class mask, so the class file a hotfix-only item or set goes to comes from
-  its effect or bonus spells: the class whose spells they modify, if they all agree. Otherwise it goes to the
-  class-neutral file, which every class loads. That is where the tier 0 sets end up, because their bonuses are
-  stats and procs.
+  snapshot; the rest of `Item.csv` (removed items, most of them Season of Discovery leftovers) is skipped. The
+  allowed classes of its detail row, the hotfix one if there is one, say which class files an item or set goes
+  to. When a hotfix-only item is for every class, its effect or bonus spells do: the class whose spells they
+  modify, if they all agree. Otherwise it goes to the class-neutral file, which every class loads. That is where
+  the tier 0 sets end up, because their bonuses are stats and procs.
 - **Target auras** come from the curated list in `data/forever/targetAuras.json`: the generator picks the
   highest rank of each entry and converts its effects, including Forever's "damage taken from caster" (270,
   271) and armor reduction (674) aura types. The bleed mechanic list and the full target aura dump are gone.
