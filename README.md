@@ -324,6 +324,12 @@ Nothing here has run on a live Forever client (the beta closed before this port 
     critical Corruption tick and a critical Renew tick in the combat log. If they crit, the generator should
     emit that flag and the periodic handlers count crits like direct ones; then also check whether Ignite and
     Divine Aegis follow a critical tick.
+19. The casters' tier 1 sets (Grovekeeper Eclipse, Manaflare Regalia, Raiments of Conviction, The Spiritcaller's
+    Storm, Demonheart Raiment): their 4-piece bonus uses the aura type of flat damage against a creature type, but
+    its text says "damage done by your spells and effects by up to 21", so the addon counts it as 21 spell power
+    against that type. With 4 pieces, compare a Corruption, Shadow Word: Pain or Insect Swarm tick in the combat
+    log on a matching creature with one on another creature: 3 to 5 more per tick means spell power, 21 or more
+    means flat damage.
 
 ## Regenerating data
 

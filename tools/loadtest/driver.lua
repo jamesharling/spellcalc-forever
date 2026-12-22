@@ -3608,6 +3608,50 @@ for id, v in pairs(unequipped) do
 end
 if itemsNotRestored > 0 then emit(("FAIL %d spells differ after removing all items"):format(itemsNotRestored)) end
 
+-- The casters' tier 1 sets, 4 pieces: "Increases damage done by your spells and effects by up to 21 when fighting
+-- Demons" (or Elementals, Undead) is spell power against that creature type. It goes through the coefficient of a
+-- tick instead of raising every tick by 21, and does nothing against other creatures.
+do
+    local SETS = { DRUID = { 2114, "Demon", 3, 24977, 1 }, MAGE = { 2098, "Elemental", 4, 10187, 1 }, PRIEST = { 2105, "Undead", 6, 10894, 1 },
+        SHAMAN = { 2111, "Elemental", 4, 29228, 2 }, WARLOCK = { 2100, "Demon", 3, 25311, 1 } }
+    local set = SETS[__CLASS]
+    if set then
+        local tierSet, typeName, typeId, spellId, effNum = unpack(set)
+        local pieces = {}
+        for itemId, id in pairs(A.setItemData) do
+            if id == tierSet then pieces[#pieces + 1] = itemId end
+        end
+        table.sort(pieces)
+        local function buffs(list)
+            __AURAS.player = list
+            __FireEvent("UNIT_AURA", "player", { isFullUpdate = true })
+            settle()
+        end
+        local function tick(creatureType, count)
+            __TARGET = { name = "Enemy", level = 60, creatureType = creatureType, class = "WARRIOR", isPlayer = false }
+            __FireEvent("PLAYER_TARGET_CHANGED")
+            local worn = {}
+            for i = 1, count do worn[i] = pieces[i] end
+            equip(worn)
+            local status, cs = checkSpell(spellId)
+            local e = status == "ok" and cs.effects[effNum] or {}
+            return e.avg or 0, e.effectiveSpCoef or 0
+        end
+        buffs({})
+        local bare = tick({ typeName, typeId }, 0)
+        local worn, coef = tick({ typeName, typeId }, 4)
+        local bareOther, wornOther = tick({ "Humanoid", 7 }, 0), tick({ "Humanoid", 7 }, 4)
+        emit(("tier 1 set, 4 of %d pieces, target %s: tick of %s %.2f -> %.2f (coefficient %.4f), target Humanoid %.2f -> %.2f"):format(
+            #pieces, typeName, name(spellId), bare, worn, coef, bareOther, wornOther))
+        if bare <= 0 or coef <= 0 or math.abs(worn - bare - 21 * coef) > 1e-4 then emit("FAIL the tier 1 set's 4-piece bonus is not 21 spell power against its creature type") end
+        if math.abs(bareOther - wornOther) > 1e-6 then emit("FAIL the tier 1 set's 4-piece bonus counts against other creature types") end
+        __TARGET = nil
+        __FireEvent("PLAYER_TARGET_CHANGED")
+        equip({})
+        buffs(auraList)
+    end
+end
+
 -- Targets: a readable one, then the same target with secret identity (inside instances, in combat).
 -- Secret values must be treated as unknown and never stored.
 local function selectTarget(t)

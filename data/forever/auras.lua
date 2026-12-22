@@ -4021,7 +4021,7 @@ _addon.aurasPlayer = {
     },
     [1301073] = { -- 1.6
         {
-            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
             affectMask = 4,
             value = 21,
         },
@@ -4042,7 +4042,7 @@ _addon.aurasPlayer = {
     },
     [1301079] = { -- 1.6
         {
-            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
             affectMask = 8,
             value = 21,
         },
@@ -4056,7 +4056,7 @@ _addon.aurasPlayer = {
     },
     [1301087] = { -- 1.6
         {
-            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
             affectMask = 32,
             value = 21,
         },
@@ -4077,14 +4077,14 @@ _addon.aurasPlayer = {
     },
     [1301092] = { -- 1.6
         {
-            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
             affectMask = 8,
             value = 21,
         },
     },
     [1301094] = { -- 1.6
         {
-            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
             affectMask = 4,
             value = 21,
         },

@@ -1031,8 +1031,12 @@ export class AuraHandlers
         this.handlers[AURA_TYPE.SPELL_AURA_MOD_DAMAGE_DONE_CREATURE] = effect =>
         {
             if (!hasMask(effect)) return;
+            // "damage done by your spells and effects by up to $s1 when fighting Demons" (Forever's tier 1 caster
+            // sets) is the wording of the spell power auras (180): it goes through a spell's coefficient. The slayer
+            // enchants' "damage done to Beasts with either spells or physical attacks by $s1" is flat damage.
+            const upTo = /by up to \$s1/.test(String(this.spellData.getSpell(effect.SpellID, true)?.Description_lang));
             return {
-                type: ADDON_EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+                type: upTo ? ADDON_EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER : ADDON_EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
                 affectMask: effect["EffectMiscValue_0"],
                 value: getBaseValue(effect),
                 hasStacks: this.hasAuraCumStacks(effect.SpellID)

@@ -62,7 +62,7 @@ _addon.itemSetData[2114] = {
             need = 2,
         },
         {
-            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_DAMAGE,
+            type = _addon.CONST.EFFECT_TYPE.VERSUSMOD_FLAT_SPELLPOWER,
             affectMask = 4,
             value = 21,
             need = 4,
